@@ -1,0 +1,13 @@
+node_modules
+.next
+dist
+coverage
+.turbo
+pnpm-lock.yaml
+.notes
+claude-kit
+docs
+design
+db
+README.md
+CLAUDE.md

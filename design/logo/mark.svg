@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="TenderLens">
+  <title>TenderLens</title>
+  <circle cx="27" cy="27" r="17.5" fill="#E8EEFC" stroke="#2450D3" stroke-width="6"/>
+  <path d="M19 23 H35 M19 31 H30" fill="none" stroke="#0E1B33" stroke-width="4" stroke-linecap="round"/>
+  <path d="M40.5 40.5 L55 55" fill="none" stroke="#0E1B33" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="43" cy="11.5" r="4" fill="#E8A900"/>
+</svg>

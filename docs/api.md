@@ -1,0 +1,90 @@
+# TenderLens: API
+
+Base path `/api/v1`. JSON. Auth by session cookie plus a CSRF header on writes. OpenAPI served at `/api/docs` (disabled in prod, exported to `docs/openapi.json` in CI).
+Workspace routes are `/api/v1/w/:workspaceId/...` and pass through `WorkspaceGuard`.
+Pagination: cursor based, `?cursor=<opaque>&limit=20` (max 100), response `{ items, nextCursor }`.
+Errors: `{ error: { code, message, requestId, details? } }`.
+
+## Public (no auth)
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/health/live`, `/health/ready` | |
+| GET | `/public/stats` | tenders ingested today and total, last run time. Cached 60 s. |
+| GET | `/public/explore` | 20 newest IT tenders with summaries. Cached 5 min. |
+| GET | `/public/quality` | latest accepted eval run metrics |
+| POST | `/public/contact` | rate limited, honeypot field, Turnstile optional |
+
+## Auth (Better Auth handler mounted at `/api/auth/*`)
+Sign up, sign in (email, Google), sign out, verify email, forgot and reset password, 2FA enable, verify and disable, sessions list and revoke. Custom routes:
+| POST | `/me/export` | queue a data export, email a link |
+| DELETE | `/me` | soft delete account (re-auth required) |
+| GET | `/me` | user + memberships |
+
+## Workspaces and members
+| Method | Path | Role |
+|---|---|---|
+| POST | `/workspaces` | any user |
+| GET, PATCH, DELETE | `/w/:id` | read member, write admin, delete owner |
+| GET | `/w/:id/members` | member |
+| PATCH, DELETE | `/w/:id/members/:userId` | admin (owner cannot be removed) |
+| POST | `/w/:id/invites` | admin, seat limit checked |
+| POST | `/invites/:token/accept` | invited email only |
+
+## Billing
+| POST | `/w/:id/billing/checkout` | owner. Body `{ planCode }`. Returns Stripe URL. |
+| POST | `/w/:id/billing/portal` | owner |
+| GET | `/w/:id/billing` | plan, status, usage vs limits |
+| POST | `/webhooks/stripe` | signature verified, raw body |
+
+## Profiles
+| POST | `/w/:id/files` | multipart upload, returns fileId |
+| POST | `/w/:id/profiles/extract` | `{ fileId }` or `{ text }`. Queues extraction, returns `jobId`. |
+| GET | `/w/:id/jobs/:jobId` | status and result (polling fallback for SSE) |
+| POST | `/w/:id/profiles` | create with reviewed fields, creates version 1, enqueues matching |
+| GET | `/w/:id/profiles`, `/w/:id/profiles/:pid` | |
+| PUT | `/w/:id/profiles/:pid` | creates a new version |
+| DELETE | `/w/:id/profiles/:pid` | soft (active=false) |
+
+## Tenders and matches
+| GET | `/w/:id/tenders` | feed. Query: `profileId, minScore, country[], cpv[], valueMin, valueMax, deadlineBefore, status, q, mode=keyword|semantic, sort` |
+| GET | `/w/:id/tenders/:tenderId` | detail with current version, summary, requirements, match for selected profile, pipeline item if saved |
+| PATCH | `/w/:id/matches/:matchId` | `{ status }` seen, saved, dismissed |
+| POST | `/w/:id/matches/:matchId/feedback` | `{ vote, comment }` |
+| GET | `/w/:id/tenders/:tenderId/similar` | top 5 |
+| POST | `/w/:id/tenders/:tenderId/bid-assist` | `{ profileId }`. Entitlement checked. Returns jobId or cached result. |
+
+## Chat (Ask this tender)
+| POST | `/w/:id/tenders/:tenderId/chat` | `{ threadId?, message }` returns `text/event-stream` |
+SSE events: `meta {threadId, messageId}`, `token {text}`, `citation {n, chunkId, quote, section}`, `done {refused, usage}`, `error {code, message}`.
+| GET | `/w/:id/chat/threads/:threadId` | history |
+
+## Pipeline
+| GET | `/w/:id/pipeline` | items grouped by stage |
+| POST | `/w/:id/pipeline` | `{ tenderId, profileId?, stage? }` (idempotent on tenderId) |
+| PATCH | `/w/:id/pipeline/:itemId` | `{ stage?, position?, assigneeId?, version }`. 409 `CONFLICT_STALE` if version is old. |
+| GET, POST | `/w/:id/pipeline/:itemId/comments` | |
+| PUT | `/w/:id/pipeline/:itemId/decision` | `{ decision, reason }` |
+| GET | `/w/:id/pipeline/:itemId/events` | |
+
+## Alerts, notifications, insights
+| GET, POST, PATCH, DELETE | `/w/:id/alerts[/:alertId]` | plan limit on count |
+| GET | `/w/:id/alerts/preview` | what tomorrow's digest would contain |
+| GET | `/unsubscribe/:token` | public, signed token |
+| GET | `/w/:id/notifications`, POST `/w/:id/notifications/read` | |
+| GET | `/w/:id/events` | SSE stream for notifications and job progress |
+| GET | `/w/:id/insights?metric=...&from=&to=` | from materialized views |
+
+## Admin (`is_platform_admin` + 2FA)
+| GET | `/admin/overview` |
+| GET | `/admin/ingest/runs`, `/admin/ingest/failures` |
+| POST | `/admin/ingest/backfill` `{ from, to }`, `/admin/ingest/failures/:id/retry` |
+| GET | `/admin/ai/usage?from=&to=&groupBy=task|provider|workspace` |
+| GET | `/admin/eval/queue?profileKey=` next unlabeled item |
+| PUT | `/admin/eval/labels` `{ tenderVersionId, profileKey, label, reason }` |
+| GET | `/admin/eval/datasets/:version/export` |
+| POST | `/admin/eval/runs` `{ mode }`, GET `/admin/eval/runs`, `/admin/eval/runs/:id`, `/admin/eval/compare?a=&b=` |
+| GET | `/admin/users`, `/admin/workspaces`, PATCH `/admin/users/:id` (disable) |
+| GET | `/admin/audit?actor=&action=&from=&to=` |
+
+## Error codes (packages/shared/errors.ts)
+`UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, VALIDATION_FAILED, CONFLICT_STALE, PLAN_LIMIT_REACHED, RATE_LIMITED, LLM_UNAVAILABLE, UPLOAD_INVALID, INVITE_INVALID, EMAIL_NOT_VERIFIED, TWO_FACTOR_REQUIRED, INTERNAL`.

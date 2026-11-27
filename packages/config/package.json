@@ -1,0 +1,22 @@
+{
+  "name": "@tenderlens/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./eslint": "./eslint/index.js",
+    "./prettier": "./prettier/index.js",
+    "./tsconfig/base.json": "./tsconfig/base.json"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "echo \"no typecheck for config\"",
+    "test": "echo \"no tests for config\""
+  },
+  "dependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint-config-prettier": "10.1.9",
+    "globals": "17.14.0",
+    "typescript-eslint": "8.74.0"
+  }
+}
