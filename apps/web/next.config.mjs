@@ -1,0 +1,11 @@
+import createMDX from '@next/mdx';
+
+const nextConfig = {
+  pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
+  poweredByHeader: false,
+  reactStrictMode: true,
+};
+
+const withMDX = createMDX({});
+
+export default withMDX(nextConfig);

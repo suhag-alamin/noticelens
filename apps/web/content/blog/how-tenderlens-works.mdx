@@ -1,0 +1,33 @@
+Every hour, TenderLens asks TED for the notices published since the last run. This post follows one notice from that request to a score on your screen, and says where each step can be wrong.
+
+## 1. Ingestion
+
+TED is the EU's official procurement journal. We read it through the public Search API for four CPV divisions (IT services, software, business services, and architecture and engineering), across all EU and EEA countries.
+
+Ingestion is idempotent. The publication number is the key, so running the same time window twice creates no duplicates. A corrigendum creates a new version of the notice and keeps the old one.
+
+## 2. Translation and summary
+
+Notices come in 24 languages. Each one is translated to English, and the numbers and dates in the translation are checked against the original. The summary covers what the buyer wants, the scope, key dates, award criteria and eligibility.
+
+Summaries are generated for notices that someone opens, saves, or that score at least 40 for any profile. Others show a short "summary pending" state. That keeps the system inside free model limits and is the reason you may sometimes wait a few minutes.
+
+## 3. Matching
+
+Your company profile is a set of services, sectors, technologies, certifications and preferences. Each open tender gets a fit score from 0 to 100 built from five signals:
+
+- Semantic similarity between your profile and the notice text
+- CPV code overlap
+- Country preference
+- Value range
+- Keyword hits
+
+Tenders above a threshold get a second opinion from a language model, which must quote the notice to justify its answer. The final score blends both.
+
+## 4. Sources for every claim
+
+Every AI statement links to the sentence it came from. If the notice does not say something, the answer says so. You can disagree with a match, and that feedback is stored.
+
+## 5. How we know it works
+
+We label real notices by hand and rerun the matcher against them on every change. The [quality page](/quality) shows the method and the results.

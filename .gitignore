@@ -17,3 +17,8 @@ claude-kit/
 
 *.tsbuildinfo
 .eslintcache
+
+next-env.d.ts
+playwright-report/
+test-results/
+.lighthouseci/

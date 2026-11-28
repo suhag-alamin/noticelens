@@ -1,6 +1,6 @@
 # TenderLens: design
 
-Tokens: `design/tokens.css`. Logo: `design/logo/`.
+Tokens: `apps/web/app/globals.css` (Tailwind v4 `@theme`, light and dark). Logo: `design/logo/`.
 
 ## Brand
 - Personality: calm, precise, trustworthy. A tool for people who read contracts. Not playful.
@@ -12,7 +12,7 @@ Tokens: `design/tokens.css`. Logo: `design/logo/`.
   - Surface `#F6F7FB`, raised `#FFFFFF`, border `#E3E7EF`, strong border `#64748B`
   - Score scale: high `#047857`, mid `#9A5B00`, low `#64748B`
   - Danger `#B42318`
-  All text pairs pass WCAG AA (checked with `design/check-contrast.py`).
+  All text pairs pass WCAG AA (checked by the Playwright axe test).
 - Type: Geist (UI and headings), Geist Mono (numbers, codes, CPV). Base 15 px, line height 1.55. Scale 12 / 13 / 15 / 18 / 22 / 28 / 40 / 56.
 - Shape: radius 8 (controls), 12 (cards), 999 (pills). Shadows only on overlays.
 - Density: tables and feed rows are compact (44 px rows). Touch targets stay 44 px.

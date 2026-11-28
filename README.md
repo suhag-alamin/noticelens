@@ -16,7 +16,7 @@ TenderLens reads new public tenders from TED (Tenders Electronic Daily, the EU's
 - Quality measured on 200 real notices labeled by hand
 
 ## Stack
-Next.js 16, NestJS 12 (Fastify), PostgreSQL 18 + pgvector, Redis + BullMQ, Prisma, Better Auth, Gemini and Groq through an in-house LLM gateway, local multilingual embeddings, Stripe (test mode), Docker, nginx, GitHub Actions, Hetzner.
+Next.js 16, NestJS 12 (Fastify), PostgreSQL 18 + pgvector, Redis + BullMQ, Prisma, Better Auth, Gemini and Groq through an in-house LLM gateway, local multilingual embeddings, Stripe (test mode), Docker, nginx, GitHub Actions, Oracle Cloud (ARM).
 
 ## Documentation
 | Doc | Contents |

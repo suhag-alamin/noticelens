@@ -25,6 +25,8 @@ TenderLens: a multi-tenant SaaS that matches EU public tenders (TED) to company 
 8. Strict TypeScript: no `any` or `@ts-ignore` without a comment explaining why.
 9. Colors and spacing come from the tokens in `apps/web/app/globals.css`. No raw hex values in components.
 10. Check current library docs before using an API you are not sure about.
+11. Don't add unnecessary comments or console logs. Use `pnpm lint` to find them.
+
 
 ## Workflow
 

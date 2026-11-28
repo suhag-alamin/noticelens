@@ -8,27 +8,27 @@ Key choices and their reasons are recorded in `docs/decisions.md`.
 
 | Layer | Choice | Version | Notes |
 |---|---|---|---|
-| Runtime | Node.js | 26.13.1 LTS | Odd releases are not LTS. Node 27 is alpha. |
+| Runtime | Node.js | 26 LTS | Odd releases are not LTS. |
 | Package manager | pnpm workspaces + Turborepo | latest stable | Monorepo, cached builds. |
-| Frontend | Next.js (App Router) + React | 16.4.x + 19.3.x | RSC for marketing pages, client components for app. |
+| Frontend | Next.js (App Router) + React | 16.x | RSC for marketing pages, client components for app. |
 | UI | Tailwind CSS v4 + shadcn/ui (Radix) | latest | Own tokens in `design/tokens.css`. |
 | Forms | react-hook-form + zod | latest | Same zod schemas as API. |
 | Data fetching | TanStack Query | v5 | Server state in app area. |
-| Backend API | NestJS on Fastify adapter | 12.6.x | Core is ESM in v12. |
+| Backend API | NestJS on Fastify adapter | 12.x | Core is ESM in v12. |
 | Validation | zod via Standard Schema | | NestJS 12 supports Standard Schema validation. |
-| ORM | Prisma | 7.10.x stable | Prisma 8 is still a release candidate on 2026-11-27 (`latest` on npm is `8.0.0-rc.36`). Move to 8 once it is GA. |
-| Database | PostgreSQL + pgvector | 18.7 + pgvector 0.8.7 | PG 19 released 2026-11-19. 18 is the safer choice for a 2-week build. Image: `pgvector/pgvector:0.8.7-pg18-trixie`. |
-| Cache, queues, rate limits | Redis 8.12 + BullMQ 6.7 | latest | |
+| ORM | Prisma | 7.x stable | Prisma 8 was a release candidate in Oct 2026. Move to 8 once it is GA. |
+| Database | PostgreSQL + pgvector | 18 + pgvector 0.8.x | PG 19 released 2026-11-19. 18 is the safer choice for a 2-week build. |
+| Cache, queues, rate limits | Redis 8 + BullMQ | latest | |
 | Auth | Better Auth (in the API) | latest | Email/password, Google OAuth, email verification, TOTP 2FA, sessions in Postgres. |
 | Payments | Stripe, test mode only | latest API version | Checkout, Customer Portal, webhooks. |
 | Email | Resend (prod) / Mailpit (dev) | | React Email templates. Check the Resend free tier. |
 | LLM | Gemini (primary) + Groq (fallback) | | Free tiers only. See `docs/ai.md`. |
 | Embeddings | `multilingual-e5-small` run locally in the worker | | 384 dims, MIT license, no quota. Alternative: `gemini-embedding-001`. |
-| File storage | Local volume (dev) / S3-compatible bucket (prod) | | Hetzner Object Storage or Cloudflare R2. |
+| File storage | Local volume (dev) / S3-compatible bucket (prod) | | Oracle Object Storage (Always Free, S3-compatible API) or Cloudflare R2. |
 | Proxy | nginx | stable | TLS, load balancing, rate limits, security headers. |
 | Containers | Docker + Docker Compose | latest | One compose file per environment. |
 | CI/CD | GitHub Actions + GHCR | | Build, test, push images, deploy over SSH. |
-| Hosting | One Hetzner VPS, 4 vCPU / 8 GB | | Check prices live. 2 vCPU / 4 GB works if embeddings run off-peak. |
+| Hosting | Oracle Cloud Always Free: one Ampere A1 VM (ARM64), 2 OCPU / 12 GB, EU region | $0 | Fallback: a ~3.5 GB x86 KVM VPS (~$30/year). Images are built multi-arch so either works. |
 | Observability | pino logs, Prometheus `/metrics`, Grafana, Sentry free tier | | |
 | Tests | Vitest, Testcontainers, Playwright, k6 | | |
 
@@ -254,7 +254,7 @@ The API trusts `X-Forwarded-*` only from the nginx container network.
 3. Unit tests.
 4. Integration tests with Postgres and Redis service containers (RLS suite included).
 5. Eval in replay mode. Fail if a metric drops below the gate in `eval/gates.json`.
-6. Build images. Trivy scan.
+6. Build images for linux/arm64 and linux/amd64 with Docker Buildx (QEMU). Trivy scan.
 7. Playwright e2e against the compose stack (smoke subset on PRs, full on main).
 
 ### CD (`deploy.yml`, on push to main after CI)
@@ -280,6 +280,7 @@ Live eval run against real providers (small sample), committed report under `eva
 - Uptime: a free external uptime monitor on `/api/health/ready`.
 
 ### VPS setup checklist
+Oracle specifics: open ports 80 and 443 in both the VCN security list and the instance firewall (Ubuntu images ship iptables rules); attach a reserved public IP; use an Ubuntu LTS ARM64 image. Oracle may reclaim Always Free VMs that stay idle for 7 days, so the nightly backup and the restore drill are the recovery plan, and provisioning is scripted so a new VM takes under an hour.
 Ubuntu LTS, a non-root sudo user, SSH keys only, root login disabled, ufw (22, 80, 443 only), fail2ban, unattended-upgrades, Docker from the official repo, swap 2 GB, timezone UTC.
 
 ## Configuration
@@ -339,63 +340,5 @@ SENTRY_DSN=
 
 ### Capacity estimate (to verify after the first week of ingestion)
 - Notices in scope: estimate 300 to 800 per day across EU for the 4 CPV divisions. Check the real number on day 1 and write it here.
-- Chunks: about 8 per notice. 90 days of 500/day = 45k notices = 360k chunks x 384 dims x 4 bytes = about 550 MB of vectors plus HNSW overhead. Fits in 8 GB RAM. If it does not fit, shorten retention.
+- Chunks: about 8 per notice. 90 days of 500/day = 45k notices = 360k chunks x 384 dims x 4 bytes = about 550 MB of vectors plus HNSW overhead. Fits in the 12 GB VM. If it does not fit, shorten retention.
 - LLM calls per day: translate (about 60% of notices) + summarize + requirements = about 3 calls per notice, so 1,500 to 2,400 a day at 500 notices. This is above some free daily limits. Mitigation: summarize lazily (only when a notice scores above 40 for any profile or is opened), batch translate title + description in one call, and prefer Groq for background. The exact policy is set once the real free-tier limits are confirmed (ADR-007).
-
-## External APIs
-
-### TED Search API v3 (checked 2026-11-27)
-
-Source of all tender data. Public, no API key, no authentication for searching published notices.
-
-| Item | Value |
-|---|---|
-| Endpoint | `POST https://api.ted.europa.eu/v3/notices/search` |
-| Docs | https://docs.ted.europa.eu/api/latest/search.html, https://docs.ted.europa.eu/ODS/latest/reuse/search-api.html, Swagger at https://api.ted.europa.eu/swagger |
-| Request body | `query`, `fields`, `limit`, `page`, `scope` (`ACTIVE`, `LATEST`, `ALL`), `paginationMode` (`PAGE_NUMBER` or `ITERATION`), `iterationNextToken`, `checkQuerySyntax` |
-| Query syntax | TED expert query: `field operator value`, combined with `AND` / `OR` and parentheses. Dates are `YYYYMMDD` (`publication-date>=20261120`). Wildcards work on codes (`classification-cpv=72*`). Example: `notice-type=cn-standard`. |
-| Page size | `limit` max 250. Verified: 300 returns `SEARCH_EXCEEDS_MAX_LIMIT`. At most 10k fields per page (fields requested x notices per page). |
-| `PAGE_NUMBER` mode | Up to 15,000 notices per query. Not used. |
-| `ITERATION` mode | No cap on total notices. The first call returns `iterationNextToken`. Send it back unchanged in the next call, with the same query and fields, until a page returns no notices. Used by ingestion. |
-| Rate limits | None published in the official docs or the Swagger file. Third-party pages mention 700 requests per minute but I could not confirm it on an official page. We use 1 request per second (`TED_RATE_PER_SEC=1`), retry on 429 and 5xx with backoff, and honour `Retry-After`. |
-| Reuse and licence | The official pages fetched do not state licence text (the TED legal notice blocks automated fetching). Secondary sources say notices can be reused, including commercially, under Commission Decision 2011/833/EU with attribution (editorial content CC BY 4.0), and that GDPR still applies to contact persons in notices. **To verify by hand on the TED legal notice page before launch.** The app shows "Source: TED (Tenders Electronic Daily), © European Union" on tender pages and links back to the notice on ted.europa.eu. |
-
-Response shape: `{ notices: [...], totalNoticeCount, iterationNextToken, timedOut }`. Each notice carries only the requested fields plus `links` (xml, pdf, html per language). Multilingual fields are objects keyed by lowercase ISO 639-3 code (`{"pol": "...", "deu": "..."}`). Lot level fields are arrays. Dates carry a timezone suffix (`2026-11-25+01:00`). Values are strings. Check `timedOut` and treat `true` as a failed page.
-
-Working example (verified 2026-11-27):
-
-```bash
-curl -s -X POST https://api.ted.europa.eu/v3/notices/search \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "query": "publication-date>=20261125 AND (classification-cpv=72* OR classification-cpv=48* OR classification-cpv=79* OR classification-cpv=71*) AND buyer-country=DEU",
-    "fields": ["publication-number", "publication-date", "notice-type", "title-proc", "buyer-name"],
-    "limit": 100,
-    "scope": "ACTIVE",
-    "paginationMode": "ITERATION"
-  }'
-```
-
-Next page: repeat the same body and add `"iterationNextToken": "<token from the previous response>"`.
-
-Fields we request (all verified to be accepted by the API on 2026-11-27):
-
-| Purpose | Fields |
-|---|---|
-| Identity and versioning | `publication-number`, `notice-identifier`, `notice-version`, `notice-type`, `form-type`, `publication-date`, `dispatch-date` |
-| Text | `notice-title`, `title-proc`, `title-lot`, `description-proc`, `description-lot` |
-| Buyer | `buyer-name`, `buyer-country` |
-| Place | `place-of-performance-country-lot` |
-| Classification | `main-classification-proc`, `main-classification-lot`, `classification-cpv` |
-| Contract | `contract-nature`, `procedure-type`, `duration-period-value-lot`, `contract-duration-period-lot` |
-| Value | `estimated-value-proc`, `estimated-value-lot`, `estimated-value-cur-lot`, `total-value` |
-| Dates | `deadline-receipt-tender-date-lot`, `tender-validity-deadline-lot` |
-| Criteria | `award-criterion-name-lot`, `award-criterion-type-lot`, `award-criterion-number-lot`, `award-criterion-description-lot`, `selection-criterion-description-lot` |
-| Documents | `document-url-lot`, `links` |
-
-Notes from probing the API:
-- `award-criteria-name-lot` and `tender-validity-deadline-value` do not exist. The valid names are in the table. An unknown field returns a 400 that lists every supported field name.
-- Not every notice has every field: fields without a value are simply missing from the notice object. Treat all fields as optional and validate the response with zod at the boundary.
-- `description-proc` and `estimated-value-proc` were missing on a sample `cn-standard` notice. Fall back to the lot level fields.
-- Full notice XML (`links.xml.MUL`) is fetched through `SafeFetch` with the TED host allowlist when the search fields are not enough.
-- The 10k fields per page cap is fields requested x notices per page, so 25 fields allow at most 400 notices. With `limit` 100 up to 100 fields fit.

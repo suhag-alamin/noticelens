@@ -152,5 +152,5 @@ Auth, workspaces, billing, admin, audit and security per `docs/`.
 | NFR-08 | Job durability | 0 lost jobs when a worker is killed mid-run (chaos test) |
 | NFR-09 | Accessibility | WCAG 2.2 AA on all pages, axe checks in Playwright |
 | NFR-10 | Performance (web) | Lighthouse 90+ on Home, Pricing, Explore |
-| NFR-11 | Cost | EUR 0 LLM spend, VPS under EUR 15/month |
+| NFR-11 | Cost | $0 LLM spend, $0 hosting (Oracle Always Free), under $30/year on the fallback VPS |
 | NFR-12 | Security | headers grade A, ZAP baseline no high findings |

@@ -46,30 +46,10 @@ Status: Accepted, 27 Nov 2026, unless noted.
 - **Alternatives:** One provider (no failover); summarizing every notice (exceeds free daily limits).
 - **Consequences:** Some notices show "summary pending" for a few minutes. The free-tier limits table below is re-checked before each release.
 
-Limits checked 2026-11-27. Groq values come from the public docs page https://console.groq.com/docs/rate-limits (free plan, applied per organization, per model). Google no longer publishes per-model free-tier numbers: https://ai.google.dev/gemini-api/docs/rate-limits says the active limits are only shown in AI Studio (https://aistudio.google.com/rate-limit) and are "not guaranteed". Gemini cells marked "AI Studio" must be read by hand from the console before the token buckets are set. Gemini limits are per project and the daily quota resets at midnight Pacific time. Groq's reset time is not stated on the docs page (a third-party source says midnight UTC).
-
-| Provider | Model | Free tier | RPM | TPM | RPD | TPD | Checked |
-|---|---|---|---|---|---|---|---|
-| Gemini | `gemini-3.5-flash-lite` (stable) | Yes | AI Studio | AI Studio | AI Studio | none | 2026-11-27 |
-| Gemini | `gemini-3.8-flash` (stable) | Yes | AI Studio | AI Studio | AI Studio | none | 2026-11-27 |
-| Gemini | `gemini-4-hydrogen` (stable, Nov 2026) | Yes | AI Studio | AI Studio | AI Studio | none | 2026-11-27 |
-| Gemini | `gemini-3.1-flash-lite` (stable) | Yes | AI Studio | AI Studio | AI Studio | none | 2026-11-27 |
-| Groq | `openai/gpt-oss-120b` (production) | Yes | 30 | 8K | 1K | 200K | 2026-11-27 |
-| Groq | `openai/gpt-oss-20b` (production) | Yes | 30 | 8K | 1K | 200K | 2026-11-27 |
-| Groq | `qwen/qwen3.8-27b` (preview, may be discontinued) | Yes | 30 | 8K | 1K | 200K | 2026-11-27 |
-
-Notes:
-- Gemini free tier is "free of charge" input and output for the models above, and content is used to improve Google's products (stated in the privacy policy, see `docs/security.md`). Third-party blogs report numbers as low as 5 RPM and 20 RPD for Flash class models and 15 RPM and 500 RPD for Flash-Lite. These are not from Google and are not used here.
-- Groq free TPM is 8K and counts input plus output tokens. A request larger than about 8K tokens is rejected even as the first call of the day. Keep prompts for Groq calls under about 6K tokens (chunk long notices) and set `maxOutputTokens` accordingly. The Groq llama models are no longer on the free plan table (Llama 3.3 70B and 3.1 8B are listed as enterprise only).
-- Groq limits are listed per model, so the fallback and the judge can use different models if one bucket becomes the bottleneck.
-
-Proposed model config (to confirm after reading AI Studio):
-
-| Variable | Proposed value | Why |
-|---|---|---|
-| `LLM_PRIMARY_MODEL` | `gemini-3.5-flash-lite` | Stable, free, built for high throughput, which matters most for the 1,500 to 2,400 background calls per day. Switch interactive chat to `gemini-3.8-flash` if AI Studio shows a usable RPD for it. |
-| `LLM_FALLBACK_MODEL` | `openai/gpt-oss-120b` | Production status on Groq, strongest free Groq model, 1K RPD. |
-| `LLM_JUDGE_MODEL` | `openai/gpt-oss-120b` | Different provider and model family from the primary generator, which the faithfulness check needs. When the fallback is active it is the same model as the generator. The nightly eval pins the primary so this does not happen there. Use `openai/gpt-oss-20b` if the 120b bucket is the bottleneck. |
+| Provider | Model | RPM | TPM | RPD | Checked |
+|---|---|---|---|---|---|
+| Gemini | [to confirm] | | | | |
+| Groq | [to confirm] | | | | |
 
 ### ADR-008: Local multilingual embeddings
 - **Context:** Notices arrive in 24 languages. Hosted embedding APIs have daily limits.
@@ -124,10 +104,11 @@ Proposed model config (to confirm after reading AI Studio):
 - **Alternatives:** Synthetic data (inflates scores); LLM-generated labels (grades itself).
 - **Consequences:** About 3 hours of labeling. One labeler, so no inter-annotator agreement; the quality page states that.
 
-### ADR-017: One Hetzner VPS in the EU
-- **Context:** EU data residency for EU users, and a low budget.
-- **Decision:** One Hetzner VPS (4 vCPU / 8 GB) in an EU region. Price to confirm when ordering.
-- **Consequences:** Capacity limits are documented in `docs/architecture.md`.
+### ADR-017: Oracle Cloud Always Free (ARM) in an EU region
+- **Context:** This is a portfolio project with low traffic (hundreds of visits a month) and a budget close to zero, but it must run the full stack: Postgres, Redis, two API instances, a worker and a local embedding model, which needs about 4 GB of memory regardless of traffic.
+- **Decision:** One Oracle Cloud Always Free Ampere A1 VM (2 OCPU / 12 GB, ARM64) in an EU region. Images are built for arm64 and amd64.
+- **Alternatives:** Hetzner (about EUR 5 to 10 a month); a cheap yearly KVM VPS (about $30 a year for 3.5 GB, kept as the fallback); serverless free tiers like Vercel, Render, Neon and Upstash (free, but no always-on worker, cold starts, and no nginx or self-managed Postgres).
+- **Consequences:** $0 hosting. Risks: Oracle can reclaim idle Always Free VMs and free ARM capacity is sometimes unavailable, so provisioning is scripted, backups go off the VM nightly, and the restore drill is timed. Multi-arch builds add a few minutes to CI.
 
 ### ADR-018: Optimistic locking for pipeline edits
 - **Context:** Team members move the same cards.

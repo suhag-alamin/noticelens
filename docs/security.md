@@ -36,8 +36,8 @@ Threat model lives in the threat model below. This file is the baseline both app
 | Logging failures | Audit log, structured logs with requestId, alerts on auth spikes and 5xx rate. |
 | SSRF | Outbound fetches only through `SafeFetch`: allowlist of hosts per app, DNS resolved and checked against private ranges (10/8, 172.16/12, 192.168/16, 127/8, 169.254/16, ::1, fc00::/7), no redirects to other hosts, 10 MB limit, 15 s timeout. |
 
-### OWASP Top 10 for LLM apps (2026 edition, checked 2026-11-27)
-Source: https://genai.owasp.org/top-10-for-llm-applications-2026/. The 2025 edition had system prompt leakage; the 2026 edition replaces it with hidden context exposure (unauthorized extraction, inference or reconstruction of hidden context). Entries: prompt injection, sensitive information disclosure, excessive agency, supply chain, data and model poisoning, unbounded consumption, misinformation, hidden context exposure, vector and embedding weaknesses, improper output handling. The rank order was not verified, only the titles. Controls are in `docs/ai.md` and the threat model. Key rules: no tools with side effects for the model, retrieval always filtered by workspace, per-user and per-workspace LLM quotas, outputs validated by schema.
+### OWASP Top 10 for LLM apps (current edition)
+Prompt injection, sensitive information disclosure, supply chain, data and model poisoning, improper output handling, excessive agency, system prompt leakage, vector and embedding weaknesses, misinformation, unbounded consumption. Controls are in `docs/ai.md` and the threat model. Key rules: no tools with side effects for the model, retrieval always filtered by workspace, per-user and per-workspace LLM quotas, outputs validated by schema.
 
 ### HTTP security headers (set in nginx, checked by a CI test)
 - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
@@ -110,6 +110,6 @@ Browser to nginx, nginx to API, API and worker to Postgres and Redis, worker to 
 | Supply chain | malicious npm package | lockfile, Renovate with review, `pnpm audit`, Trivy, minimal base images | CI |
 
 ### Data handling
-- Tender data is public. Company profiles may contain confidential business info: stored in the EU (Hetzner, Germany or Finland), never used for training by me, and the privacy policy states what is sent to LLM providers.
+- Tender data is public. Company profiles may contain confidential business info: stored in the EU (Oracle Cloud, EU region), never used for training by me, and the privacy policy states what is sent to LLM providers.
 - Logs never contain profile text, chat content, or tokens. Log the ids instead.
 - Admin impersonation is read only, time limited (30 min), shown with a banner, and audited.
