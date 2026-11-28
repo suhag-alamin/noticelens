@@ -14,6 +14,9 @@
 | Load | k6 | read-heavy API, search, chat streaming, ingestion burst | targets in the project test plan below |
 | Resilience | scripted chaos | kill a worker mid-job, Redis restart, LLM 429 storm (FakeProvider in `chaos` mode), Postgres connection drop | no lost or duplicated jobs |
 
+### UI smoke tests
+`apps/web/e2e/app-smoke.spec.ts` visits every auth, onboarding, app and admin page in the default state and in each forced `?state=` state, runs axe (WCAG 2.2 AA, serious and critical block) and checks for horizontal scroll at 1440 and 375 px. `bid-manager-journey.spec.ts` covers find, read, ask, save, move.
+
 ### Rules
 - Tests never call real LLMs or real external APIs. Use FakeProvider, cassettes, and recorded HTTP fixtures (`msw` or `nock`).
 - Every bug fix starts with a failing test.

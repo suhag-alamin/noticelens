@@ -4,6 +4,7 @@ const nextConfig = {
   pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
   poweredByHeader: false,
   reactStrictMode: true,
+  transpilePackages: ['@tenderlens/shared'],
 };
 
 const withMDX = createMDX({});

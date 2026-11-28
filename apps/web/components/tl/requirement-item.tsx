@@ -16,6 +16,7 @@ interface RequirementItemProps {
   requirement: string;
   source?: string;
   citation?: number;
+  onCitationClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
   className?: string;
 }
 
@@ -24,6 +25,7 @@ export function RequirementItem({
   requirement,
   source,
   citation,
+  onCitationClick,
   className,
 }: RequirementItemProps) {
   const { label, Icon, className: statusClass } = statusConfig[status];
@@ -39,7 +41,13 @@ export function RequirementItem({
         <p className="text-base">
           <span className="sr-only">{label}: </span>
           {requirement}
-          {citation ? <CitationChip index={citation} className="ml-2" /> : null}
+          {citation ? (
+            <CitationChip
+              index={citation}
+              className="ml-2"
+              {...(onCitationClick ? { onClick: onCitationClick } : {})}
+            />
+          ) : null}
         </p>
         {source ? <blockquote className="text-sm text-ink-muted">{source}</blockquote> : null}
       </div>

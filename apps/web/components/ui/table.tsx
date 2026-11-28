@@ -13,7 +13,7 @@ export function Table({
       tabIndex={0}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
-      className="w-full overflow-x-auto rounded-lg border border-border bg-card"
+      className="relative w-full overflow-x-auto rounded-lg border border-border bg-card"
     >
       <table className={cn('w-full border-collapse text-left text-base', className)} {...props} />
     </div>

@@ -56,6 +56,9 @@ Loading (skeletons, no spinners on full pages), empty (with a next action), erro
 | 22 | `/admin/eval` | Labeling tool (notice left, profile right, big label buttons, shortcuts), runs table, compare view. | Labeling |
 | 23 | `/admin/users`, `/admin/workspaces`, `/admin/audit` | DataTable templates. | follows Admin |
 
+### Forcing states during development
+Every page reads `?state=loading|empty|error|partial|limit|denied` and renders that state with mock data. It is enabled when `NODE_ENV` is not `production` or when `NEXT_PUBLIC_FORCE_STATES=1` at build time (the Playwright config sets it). The parameter is ignored in real production builds.
+
 ## Microcopy rules
 - Plain English. Say what happened and what to do next.
 - AI output is always labelled. Never "The AI thinks". Use "Suggested" and show the source.
