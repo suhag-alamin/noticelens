@@ -108,9 +108,8 @@ describe('health', () => {
     const client = new pg.Client({ connectionString: databaseUrl });
     await client.connect();
     await client.query(
-      'create table _prisma_migrations (id text, finished_at timestamptz, rolled_back_at timestamptz)',
+      "insert into _prisma_migrations (id, checksum, migration_name) values ('pending', 'x', '20261201000000_pending')",
     );
-    await client.query("insert into _prisma_migrations (id) values ('20260101_init')");
     await client.end();
 
     const res = await app.inject({ method: 'GET', url: '/api/v1/health/ready' });

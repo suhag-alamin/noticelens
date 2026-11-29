@@ -1,13 +1,15 @@
 import { randomBytes } from 'node:crypto';
 import pg from 'pg';
 import { inject } from 'vitest';
-import { withDatabase } from './database-url';
+import { type AppRole, withDatabase, withRole } from './database-url';
 import type { TestInfra } from './types';
 
 export type { TestInfra } from './types';
+export type { AppRole } from './database-url';
 
 export interface IsolatedDatabase {
   url: string;
+  urlFor: (role: AppRole) => string;
   drop: () => Promise<void>;
 }
 
@@ -27,8 +29,10 @@ export async function createIsolatedDatabase(
     await admin.end();
   }
 
+  const url = withDatabase(infra.databaseUrl, name);
   return {
-    url: withDatabase(infra.databaseUrl, name),
+    url,
+    urlFor: (role) => withRole(url, role),
     drop: async () => {
       const client = new pg.Client({ connectionString: infra.databaseUrl });
       await client.connect();
