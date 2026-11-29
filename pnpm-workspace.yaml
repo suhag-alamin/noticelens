@@ -3,10 +3,12 @@ packages:
   - packages/*
 allowBuilds:
   '@scarf/scarf': false
+  '@prisma/engines': true
   '@swc/core': true
   cpu-features: false
   esbuild: true
   msgpackr-extract: false
+  prisma: true
   protobufjs: false
   ssh2: false
 minimumReleaseAgeExclude:

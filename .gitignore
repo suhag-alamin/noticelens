@@ -22,3 +22,6 @@ next-env.d.ts
 playwright-report/
 test-results/
 .lighthouseci/
+
+# generated prisma client
+packages/db/src/generated/

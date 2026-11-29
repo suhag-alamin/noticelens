@@ -1,0 +1,714 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model AlertDelivery {
+  id                String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId       String    @map("workspace_id") @db.Uuid
+  userId            String    @map("user_id")
+  kind              String
+  periodKey         String    @map("period_key")
+  matchCount        Int       @default(0) @map("match_count")
+  providerMessageId String?   @map("provider_message_id")
+  status            String    @default("pending")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  workspace         Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId, kind, periodKey])
+  @@index([workspaceId])
+  @@map("alert_deliveries")
+}
+
+model Alert {
+  id              String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId     String         @map("workspace_id") @db.Uuid
+  userId          String         @map("user_id")
+  profileId       String         @map("profile_id") @db.Uuid
+  minScore        Int            @default(70) @map("min_score")
+  digestLocalTime DateTime       @default(dbgenerated("'08:00:00'::time without time zone")) @map("digest_local_time") @db.Time(6)
+  timezone        String         @default("Europe/Berlin")
+  enabled         Boolean        @default(true)
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  workspace       Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  companyProfile  CompanyProfile @relation(fields: [workspaceId, profileId], references: [workspaceId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([profileId])
+  @@index([workspaceId])
+  @@map("alerts")
+}
+
+model AuditEvent {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId String?  @map("workspace_id") @db.Uuid
+  actorId     String?  @map("actor_id")
+  action      String
+  targetType  String?  @map("target_type")
+  targetId    String?  @map("target_id")
+  ip          String?  @db.Inet
+  userAgent   String?  @map("user_agent")
+  metadata    Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([workspaceId, createdAt(sort: Desc)])
+  @@map("audit_events")
+}
+
+model BidDecision {
+  itemId           String          @id @map("item_id") @db.Uuid
+  workspaceId      String          @map("workspace_id") @db.Uuid
+  profileVersionId String?         @map("profile_version_id") @db.Uuid
+  aiRecommendation Json?           @map("ai_recommendation")
+  decision         BidChoice?
+  reason           String?
+  decidedBy        String?         @map("decided_by")
+  decidedAt        DateTime?       @map("decided_at") @db.Timestamptz(6)
+  user             User?           @relation(fields: [decidedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspace        Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  pipelineItem     PipelineItem    @relation(fields: [workspaceId, itemId], references: [workspaceId, id], onDelete: Cascade, onUpdate: NoAction)
+  profileVersion   ProfileVersion? @relation(fields: [workspaceId, profileVersionId], references: [workspaceId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([workspaceId, itemId])
+  @@index([workspaceId])
+  @@map("bid_decisions")
+}
+
+model Buyer {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  country        String   @db.Char(2)
+  name           String
+  normalizedName String   @map("normalized_name")
+  city           String?
+  tenders        Tender[]
+
+  @@unique([country, normalizedName])
+  @@map("buyers")
+}
+
+model ChatMessage {
+  id          String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId String     @map("workspace_id") @db.Uuid
+  threadId    String     @map("thread_id") @db.Uuid
+  role        String
+  content     String
+  citations   Json       @default("[]")
+  refused     Boolean    @default(false)
+  llmCallId   String?    @map("llm_call_id") @db.Uuid
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  chatThread  ChatThread @relation(fields: [workspaceId, threadId], references: [workspaceId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([workspaceId, threadId])
+  @@map("chat_messages")
+}
+
+model ChatThread {
+  id              String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId     String        @map("workspace_id") @db.Uuid
+  userId          String        @map("user_id")
+  tenderVersionId String        @map("tender_version_id") @db.Uuid
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  chatMessages    ChatMessage[]
+  tenderVersion   TenderVersion @relation(fields: [tenderVersionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user            User          @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspace       Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([workspaceId, id])
+  @@index([tenderVersionId])
+  @@index([workspaceId])
+  @@map("chat_threads")
+}
+
+model Comment {
+  id           String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId  String       @map("workspace_id") @db.Uuid
+  itemId       String       @map("item_id") @db.Uuid
+  authorId     String       @map("author_id")
+  body         String
+  mentions     String[]     @default([])
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  editedAt     DateTime?    @map("edited_at") @db.Timestamptz(6)
+  user         User         @relation(fields: [authorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspace    Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  pipelineItem PipelineItem @relation(fields: [workspaceId, itemId], references: [workspaceId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([workspaceId, itemId])
+  @@map("comments")
+}
+
+model CompanyProfile {
+  id               String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId      String           @map("workspace_id") @db.Uuid
+  name             String
+  active           Boolean          @default(true)
+  currentVersionId String?          @map("current_version_id") @db.Uuid
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  alerts           Alert[]
+  workspace        Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  pipelineItems    PipelineItem[]
+  profileVersions  ProfileVersion[]
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@map("company_profiles")
+}
+
+model EvalLabel {
+  id              String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  datasetVersion  String        @map("dataset_version")
+  tenderVersionId String        @map("tender_version_id") @db.Uuid
+  profileKey      String        @map("profile_key")
+  label           String
+  reason          String?
+  labeler         String
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  tenderVersion   TenderVersion @relation(fields: [tenderVersionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([datasetVersion, tenderVersionId, profileKey])
+  @@map("eval_labels")
+}
+
+model EvalResult {
+  runId       String   @map("run_id") @db.Uuid
+  itemKey     String   @map("item_key")
+  metricGroup String   @map("metric_group")
+  expected    Json?
+  actual      Json?
+  pass        Boolean?
+  details     Json?
+  evalRun     EvalRun  @relation(fields: [runId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([runId, itemKey, metricGroup])
+  @@map("eval_results")
+}
+
+model EvalRun {
+  id               String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  datasetVersion   String       @map("dataset_version")
+  commitSha        String       @map("commit_sha")
+  mode             String
+  config           Json
+  metrics          Json?
+  acceptedBaseline Boolean      @default(false) @map("accepted_baseline")
+  status           RunStatus    @default(pending)
+  startedAt        DateTime?    @map("started_at") @db.Timestamptz(6)
+  finishedAt       DateTime?    @map("finished_at") @db.Timestamptz(6)
+  evalResults      EvalResult[]
+
+  @@map("eval_runs")
+}
+
+model StoredFile {
+  id              String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId     String           @map("workspace_id") @db.Uuid
+  uploadedBy      String           @map("uploaded_by")
+  storageKey      String           @unique @map("storage_key")
+  originalName    String           @map("original_name")
+  mime            String
+  sizeBytes       Int              @map("size_bytes")
+  sha256          String
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  user            User             @relation(fields: [uploadedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspace       Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  profileVersions ProfileVersion[]
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@map("files")
+}
+
+model IngestFailure {
+  id                String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  runId             String?    @map("run_id") @db.Uuid
+  publicationNumber String?    @map("publication_number")
+  stage             String
+  error             String
+  attempts          Int        @default(1)
+  deadLettered      Boolean    @default(false) @map("dead_lettered")
+  resolvedAt        DateTime?  @map("resolved_at") @db.Timestamptz(6)
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  ingestRun         IngestRun? @relation(fields: [runId], references: [id], onUpdate: NoAction)
+
+  @@index([runId])
+  @@map("ingest_failures")
+}
+
+model IngestRun {
+  id             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  sourceCode     String          @map("source_code")
+  kind           String
+  windowFrom     DateTime        @map("window_from") @db.Timestamptz(6)
+  windowTo       DateTime        @map("window_to") @db.Timestamptz(6)
+  status         RunStatus       @default(pending)
+  fetched        Int             @default(0)
+  createdNew     Int             @default(0) @map("created_new")
+  versioned      Int             @default(0)
+  unchanged      Int             @default(0)
+  failed         Int             @default(0)
+  startedAt      DateTime?       @map("started_at") @db.Timestamptz(6)
+  finishedAt     DateTime?       @map("finished_at") @db.Timestamptz(6)
+  error          String?
+  ingestFailures IngestFailure[]
+  ingestSource   IngestSource    @relation(fields: [sourceCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("ingest_runs")
+}
+
+model IngestSource {
+  code                   String      @id
+  scope                  Json
+  lastSuccessPublishedAt DateTime?   @map("last_success_published_at") @db.Timestamptz(6)
+  enabled                Boolean     @default(true)
+  ingestRuns             IngestRun[]
+
+  @@map("ingest_sources")
+}
+
+model Invite {
+  id          String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId String     @map("workspace_id") @db.Uuid
+  email       String     @db.Citext
+  role        MemberRole @default(member)
+  tokenHash   String     @unique @map("token_hash")
+  invitedBy   String     @map("invited_by")
+  expiresAt   DateTime   @map("expires_at") @db.Timestamptz(6)
+  acceptedAt  DateTime?  @map("accepted_at") @db.Timestamptz(6)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  user        User       @relation(fields: [invitedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([workspaceId])
+  @@map("invites")
+}
+
+model LlmCache {
+  key       String    @id
+  task      String
+  response  Json
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("llm_cache")
+}
+
+model LlmCall {
+  id            String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId   String?  @map("workspace_id") @db.Uuid
+  task          String
+  promptVersion String   @map("prompt_version")
+  provider      String
+  model         String
+  tokensIn      Int?     @map("tokens_in")
+  tokensOut     Int?     @map("tokens_out")
+  latencyMs     Int?     @map("latency_ms")
+  cached        Boolean  @default(false)
+  status        String
+  errorCode     String?  @map("error_code")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([workspaceId, createdAt(sort: Desc)])
+  @@map("llm_calls")
+}
+
+model MatchFeedback {
+  matchId     String    @map("match_id") @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  userId      String    @map("user_id")
+  vote        Int       @db.SmallInt
+  comment     String?
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  user        User      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  match       Match     @relation(fields: [workspaceId, matchId], references: [workspaceId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([matchId, userId])
+  @@index([workspaceId])
+  @@map("match_feedback")
+}
+
+model Match {
+  id               String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId      String          @map("workspace_id") @db.Uuid
+  profileVersionId String          @map("profile_version_id") @db.Uuid
+  tenderVersionId  String          @map("tender_version_id") @db.Uuid
+  featureScore     Decimal         @map("feature_score") @db.Decimal(5, 2)
+  features         Json
+  judge            Json?
+  finalScore       Decimal         @map("final_score") @db.Decimal(5, 2)
+  weightsVersion   String          @map("weights_version")
+  status           MatchStatus     @default(new)
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  matchFeedback    MatchFeedback[]
+  tenderVersion    TenderVersion   @relation(fields: [tenderVersionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  workspace        Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  profileVersion   ProfileVersion  @relation(fields: [workspaceId, profileVersionId], references: [workspaceId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([profileVersionId, tenderVersionId])
+  @@unique([workspaceId, id])
+  @@index([tenderVersionId])
+  @@index([workspaceId])
+  @@map("matches")
+}
+
+model Membership {
+  workspaceId String     @map("workspace_id") @db.Uuid
+  userId      String     @map("user_id")
+  role        MemberRole
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([workspaceId, userId])
+  @@index([userId])
+  @@map("memberships")
+}
+
+model Notification {
+  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  userId      String    @map("user_id")
+  kind        String
+  payload     Json
+  readAt      DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([workspaceId])
+  @@map("notifications")
+}
+
+model Outbox {
+  id          BigInt    @id @default(autoincrement())
+  queue       String
+  jobName     String    @map("job_name")
+  jobKey      String    @unique @map("job_key")
+  payload     Json
+  status      String    @default("pending")
+  availableAt DateTime  @default(now()) @map("available_at") @db.Timestamptz(6)
+  attempts    Int       @default(0)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  sentAt      DateTime? @map("sent_at") @db.Timestamptz(6)
+
+  @@map("outbox")
+}
+
+model PipelineEvent {
+  id           String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId  String       @map("workspace_id") @db.Uuid
+  itemId       String       @map("item_id") @db.Uuid
+  actorId      String       @map("actor_id")
+  kind         String
+  data         Json         @default("{}")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  user         User         @relation(fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspace    Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  pipelineItem PipelineItem @relation(fields: [workspaceId, itemId], references: [workspaceId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([workspaceId, itemId])
+  @@map("pipeline_events")
+}
+
+model PipelineItem {
+  id             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId    String          @map("workspace_id") @db.Uuid
+  tenderId       String          @map("tender_id") @db.Uuid
+  profileId      String?         @map("profile_id") @db.Uuid
+  stage          PipelineStage   @default(watching)
+  position       Float           @default(0)
+  assigneeId     String?         @map("assignee_id")
+  version        Int             @default(1)
+  createdBy      String          @map("created_by")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime        @default(now()) @map("updated_at") @db.Timestamptz(6)
+  bidDecision    BidDecision?
+  comments       Comment[]
+  pipelineEvents PipelineEvent[]
+  assignee       User?           @relation("pipeline_items_assignee_idTousers", fields: [assigneeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  creator        User            @relation("pipeline_items_created_byTousers", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tender         Tender          @relation(fields: [tenderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspace      Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  companyProfile CompanyProfile? @relation(fields: [workspaceId, profileId], references: [workspaceId, id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, tenderId])
+  @@index([profileId])
+  @@map("pipeline_items")
+}
+
+model Plan {
+  code          String         @id
+  name          String
+  stripePriceId String?        @map("stripe_price_id")
+  priceCents    Int            @map("price_cents")
+  currency      String         @default("EUR") @db.Char(3)
+  limits        Json
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+model ProfileVersion {
+  id             String                      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId    String                      @map("workspace_id") @db.Uuid
+  profileId      String                      @map("profile_id") @db.Uuid
+  version        Int
+  sourceFileId   String?                     @map("source_file_id") @db.Uuid
+  fields         Json
+  preferences    Json
+  embedding      Unsupported("vector(384)")?
+  createdBy      String                      @map("created_by")
+  createdAt      DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  bidDecisions   BidDecision[]
+  matches        Match[]
+  user           User                        @relation(fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspace      Workspace                   @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  companyProfile CompanyProfile              @relation(fields: [workspaceId, profileId], references: [workspaceId, id], onDelete: Cascade, onUpdate: NoAction)
+  storedFile     StoredFile?                 @relation(fields: [workspaceId, sourceFileId], references: [workspaceId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([profileId, version])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@map("profile_versions")
+}
+
+model StripeEvent {
+  eventId     String    @id @map("event_id")
+  type        String
+  payload     Json
+  receivedAt  DateTime  @default(now()) @map("received_at") @db.Timestamptz(6)
+  processedAt DateTime? @map("processed_at") @db.Timestamptz(6)
+  error       String?
+
+  @@map("stripe_events")
+}
+
+model Subscription {
+  workspaceId          String    @id @map("workspace_id") @db.Uuid
+  planCode             String    @map("plan_code")
+  status               SubStatus @default(active)
+  stripeCustomerId     String?   @unique @map("stripe_customer_id")
+  stripeSubscriptionId String?   @unique @map("stripe_subscription_id")
+  currentPeriodEnd     DateTime? @map("current_period_end") @db.Timestamptz(6)
+  cancelAtPeriodEnd    Boolean   @default(false) @map("cancel_at_period_end")
+  updatedAt            DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  plan                 Plan      @relation(fields: [planCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  workspace            Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("subscriptions")
+}
+
+model TenderChunk {
+  id              String                      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenderVersionId String                      @map("tender_version_id") @db.Uuid
+  ord             Int
+  section         String
+  content         String
+  charStart       Int                         @map("char_start")
+  charEnd         Int                         @map("char_end")
+  embedding       Unsupported("vector(384)")?
+  tenderVersion   TenderVersion               @relation(fields: [tenderVersionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenderVersionId, ord])
+  @@map("tender_chunks")
+}
+
+model TenderVersion {
+  id                  String                   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenderId            String                   @map("tender_id") @db.Uuid
+  contentHash         String                   @map("content_hash")
+  isCurrent           Boolean                  @default(true) @map("is_current")
+  raw                 Json
+  noticeType          String?                  @map("notice_type")
+  procedureType       String?                  @map("procedure_type")
+  originalLanguage    String?                  @map("original_language") @db.Char(2)
+  titleOriginal       String                   @map("title_original")
+  descriptionOriginal String?                  @map("description_original")
+  titleEn             String?                  @map("title_en")
+  descriptionEn       String?                  @map("description_en")
+  cpvCodes            String[]                 @default([]) @map("cpv_codes")
+  nutsCodes           String[]                 @default([]) @map("nuts_codes")
+  country             String?                  @db.Char(2)
+  estimatedValueCents BigInt?                  @map("estimated_value_cents")
+  currency            String?                  @db.Char(3)
+  publishedAt         DateTime                 @map("published_at") @db.Timestamptz(6)
+  deadlineAt          DateTime?                @map("deadline_at") @db.Timestamptz(6)
+  lots                Json                     @default("[]")
+  tedUrl              String                   @map("ted_url")
+  documentUrls        String[]                 @default([]) @map("document_urls")
+  summary             Json?
+  requirements        Json?
+  pipelineState       PipelineState            @default(fetched) @map("pipeline_state")
+  failedStage         String?                  @map("failed_stage")
+  archivedAt          DateTime?                @map("archived_at") @db.Timestamptz(6)
+  searchTsv           Unsupported("tsvector")? @default(dbgenerated("to_tsvector('english'::regconfig, ((COALESCE(title_en, title_original) || ' '::text) || COALESCE(description_en, ''::text)))")) @map("search_tsv")
+  createdAt           DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  chatThreads         ChatThread[]
+  evalLabels          EvalLabel[]
+  matches             Match[]
+  tenderChunks        TenderChunk[]
+  tender              Tender                   @relation(fields: [tenderId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenderId, contentHash])
+  @@index([cpvCodes], type: Gin)
+  @@index([publishedAt(sort: Desc)])
+  @@map("tender_versions")
+}
+
+model Tender {
+  id                   String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tedPublicationNumber String          @unique @map("ted_publication_number")
+  buyerId              String?         @map("buyer_id") @db.Uuid
+  firstSeenAt          DateTime        @default(now()) @map("first_seen_at") @db.Timestamptz(6)
+  pipelineItems        PipelineItem[]
+  tenderVersions       TenderVersion[]
+  buyer                Buyer?          @relation(fields: [buyerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([buyerId])
+  @@map("tenders")
+}
+
+model UsageCounter {
+  workspaceId String    @map("workspace_id") @db.Uuid
+  metric      String
+  periodStart DateTime  @map("period_start") @db.Date
+  count       Int       @default(0)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([workspaceId, metric, periodStart])
+  @@map("usage_counters")
+}
+
+model User {
+  id                    String           @id
+  email                 String           @unique @db.Citext
+  name                  String?
+  avatarUrl             String?          @map("avatar_url")
+  timezone              String           @default("Europe/Berlin")
+  isPlatformAdmin       Boolean          @default(false) @map("is_platform_admin")
+  disabledAt            DateTime?        @map("disabled_at") @db.Timestamptz(6)
+  deletedAt             DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  alertDeliveries       AlertDelivery[]
+  alerts                Alert[]
+  bidDecisions          BidDecision[]
+  chatThreads           ChatThread[]
+  comments              Comment[]
+  files                 StoredFile[]
+  invites               Invite[]
+  matchFeedback         MatchFeedback[]
+  memberships           Membership[]
+  notifications         Notification[]
+  pipelineEvents        PipelineEvent[]
+  assignedPipelineItems PipelineItem[]   @relation("pipeline_items_assignee_idTousers")
+  createdPipelineItems  PipelineItem[]   @relation("pipeline_items_created_byTousers")
+  profileVersions       ProfileVersion[]
+
+  @@map("users")
+}
+
+model Workspace {
+  id              String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  name            String
+  slug            String           @unique @db.Citext
+  country         String?          @db.Char(2)
+  teamSize        String?          @map("team_size")
+  logoFileId      String?          @map("logo_file_id") @db.Uuid
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  alertDeliveries AlertDelivery[]
+  alerts          Alert[]
+  bidDecisions    BidDecision[]
+  chatMessages    ChatMessage[]
+  chatThreads     ChatThread[]
+  comments        Comment[]
+  companyProfiles CompanyProfile[]
+  files           StoredFile[]
+  invites         Invite[]
+  matchFeedback   MatchFeedback[]
+  matches         Match[]
+  memberships     Membership[]
+  notifications   Notification[]
+  pipelineEvents  PipelineEvent[]
+  pipelineItems   PipelineItem[]
+  profileVersions ProfileVersion[]
+  subscription    Subscription?
+  usageCounters   UsageCounter[]
+
+  @@map("workspaces")
+}
+
+enum BidChoice {
+  bid
+  maybe
+  no_bid
+
+  @@map("bid_choice")
+}
+
+enum MatchStatus {
+  new
+  seen
+  saved
+  dismissed
+
+  @@map("match_status")
+}
+
+enum MemberRole {
+  owner
+  admin
+  member
+  viewer
+
+  @@map("member_role")
+}
+
+enum PipelineStage {
+  watching
+  qualifying
+  preparing
+  submitted
+  won
+  lost
+  no_bid
+
+  @@map("pipeline_stage")
+}
+
+enum PipelineState {
+  fetched
+  translated
+  embedded
+  summarized
+  matched
+  failed
+
+  @@map("pipeline_state")
+}
+
+enum RunStatus {
+  pending
+  running
+  succeeded
+  partial
+  failed
+
+  @@map("run_status")
+}
+
+enum SubStatus {
+  trialing
+  active
+  past_due
+  canceled
+
+  @@map("sub_status")
+}

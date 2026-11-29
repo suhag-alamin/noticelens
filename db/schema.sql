@@ -5,10 +5,9 @@
 create extension if not exists vector;
 create extension if not exists citext;
 
--- Roles (run once as superuser; passwords come from env)
--- create role app_migrator login;  -- owns tables
--- create role app_user login;      -- used by api
--- create role app_worker login;    -- used by worker (writes global tables)
+-- Roles and extensions are created by infra/db/init/roles.sql (app_migrator owns tables,
+-- app_user serves the api, app_worker serves the worker). None of them has BYPASSRLS.
+-- Migrations in packages/db/prisma/migrations are derived from this file.
 
 create schema if not exists app;
 
@@ -111,7 +110,8 @@ create table files (
   mime text not null,
   size_bytes int not null check (size_bytes <= 10485760),
   sha256 text not null,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  unique (workspace_id, id)
 );
 
 create table audit_events (
@@ -295,28 +295,32 @@ create table company_profiles (
   name text not null,
   active boolean not null default true,
   current_version_id uuid,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  unique (workspace_id, id)
 );
 
 create table profile_versions (
   id uuid primary key default uuidv7(),
   workspace_id uuid not null references workspaces(id) on delete cascade,
-  profile_id uuid not null references company_profiles(id) on delete cascade,
+  profile_id uuid not null,
   version int not null,
-  source_file_id uuid references files(id),
+  source_file_id uuid,
   fields jsonb not null,                    -- services, sectors, technologies, certifications, clients, contract size
   preferences jsonb not null,               -- countries, languages, value range, cpv codes
   embedding vector(384),
   created_by text not null references users(id),
   created_at timestamptz not null default now(),
-  unique (profile_id, version)
+  unique (profile_id, version),
+  unique (workspace_id, id),
+  foreign key (workspace_id, profile_id) references company_profiles (workspace_id, id) on delete cascade,
+  foreign key (workspace_id, source_file_id) references files (workspace_id, id)
 );
 
 create type match_status as enum ('new','seen','saved','dismissed');
 create table matches (
   id uuid primary key default uuidv7(),
   workspace_id uuid not null references workspaces(id) on delete cascade,
-  profile_version_id uuid not null references profile_versions(id) on delete cascade,
+  profile_version_id uuid not null,
   tender_version_id uuid not null references tender_versions(id) on delete cascade,
   feature_score numeric(5,2) not null,
   features jsonb not null,                  -- semantic, cpv, country, value, keyword
@@ -325,18 +329,21 @@ create table matches (
   weights_version text not null,
   status match_status not null default 'new',
   created_at timestamptz not null default now(),
-  unique (profile_version_id, tender_version_id)
+  unique (profile_version_id, tender_version_id),
+  unique (workspace_id, id),
+  foreign key (workspace_id, profile_version_id) references profile_versions (workspace_id, id) on delete cascade
 );
 create index on matches (profile_version_id, final_score desc) where status <> 'dismissed';
 
 create table match_feedback (
-  match_id uuid not null references matches(id) on delete cascade,
+  match_id uuid not null,
   workspace_id uuid not null references workspaces(id) on delete cascade,
   user_id text not null references users(id),
   vote smallint not null check (vote in (-1, 1)),
   comment text,
   created_at timestamptz not null default now(),
-  primary key (match_id, user_id)
+  primary key (match_id, user_id),
+  foreign key (workspace_id, match_id) references matches (workspace_id, id) on delete cascade
 );
 
 create type pipeline_stage as enum ('watching','qualifying','preparing','submitted','won','lost','no_bid');
@@ -344,7 +351,7 @@ create table pipeline_items (
   id uuid primary key default uuidv7(),
   workspace_id uuid not null references workspaces(id) on delete cascade,
   tender_id uuid not null references tenders(id),
-  profile_id uuid references company_profiles(id) on delete set null,
+  profile_id uuid,
   stage pipeline_stage not null default 'watching',
   position double precision not null default 0,   -- order inside a column
   assignee_id text references users(id),
@@ -352,40 +359,47 @@ create table pipeline_items (
   created_by text not null references users(id),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique (workspace_id, tender_id)
+  unique (workspace_id, tender_id),
+  unique (workspace_id, id),
+  foreign key (workspace_id, profile_id) references company_profiles (workspace_id, id) on delete set null (profile_id)
 );
 
 create table pipeline_events (
   id uuid primary key default uuidv7(),
   workspace_id uuid not null references workspaces(id) on delete cascade,
-  item_id uuid not null references pipeline_items(id) on delete cascade,
+  item_id uuid not null,
   actor_id text not null references users(id),
   kind text not null,                       -- created, stage_changed, assigned, note
   data jsonb not null default '{}',
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  foreign key (workspace_id, item_id) references pipeline_items (workspace_id, id) on delete cascade
 );
 
 create table comments (
   id uuid primary key default uuidv7(),
   workspace_id uuid not null references workspaces(id) on delete cascade,
-  item_id uuid not null references pipeline_items(id) on delete cascade,
+  item_id uuid not null,
   author_id text not null references users(id),
   body text not null check (length(body) <= 5000),
   mentions text[] not null default '{}',
   created_at timestamptz not null default now(),
-  edited_at timestamptz
+  edited_at timestamptz,
+  foreign key (workspace_id, item_id) references pipeline_items (workspace_id, id) on delete cascade
 );
 
 create type bid_choice as enum ('bid','maybe','no_bid');
 create table bid_decisions (
-  item_id uuid primary key references pipeline_items(id) on delete cascade,
+  item_id uuid primary key,
   workspace_id uuid not null references workspaces(id) on delete cascade,
-  profile_version_id uuid references profile_versions(id),
+  profile_version_id uuid,
   ai_recommendation jsonb,                  -- {choice, strengths, gaps, risks, effort}
   decision bid_choice,
   reason text,
   decided_by text references users(id),
-  decided_at timestamptz
+  decided_at timestamptz,
+  unique (workspace_id, item_id),
+  foreign key (workspace_id, item_id) references pipeline_items (workspace_id, id) on delete cascade,
+  foreign key (workspace_id, profile_version_id) references profile_versions (workspace_id, id)
 );
 
 create table chat_threads (
@@ -393,30 +407,33 @@ create table chat_threads (
   workspace_id uuid not null references workspaces(id) on delete cascade,
   user_id text not null references users(id),
   tender_version_id uuid not null references tender_versions(id),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  unique (workspace_id, id)
 );
 create table chat_messages (
   id uuid primary key default uuidv7(),
   workspace_id uuid not null references workspaces(id) on delete cascade,
-  thread_id uuid not null references chat_threads(id) on delete cascade,
+  thread_id uuid not null,
   role text not null check (role in ('user','assistant')),
   content text not null,
   citations jsonb not null default '[]',    -- [{n, chunk_id, quote}]
   refused boolean not null default false,
   llm_call_id uuid,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  foreign key (workspace_id, thread_id) references chat_threads (workspace_id, id) on delete cascade
 );
 
 create table alerts (
   id uuid primary key default uuidv7(),
   workspace_id uuid not null references workspaces(id) on delete cascade,
   user_id text not null references users(id) on delete cascade,
-  profile_id uuid not null references company_profiles(id) on delete cascade,
+  profile_id uuid not null,
   min_score int not null default 70,
   digest_local_time time not null default '08:00',
   timezone text not null default 'Europe/Berlin',
   enabled boolean not null default true,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  foreign key (workspace_id, profile_id) references company_profiles (workspace_id, id) on delete cascade
 );
 
 create table alert_deliveries (
@@ -477,6 +494,31 @@ where is_current
 group by 1, 2, 3;
 create unique index on insights_weekly (week, country, cpv_division);
 
+-- ===================== indexes =====================
+create index on memberships (user_id);
+create index on invites (workspace_id);
+create index on files (workspace_id);
+create index on notifications (workspace_id);
+create index on company_profiles (workspace_id);
+create index on profile_versions (workspace_id);
+create index on matches (workspace_id);
+create index on matches (tender_version_id);
+create index on match_feedback (workspace_id);
+create index on pipeline_items (profile_id);
+create index on pipeline_events (workspace_id, item_id);
+create index on comments (workspace_id, item_id);
+create index on bid_decisions (workspace_id);
+create index on chat_threads (workspace_id);
+create index on chat_threads (tender_version_id);
+create index on chat_messages (workspace_id, thread_id);
+create index on alerts (workspace_id);
+create index on alerts (profile_id);
+create index on alert_deliveries (workspace_id);
+create index on audit_events (workspace_id, created_at desc);
+create index on llm_calls (workspace_id, created_at desc);
+create index on tenders (buyer_id);
+create index on ingest_failures (run_id);
+
 -- ===================== RLS =====================
 do $$
 declare t text;
@@ -496,24 +538,151 @@ end $$;
 -- a user may list their own memberships across workspaces (workspace switcher)
 create policy own_memberships on memberships for select using (user_id = app.current_user_id());
 
+-- the role of the current user in the current workspace, read through the caller's own select access
+create or replace function app.current_member_role() returns member_role
+language sql stable as $$
+  select role from memberships where workspace_id = app.current_workspace() and user_id = app.current_user_id() $$;
+
+create or replace function app.has_role(variadic roles member_role[]) returns boolean
+language sql stable as $$ select coalesce(app.current_member_role() = any(roles), false) $$;
+
 -- workspaces: the current one, or any the user belongs to (read only)
 alter table workspaces enable row level security;
 alter table workspaces force row level security;
-create policy ws_current on workspaces using (id = app.current_workspace()) with check (id = app.current_workspace());
+create policy ws_current_select on workspaces for select using (id = app.current_workspace());
+create policy ws_current_insert on workspaces for insert with check (id = app.current_workspace());
+create policy ws_current_update on workspaces for update
+  using (id = app.current_workspace() and app.has_role('owner', 'admin'))
+  with check (id = app.current_workspace());
+create policy ws_current_delete on workspaces for delete
+  using (id = app.current_workspace() and app.has_role('owner'));
 create policy ws_member_read on workspaces for select using (
   exists (select 1 from memberships m where m.workspace_id = workspaces.id and m.user_id = app.current_user_id()));
 -- creating a workspace: the app generates the id, sets app.workspace_id to it, then inserts workspace + owner membership in one transaction.
 
--- invites are looked up by token before the user is a member: a narrow security definer function
+-- audit_events: append only. Rows without a workspace (failed logins, platform events) can be written but not read by the app roles.
+alter table audit_events enable row level security;
+alter table audit_events force row level security;
+create policy audit_select on audit_events for select using (workspace_id = app.current_workspace());
+create policy audit_insert on audit_events for insert
+  with check (workspace_id is null or workspace_id = app.current_workspace());
+
+-- llm_calls: written by the worker. Tenant rows need the workspace context, global rows (null workspace) are worker only.
+alter table llm_calls enable row level security;
+alter table llm_calls force row level security;
+create policy llm_calls_tenant on llm_calls
+  using (workspace_id = app.current_workspace()) with check (workspace_id = app.current_workspace());
+create policy llm_calls_global_worker on llm_calls for all to app_worker
+  using (workspace_id is null) with check (workspace_id is null);
+
+-- the worker fans out across workspaces (matching, digests): read only, writes still need the workspace context
+do $$
+declare t text;
+begin
+  foreach t in array array['workspaces','memberships','subscriptions','company_profiles','profile_versions','alerts']
+  loop
+    execute format('create policy worker_read on %I for select to app_worker using (true)', t);
+  end loop;
+end $$;
+
+-- the database enforces the role matrix too, so an API bug cannot turn a viewer into a writer.
+-- Restrictive policies apply on top of tenant_isolation and only to app_user, the worker is not a person.
+do $$
+declare t text;
+begin
+  foreach t in array array['files','company_profiles','profile_versions','matches','match_feedback',
+    'pipeline_items','pipeline_events','comments','bid_decisions','chat_threads','chat_messages','alerts',
+    'alert_deliveries']
+  loop
+    execute format($p$create policy writers_insert on %I as restrictive for insert to app_user
+      with check (app.has_role('owner', 'admin', 'member'))$p$, t);
+    execute format($p$create policy writers_update on %I as restrictive for update to app_user
+      using (app.has_role('owner', 'admin', 'member'))$p$, t);
+    execute format($p$create policy writers_delete on %I as restrictive for delete to app_user
+      using (app.has_role('owner', 'admin', 'member'))$p$, t);
+  end loop;
+end $$;
+
+-- membership changes: owner and admin only, owners are made by owners.
+-- A workspace without members can take its first owner, and an invited user can accept a valid invite.
+create policy members_insert on memberships as restrictive for insert to app_user
+  with check (
+    (app.has_role('owner', 'admin') and (role <> 'owner' or app.has_role('owner')))
+    or (user_id = app.current_user_id() and role = 'owner'
+        and not exists (select 1 from memberships m where m.workspace_id = memberships.workspace_id))
+    or (user_id = app.current_user_id() and exists (
+        select 1 from invites i
+        where i.workspace_id = memberships.workspace_id and i.role = memberships.role
+          and i.token_hash = current_setting('app.invite_token_hash', true)
+          and i.accepted_at is null and i.expires_at > now())));
+create policy members_update on memberships as restrictive for update to app_user
+  using (app.has_role('owner', 'admin'))
+  with check (role <> 'owner' or app.has_role('owner'));
+create policy members_delete on memberships as restrictive for delete to app_user
+  using (app.has_role('owner', 'admin') or user_id = app.current_user_id());
+
+create policy invites_insert on invites as restrictive for insert to app_user
+  with check (app.has_role('owner', 'admin') and (role <> 'owner' or app.has_role('owner')));
+create policy invites_update on invites as restrictive for update to app_user
+  using (app.has_role('owner', 'admin') or token_hash = current_setting('app.invite_token_hash', true));
+create policy invites_delete on invites as restrictive for delete to app_user
+  using (app.has_role('owner', 'admin'));
+
+-- platform admins read audit events and llm calls across workspaces. The flag is not writable by app_user.
+create policy audit_admin_read on audit_events for select to app_user
+  using (exists (select 1 from users u where u.id = app.current_user_id() and u.is_platform_admin));
+create policy llm_calls_admin_read on llm_calls for select to app_user
+  using (exists (select 1 from users u where u.id = app.current_user_id() and u.is_platform_admin));
+
+-- invites are looked up by token before the user is a member. The function sets a transaction-local
+-- token hash that the invite_by_token policy compares against, so no role needs BYPASSRLS.
+create policy invite_by_token on invites for select
+  using (token_hash = current_setting('app.invite_token_hash', true));
+
 create or replace function app.find_invite(p_token_hash text)
 returns table (id uuid, workspace_id uuid, email citext, role member_role, expires_at timestamptz, accepted_at timestamptz)
-language sql stable security definer set search_path = public as $$
-  select id, workspace_id, email, role, expires_at, accepted_at from invites where token_hash = p_token_hash $$;
-revoke all on function app.find_invite(text) from public;
--- grant execute on function app.find_invite(text) to app_user;
+language plpgsql volatile security definer set search_path = pg_catalog, public as $$
+begin
+  perform set_config('app.invite_token_hash', p_token_hash, true);
+  return query
+    select i.id, i.workspace_id, i.email, i.role, i.expires_at, i.accepted_at
+    from invites i where i.token_hash = p_token_hash;
+end $$;
 
--- grants
--- grant select on buyers, tenders, tender_versions, tender_chunks, plans, insights_weekly to app_user;
--- grant select, insert, update, delete on <tenant tables> to app_user;
--- grant insert, select on audit_events to app_user;
--- grant all on global tables to app_worker;  (worker sets app.workspace_id per job for tenant writes)
+-- the materialized view is owned by app_migrator, so refreshing goes through a definer function
+create or replace function app.refresh_insights() returns void
+language sql security definer set search_path = pg_catalog, public as $$ refresh materialized view concurrently insights_weekly $$;
+
+-- ===================== grants =====================
+revoke all on function app.find_invite(text) from public;
+revoke all on function app.refresh_insights() from public;
+revoke create on schema public from public;
+
+grant usage on schema public to app_user, app_worker;
+grant usage on schema app to app_user, app_worker;
+grant execute on function app.current_workspace(), app.current_user_id(), app.current_member_role(),
+  app.has_role(member_role[]) to app_user, app_worker;
+grant execute on function app.find_invite(text) to app_user;
+grant execute on function app.refresh_insights() to app_worker;
+
+-- app_user: read global data, full access to tenant tables (RLS filters rows)
+grant select on buyers, tenders, tender_versions, tender_chunks, plans, insights_weekly to app_user;
+grant select, insert, update, delete on workspaces, memberships, invites, subscriptions, usage_counters, files,
+  notifications, company_profiles, profile_versions, matches, match_feedback, pipeline_items, comments,
+  bid_decisions, chat_threads, chat_messages, alerts, alert_deliveries to app_user;
+grant select, insert on pipeline_events, audit_events to app_user;
+grant select on users to app_user;
+grant insert (id, email, name, avatar_url, timezone) on users to app_user;
+grant update (name, avatar_url, timezone, deleted_at) on users to app_user;
+grant select, insert, update on stripe_events to app_user;
+grant select on llm_calls, ingest_sources, ingest_runs, ingest_failures, eval_labels, eval_runs, eval_results to app_user;
+grant insert on outbox to app_user;
+
+-- app_worker: owns the global data pipeline, tenant writes need the workspace context
+grant select, insert, update, delete on buyers, tenders, tender_versions, tender_chunks, ingest_sources,
+  ingest_runs, ingest_failures, eval_labels, eval_runs, eval_results, llm_cache, outbox to app_worker;
+grant select on plans, users, workspaces, memberships, subscriptions, company_profiles, profile_versions, alerts,
+  files, pipeline_items to app_worker;
+grant update (embedding) on profile_versions to app_worker;
+grant select, insert, update on matches, notifications, alert_deliveries, usage_counters to app_worker;
+grant select, insert on llm_calls, audit_events to app_worker;

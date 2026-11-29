@@ -12,7 +12,12 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit --passWithNoTests",
-    "test:int": "vitest run --project integration --passWithNoTests"
+    "test:int": "vitest run --project integration --passWithNoTests",
+    "generate": "prisma generate",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx --env-file-if-exists=../../.env prisma/seed.ts",
+    "db:reset": "tsx --env-file-if-exists=../../.env prisma/reset.ts && prisma migrate deploy && pnpm db:seed"
   },
   "devDependencies": {
     "@tenderlens/config": "workspace:*",
@@ -21,7 +26,14 @@
     "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
     "pg": "8.23.1",
+    "prisma": "7.10.1",
     "testcontainers": "12.2.2",
+    "tsx": "4.23.15",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "zod": "4.6.7"
   }
 }
