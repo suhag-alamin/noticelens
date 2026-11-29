@@ -115,3 +115,27 @@ Status: Accepted, 27 Nov 2026, unless noted.
 - **Decision:** A `version` column. An update with a stale version returns 409 and the UI refetches.
 - **Alternatives:** Last write wins (silent data loss); row locks (held across user think-time).
 - **Consequences:** Conflicts become visible and are rare in practice.
+
+### ADR-019: Every table with a workspace_id is under forced RLS, and the invite lookup needs no BYPASSRLS
+- **Context:** `audit_events` and `llm_calls` carry `workspace_id` but had no policy, so the app role could read every tenant's rows. `app.find_invite()` is a security definer function, but forced RLS also filters the table owner, so it returned nothing for a user who is not yet a member.
+- **Decision:** Forced RLS on `audit_events` (select inside the workspace, insert with a null or the current workspace) and `llm_calls` (own workspace, plus null-workspace rows for `app_worker` only). A platform admin (`users.is_platform_admin`, not writable by `app_user`) may read both across workspaces. `find_invite` sets the transaction-local `app.invite_token_hash`, and an `invite_by_token` select policy compares against it.
+- **Alternatives:** Allow-list the two tables in the RLS test (leaves a cross-tenant read); a `NOLOGIN` role with `BYPASSRLS` owning the function (a bypass role); dropping `FORCE` on `invites` (weakens the invariant the test relies on).
+- **Consequences:** The RLS test fails for any new table with a `workspace_id` and no policy. An audit event without a workspace must be written without `RETURNING`.
+
+### ADR-020: The worker reads fan-out tables across workspaces, and writes only inside one
+- **Context:** Matching and digests start from "all active profiles" and "all alerts", but `app_worker` has no `BYPASSRLS` and tenant policies depend on `app.workspace_id`.
+- **Decision:** Role-scoped `select using (true)` policies for `app_worker` on `workspaces, memberships, subscriptions, company_profiles, profile_versions, alerts`. Every other tenant table, and every worker write, still needs `app.workspace_id`. The worker can update only `profile_versions.embedding` on tenant data it does not create.
+- **Alternatives:** Security definer list functions (more SQL to maintain, same trust); deferring until step 12.
+- **Consequences:** Fan-out jobs list workspaces first, then process each inside `withWorkspace`. The RLS test covers both the read and the write limits.
+
+### ADR-021: Composite foreign keys keep references inside one workspace
+- **Context:** Foreign key checks bypass RLS. A tenant could insert a row of its own workspace that points at another tenant's profile version, pipeline item or thread, and probe which ids exist.
+- **Decision:** Parents carry `unique (workspace_id, id)`. Children reference `(workspace_id, parent_id)`. `pipeline_items.profile_id` uses `on delete set null (profile_id)` so the workspace column is never nulled.
+- **Alternatives:** Check in the API only (one missed check leaks); triggers (more code than a constraint).
+- **Consequences:** A cross-workspace reference fails with a foreign key error. Prisma models the relations with composite fields.
+
+### ADR-022: The database enforces roles and column-level privileges
+- **Context:** `app_user` could update any `users` column, including `is_platform_admin`, and any workspace member, a viewer included, could write tenant tables or change the workspace and its memberships. Role checks lived only in the API.
+- **Decision:** `app_user` gets column grants on `users` (no `is_platform_admin`, `disabled_at` or `email` updates). Restrictive policies, applied only to `app_user`, use `app.has_role()` (read from the caller's own `memberships` row): viewers are read only, workspace updates need owner or admin, workspace deletes need the owner, membership and invite changes need owner or admin, and only an owner creates owners. The first owner of an empty workspace and the holder of a valid invite token are the two exceptions for inserting a membership.
+- **Alternatives:** API checks only; a role setting passed by the client (as forgeable as `app.workspace_id`).
+- **Consequences:** An API bug cannot turn a viewer into a writer, and a blocked update or delete changes zero rows rather than raising. Tables written by system actors (`notifications`, `usage_counters`, `subscriptions`) are not role restricted. The worker is not subject to these policies.

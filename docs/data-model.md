@@ -91,11 +91,22 @@ erDiagram
    - `alter table ... force row level security` on every tenant table.
    - Workers set the same settings per job from the job payload.
    - Migrations run as a separate `app_migrator` role.
-   - Three cross-tenant exceptions, all explicit in SQL: a user can read their own `memberships` rows in every workspace (workspace switcher), can read `workspaces` they belong to, and invites are looked up by token through the narrow security definer function `app.find_invite()`. Creating a workspace: the app generates the id, sets `app.workspace_id` to it, and inserts the workspace and owner membership in one transaction.
+   - Roles are created by `infra/db/roles.sql` (compose init script and test setup share it). `app_migrator` owns every table and runs `prisma migrate deploy`. `app_user` and `app_worker` own nothing, cannot create objects, and have `NOBYPASSRLS`.
+   - Cross-tenant exceptions, all explicit in SQL (ADR-019, ADR-020):
+     - A user can read their own `memberships` rows in every workspace (workspace switcher) and the `workspaces` they belong to.
+     - Invites are looked up by token through the security definer function `app.find_invite()`. It sets the transaction-local `app.invite_token_hash`, which the `invite_by_token` select policy compares against. No role needs `BYPASSRLS`.
+     - `app_worker` has `select ... using (true)` policies on `workspaces, memberships, subscriptions, company_profiles, profile_versions, alerts`. Every worker write still needs `app.workspace_id`.
+     - `llm_calls` rows without a workspace belong to `app_worker`. A platform admin (`users.is_platform_admin`) reads `audit_events` and `llm_calls` across workspaces.
+   - Creating a workspace: the app generates the id, sets `app.workspace_id` to it, and inserts the workspace and owner membership in one transaction.
+   - Roles (ADR-022): restrictive policies on `app_user` use `app.has_role()`. Viewers are read only, workspace updates need owner or admin, deletes the owner, membership and invite changes owner or admin, and only owners create owners. A blocked update or delete affects zero rows, a blocked insert raises. Accepting an invite needs `app.find_invite()` in the same transaction.
+   - Composite foreign keys `(workspace_id, parent_id)` keep every reference inside one workspace (ADR-021).
+   - `audit_events` rows without a workspace cannot satisfy the select policy, so write them without `RETURNING` (use `createMany` or raw SQL, not `create`).
+   - Grants are explicit (`db/schema.sql`, last section). `app_user` reads the global TED, ingestion and evaluation tables and writes none of them. On `users` it can insert and update profile columns only. `app_worker` writes the global tables. Both have `INSERT` and `SELECT` only on `audit_events`, and `app_user` the same on `pipeline_events`. New migrations carry their own grants; there are no default privileges.
+   - Platform admin queries still pass a workspace id to `withWorkspace`; any existing workspace works.
 3. Tests: an RLS test suite creates two workspaces and asserts that every repository method run as workspace A returns zero rows of workspace B. It also asserts that a raw query without `set_config` returns zero rows (fail closed).
 
-Prisma note: wrap tenant queries in a Prisma client extension that opens an interactive transaction and runs `set_config` first. Do not rely on middleware alone. This is the most security-critical code in the system.
+Prisma note: tenant queries go through `createTenantClient(url).withWorkspace(ctx, fn)` in `packages/db/src/tenant.ts`, which opens an interactive transaction and runs `set_config` first. The raw Prisma client is not exported, and an ESLint `no-restricted-imports` rule blocks `@prisma/*` outside `packages/db`. Do not rely on middleware alone. This is the most security-critical code in the system.
 
 ## Audit log
-Table `audit_events`: who, which workspace, what action, target type and id, IP, user agent, metadata jsonb, created_at. It is append only: the app role has `INSERT` only, and an `UPDATE`/`DELETE` trigger raises an exception.
+Table `audit_events`: who, which workspace, what action, target type and id, IP, user agent, metadata jsonb, created_at. It is append only: the app role has `INSERT` and `SELECT` (inside its workspace) only, and an `UPDATE`/`DELETE` trigger raises an exception.
 Logged actions: login success and failure, 2FA on and off, password change, member invite, role change and removal, billing changes, API key create and revoke, data export, account delete, admin actions.
