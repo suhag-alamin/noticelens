@@ -21,7 +21,9 @@
 - Tests never call real LLMs or real external APIs. Use FakeProvider, cassettes, and recorded HTTP fixtures (`msw` or `nock`).
 - Every bug fix starts with a failing test.
 - Test data comes from factories in `packages/db/test/factories.ts`. No shared mutable fixtures.
-- Each integration test file gets its own schema or database, so tests can run in parallel.
+- Each integration test file gets its own database, copied from a template that has `db/schema.sql` loaded (`createIsolatedDatabase` in `packages/db/test`), so tests can run in parallel. Redis isolation uses a unique BullMQ prefix per test (`uniqueRedisPrefix`).
+- `packages/db/test/global-setup.ts` starts Postgres 18 + pgvector and Redis once per run. When `TEST_DATABASE_URL` and `TEST_REDIS_URL` are set (CI service containers, or local instances), it uses those instead. `TEST_SKIP_SCHEMA=1` skips loading `db/schema.sql`, for a local Postgres without pgvector.
+- The worker has a process-level test that bundles the real worker, sends SIGTERM during a slow job and asserts the job finishes and the exit code is 0.
 - Flaky tests are quarantined with an issue link, not retried silently.
 
 ### What I publish
@@ -52,7 +54,7 @@ Baseline: `docs/testing.md`.
 | RLS | Every tenant table and every repository method, plus the semantic search path | integration |
 | Auth | lockout, reset token single use, invite bound to email, 2FA required for admin | integration |
 | Uploads | wrong magic bytes rejected, 11 MB rejected | integration |
-| Headers | CSP, HSTS and others present on `/` and `/api/health/live` | e2e |
+| Headers | CSP, HSTS and others present on `/` and `/api/v1/health/live` | e2e |
 
 ### E2E (Playwright)
 1. Sign up, verify email via the Mailpit API, onboarding with a sample PDF, first matches appear.

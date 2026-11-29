@@ -1,6 +1,14 @@
 packages:
   - apps/*
   - packages/*
+allowBuilds:
+  '@scarf/scarf': false
+  '@swc/core': true
+  cpu-features: false
+  esbuild: true
+  msgpackr-extract: false
+  protobufjs: false
+  ssh2: false
 minimumReleaseAgeExclude:
   - '@eslint/config-array@0.23.7'
   - eslint-config-prettier@10.1.9

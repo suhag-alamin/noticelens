@@ -1,0 +1,41 @@
+import { z } from 'zod';
+
+export const QUEUE_NAMES = [
+  'ingest',
+  'enrich',
+  'embed',
+  'match',
+  'llm-judge',
+  'alerts',
+  'billing',
+  'eval',
+] as const;
+
+export type QueueName = (typeof QUEUE_NAMES)[number];
+
+export interface QueueConfig {
+  concurrency: number;
+  attempts: number;
+  backoffDelayMs: number;
+}
+
+export const QUEUE_CONFIG: Readonly<Record<QueueName, QueueConfig>> = {
+  ingest: { concurrency: 2, attempts: 5, backoffDelayMs: 2_000 },
+  enrich: { concurrency: 2, attempts: 5, backoffDelayMs: 2_000 },
+  embed: { concurrency: 1, attempts: 3, backoffDelayMs: 2_000 },
+  match: { concurrency: 4, attempts: 3, backoffDelayMs: 2_000 },
+  'llm-judge': { concurrency: 2, attempts: 5, backoffDelayMs: 2_000 },
+  alerts: { concurrency: 2, attempts: 5, backoffDelayMs: 2_000 },
+  billing: { concurrency: 1, attempts: 10, backoffDelayMs: 5_000 },
+  eval: { concurrency: 1, attempts: 1, backoffDelayMs: 0 },
+};
+
+export const jobKeySchema = z
+  .string()
+  .min(1)
+  .max(200)
+  .regex(/^[A-Za-z0-9_.\-/@+=]+$/, 'jobKey may only use letters, digits and _ . - / @ + =')
+  .refine((key) => !/^\d+$/.test(key), 'jobKey must not be purely numeric');
+
+export const jobPayloadSchema = z.object({ jobKey: jobKeySchema });
+export type JobPayload = z.infer<typeof jobPayloadSchema>;

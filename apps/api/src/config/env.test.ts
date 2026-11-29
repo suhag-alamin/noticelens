@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { ConfigError, loadEnv } from './env';
+
+const valid = {
+  DATABASE_URL: 'postgresql://app_user:pw@localhost:5432/tenderlens',
+  REDIS_URL: 'redis://localhost:6379',
+};
+
+describe('loadEnv', () => {
+  it('applies defaults to a minimal valid environment', () => {
+    const env = loadEnv(valid);
+    expect(env).toMatchObject({
+      NODE_ENV: 'production',
+      PORT: 4000,
+      LOG_LEVEL: 'info',
+      METRICS_HOST: '127.0.0.1',
+      METRICS_PORT: 9464,
+    });
+  });
+
+  it('coerces numeric values', () => {
+    expect(loadEnv({ ...valid, PORT: '4100', METRICS_PORT: '9999' })).toMatchObject({
+      PORT: 4100,
+      METRICS_PORT: 9999,
+    });
+  });
+
+  it('throws a ConfigError naming each invalid variable', () => {
+    expect(() => loadEnv({ PORT: 'abc' })).toThrow(ConfigError);
+    try {
+      loadEnv({ PORT: 'abc' });
+    } catch (error) {
+      const message = (error as ConfigError).message;
+      expect(message).toContain('DATABASE_URL');
+      expect(message).toContain('REDIS_URL');
+      expect(message).toContain('PORT');
+    }
+  });
+
+  it('never echoes values in the error message', () => {
+    try {
+      loadEnv({ ...valid, DATABASE_URL: 'not-a-url-with-secret-pw' });
+    } catch (error) {
+      expect((error as ConfigError).message).not.toContain('secret-pw');
+    }
+  });
+
+  it('rejects an unknown log level', () => {
+    expect(() => loadEnv({ ...valid, LOG_LEVEL: 'loud' })).toThrow(ConfigError);
+  });
+});

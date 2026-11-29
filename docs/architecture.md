@@ -125,8 +125,10 @@ flowchart LR
 | `billing` | 1 | | 10 | Stripe events. |
 | `eval` | 1 | | 1 | Long running, admin triggered or nightly. |
 
+Retries use exponential backoff with a 2 s base (5 s for `billing`, none for `eval`). Concurrency, attempts and backoff live in `packages/shared/src/queues.ts` and are applied by the worker's queue module.
+
 Job rules:
-- Every job payload carries `jobKey` (deterministic, for example `enrich:{noticeVersionId}:summary:v3`). The job id is the key, so BullMQ drops duplicates.
+- Every job payload carries `jobKey` (deterministic, for example `enrich.{noticeVersionId}.summary.v3`). The job id is the key, so BullMQ drops duplicates. Keys cannot contain `:` (BullMQ rejects it in custom job ids) and cannot be purely numeric; `jobKeySchema` enforces this. A handler rejects a job whose id differs from its `jobKey`.
 - Every handler is idempotent: it checks the target row's state before doing work and writes results with upserts.
 - Handlers write their result and the next job enqueue in one transaction using the outbox pattern: insert into `outbox` in the same transaction, a relay (every 1 s, `FOR UPDATE SKIP LOCKED`) pushes outbox rows to BullMQ and marks them sent. This prevents "DB committed but job never enqueued".
 
@@ -244,9 +246,11 @@ The API trusts `X-Forwarded-*` only from the nginx container network.
 
 ### Docker
 - Multi-stage Dockerfiles, `node:26-slim` pinned by digest, `pnpm deploy --prod` for small images, non-root user, `HEALTHCHECK`.
-- `compose.dev.yml`: postgres (pgvector image), redis, mailpit, stripe-cli, and the apps with hot reload.
+- `compose.dev.yml`: postgres (pgvector image), redis (AOF on), mailpit, and stripe-cli (profile `stripe`, forwards to `/api/v1/webhooks/stripe`; start it with `pnpm dev:stripe`). Every service has a named volume. The apps run on the host through turbo with hot reload.
+- api and worker are bundled with esbuild and SWC (decorator metadata, workspace packages inlined) by `packages/config/build`. The images run `node dist/main.js`.
 - `compose.prod.yml`: nginx, web, api-1, api-2, worker, postgres, redis, prometheus, grafana. Named volumes for data. Memory limits on every service.
-- Health: `/api/health/live` (process up) and `/api/health/ready` (DB and Redis reachable, migrations current).
+- Health: `/api/v1/health/live` (process up) and `/api/v1/health/ready` (DB and Redis reachable, migrations current; 503 with per-check status otherwise).
+- Metrics: api and worker serve `/metrics` on a separate listener (`METRICS_HOST`, `METRICS_PORT`; defaults 127.0.0.1:9464 for api and 127.0.0.1:9465 for worker). In containers it binds `0.0.0.0` and the port is never published or proxied, so only Prometheus on the compose network can reach it.
 
 ### CI (`.github/workflows/ci.yml`, on every PR)
 1. Install with pnpm cache.
@@ -262,7 +266,7 @@ The API trusts `X-Forwarded-*` only from the nginx container network.
 2. SSH to the VPS (deploy key, a restricted `deploy` user).
 3. `docker compose pull`, then run migrations with a one-off container (`prisma migrate deploy`). Migrations must be backward compatible (expand, then contract in a later release).
 4. Rolling restart: api-1, wait for ready, then api-2, then worker (the worker drains: stops taking new jobs, finishes current ones, max 60 s), then web.
-5. Smoke check `/api/health/ready` and the home page. On failure, redeploy the previous SHA automatically.
+5. Smoke check `/api/v1/health/ready` and the home page. On failure, redeploy the previous SHA automatically.
 6. Post the result to a GitHub deployment status.
 
 ### Nightly (`nightly-eval.yml`)
@@ -277,7 +281,7 @@ Live eval run against real providers (small sample), committed report under `eva
 - Metrics (Prometheus): HTTP latency histogram by route, error rate, queue depth and job duration by queue, LLM calls by provider and status, LLM latency, token bucket fill, DB pool usage.
 - Dashboards: one Grafana dashboard JSON committed in `infra/grafana/`.
 - Errors: Sentry free tier for web and api. Scrub PII.
-- Uptime: a free external uptime monitor on `/api/health/ready`.
+- Uptime: a free external uptime monitor on `/api/v1/health/ready`.
 
 ### VPS setup checklist
 Oracle specifics: open ports 80 and 443 in both the VCN security list and the instance firewall (Ubuntu images ship iptables rules); attach a reserved public IP; use an Ubuntu LTS ARM64 image. Oracle may reclaim Always Free VMs that stay idle for 7 days, so the nightly backup and the restore drill are the recovery plan, and provisioning is scripted so a new VM takes under an hour.

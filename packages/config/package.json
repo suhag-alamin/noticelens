@@ -6,7 +6,8 @@
   "exports": {
     "./eslint": "./eslint/index.js",
     "./prettier": "./prettier/index.js",
-    "./tsconfig/base.json": "./tsconfig/base.json"
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./build": "./build/bundle.mjs"
   },
   "scripts": {
     "lint": "eslint .",
@@ -15,8 +16,11 @@
   },
   "dependencies": {
     "@eslint/js": "10.0.1",
+    "@swc/core": "1.16.22",
+    "esbuild": "0.28.2",
     "eslint-config-prettier": "10.1.9",
     "globals": "17.14.0",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.74.0",
+    "unplugin-swc": "2.0.0"
   }
 }
