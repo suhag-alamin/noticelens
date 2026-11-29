@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: 'General settings' };
 
 export default function Page({ searchParams }: { searchParams: Promise<StateSearchParams> }) {
   return (
-    <SettingsScreen searchParams={searchParams} empty={{ title: 'Nothing to show', description: 'Workspace settings are not available yet.' }}>
+    <SettingsScreen
+      searchParams={searchParams}
+      empty={{ title: 'Nothing to show', description: 'Workspace settings are not available yet.' }}
+    >
       <GeneralSettings />
     </SettingsScreen>
   );

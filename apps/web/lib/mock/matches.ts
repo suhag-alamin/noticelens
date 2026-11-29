@@ -13,14 +13,49 @@ import { getTender, TENDERS } from './tenders';
 import { clamp, daysUntil, must } from './util';
 
 const PROFILE1_SCORES: Record<string, number> = {
-  t01: 91, t02: 86, t03: 74, t04: 68, t05: 55, t06: 79, t07: 72, t08: 38, t09: 83, t10: 88,
-  t11: 81, t12: 31, t13: 52, t14: 77, t15: 35, t16: 44, t17: 84, t18: 61, t19: 75, t20: 49,
-  t21: 85, t22: 70, t23: 42, t24: 66, t25: 71, t26: 22, t27: 46, t28: 57, t29: 82, t30: 73,
+  t01: 91,
+  t02: 86,
+  t03: 74,
+  t04: 68,
+  t05: 55,
+  t06: 79,
+  t07: 72,
+  t08: 38,
+  t09: 83,
+  t10: 88,
+  t11: 81,
+  t12: 31,
+  t13: 52,
+  t14: 77,
+  t15: 35,
+  t16: 44,
+  t17: 84,
+  t18: 61,
+  t19: 75,
+  t20: 49,
+  t21: 85,
+  t22: 70,
+  t23: 42,
+  t24: 66,
+  t25: 71,
+  t26: 22,
+  t27: 46,
+  t28: 57,
+  t29: 82,
+  t30: 73,
 };
 
 const STATUS_OVERRIDES: Record<string, MatchStatus> = {
-  t02: 'saved', t10: 'saved', t17: 'saved', t21: 'saved', t03: 'saved', t09: 'saved',
-  t05: 'seen', t06: 'seen', t14: 'seen', t26: 'dismissed',
+  t02: 'saved',
+  t10: 'saved',
+  t17: 'saved',
+  t21: 'saved',
+  t03: 'saved',
+  t09: 'saved',
+  t05: 'seen',
+  t06: 'seen',
+  t14: 'seen',
+  t26: 'dismissed',
 };
 
 function scoreFor(tenderId: string, profileId: string, index: number): number {
@@ -82,30 +117,54 @@ export function getPassages(tender: TenderDto): Passage[] {
   return buildPassages(tender.id, tender.language);
 }
 
-const REQUIREMENT_TEXTS: readonly { text: string; note: Record<RequirementState, string>; passage: 0 | 1 | 2 }[] = [
+const REQUIREMENT_TEXTS: readonly {
+  text: string;
+  note: Record<RequirementState, string>;
+  passage: 0 | 1 | 2;
+}[] = [
   {
     text: 'Delivery of the solution with training and documentation',
-    note: { met: 'Your profile lists delivery with training.', unclear: 'Training is not mentioned in your profile.', 'not-met': 'No delivery experience found.' },
+    note: {
+      met: 'Your profile lists delivery with training.',
+      unclear: 'Training is not mentioned in your profile.',
+      'not-met': 'No delivery experience found.',
+    },
     passage: 0,
   },
   {
     text: 'Two public sector references from the last 3 years',
-    note: { met: 'Stadt Dresden and Landkreis Harz are in your profile.', unclear: 'Public sector is in your sectors. Confirm the dates.', 'not-met': 'No public sector references found.' },
+    note: {
+      met: 'Stadt Dresden and Landkreis Harz are in your profile.',
+      unclear: 'Public sector is in your sectors. Confirm the dates.',
+      'not-met': 'No public sector references found.',
+    },
     passage: 1,
   },
   {
     text: 'WCAG 2.2 AA conformance',
-    note: { met: 'Your profile lists accessibility audits.', unclear: 'Accessibility is not stated in your profile.', 'not-met': 'No accessibility experience found.' },
+    note: {
+      met: 'Your profile lists accessibility audits.',
+      unclear: 'Accessibility is not stated in your profile.',
+      'not-met': 'No accessibility experience found.',
+    },
     passage: 0,
   },
   {
     text: 'ISO 27001 certified hosting partner',
-    note: { met: 'You hold ISO 27001.', unclear: 'Your hosting partner is not named.', 'not-met': 'No certification found.' },
+    note: {
+      met: 'You hold ISO 27001.',
+      unclear: 'Your hosting partner is not named.',
+      'not-met': 'No certification found.',
+    },
     passage: 1,
   },
   {
     text: 'Project management in the buyer language',
-    note: { met: 'You deliver in this language.', unclear: 'Language skills are not stated in detail.', 'not-met': 'The buyer language is not in your profile.' },
+    note: {
+      met: 'You deliver in this language.',
+      unclear: 'Language skills are not stated in detail.',
+      'not-met': 'The buyer language is not in your profile.',
+    },
     passage: 2,
   },
 ];
@@ -133,9 +192,16 @@ export function getBidAssist(score: number): BidAssistDto {
   if (score >= 75) {
     return {
       recommendation: 'bid',
-      strengths: ['Scope matches two core services', 'Value is inside your range', 'Two relevant public sector references'],
+      strengths: [
+        'Scope matches two core services',
+        'Value is inside your range',
+        'Two relevant public sector references',
+      ],
       gaps: ['Buyer language project management is not confirmed'],
-      risks: ['Fixed price with a 14 month delivery window', 'Content migration effort is not sized in the notice'],
+      risks: [
+        'Fixed price with a 14 month delivery window',
+        'Content migration effort is not sized in the notice',
+      ],
       effort: 'About 5 working days to prepare the bid',
     };
   }

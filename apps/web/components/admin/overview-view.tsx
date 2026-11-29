@@ -14,7 +14,11 @@ export function OverviewView() {
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
         <StatTile label="Users" value={formatNumber(data.users)} />
         <StatTile label="Workspaces" value={formatNumber(data.workspaces)} />
-        <StatTile label="Subscriptions" value={formatNumber(data.activeSubscriptions)} hint="Stripe test mode" />
+        <StatTile
+          label="Subscriptions"
+          value={formatNumber(data.activeSubscriptions)}
+          hint="Stripe test mode"
+        />
         <StatTile label="Tenders ingested" value={formatNumber(data.tendersIngested)} />
         <StatTile label="Queue depth" value={formatNumber(data.queueDepth)} hint="Jobs waiting" />
         <StatTile label="Error rate" value={`${data.errorRatePct}%`} hint="Last 24 hours" />
@@ -23,7 +27,10 @@ export function OverviewView() {
         title="Ingested and failed per day"
         description="Notices processed by the hourly runs."
         summary="About 1,200 notices are ingested per day with fewer than 10 failures."
-        table={{ columns: ['Day', 'Ingested', 'Failed'], rows: data.daily.map((entry) => [entry.day, entry.ingested, entry.failed]) }}
+        table={{
+          columns: ['Day', 'Ingested', 'Failed'],
+          rows: data.daily.map((entry) => [entry.day, entry.ingested, entry.failed]),
+        }}
       >
         <SeriesBarChart
           data={data.daily}

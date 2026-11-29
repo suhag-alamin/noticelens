@@ -2,7 +2,14 @@
 
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Field, fieldAria } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
@@ -20,7 +27,11 @@ export function DataSettings() {
     setIsExporting(true);
     window.setTimeout(() => {
       setIsExporting(false);
-      toast({ title: 'Export queued', description: 'We email you a download link within a few minutes.', tone: 'success' });
+      toast({
+        title: 'Export queued',
+        description: 'We email you a download link within a few minutes.',
+        tone: 'success',
+      });
     }, 800);
   };
 
@@ -28,12 +39,18 @@ export function DataSettings() {
 
   return (
     <div className="flex flex-col gap-4">
-      <SettingsCard title="Export your data" description="Profiles, pipeline, notes and comments as JSON and CSV.">
+      <SettingsCard
+        title="Export your data"
+        description="Profiles, pipeline, notes and comments as JSON and CSV."
+      >
         <Button variant="secondary" onClick={requestExport} disabled={isExporting}>
           {isExporting ? 'Requesting' : 'Request export'}
         </Button>
       </SettingsCard>
-      <SettingsCard title="Delete workspace" description="Removes all profiles, pipeline items and notes after 30 days. Only the owner can do this.">
+      <SettingsCard
+        title="Delete workspace"
+        description="Removes all profiles, pipeline items and notes after 30 days. Only the owner can do this."
+      >
         <Button variant="danger" onClick={() => setIsOpen(true)}>
           Delete workspace
         </Button>
@@ -42,10 +59,16 @@ export function DataSettings() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Delete {WORKSPACE_NAME}?</DialogTitle>
-            <DialogDescription>This cannot be undone after 30 days. Type the workspace name to confirm.</DialogDescription>
+            <DialogDescription>
+              This cannot be undone after 30 days. Type the workspace name to confirm.
+            </DialogDescription>
           </DialogHeader>
           <Field id="delete-confirm" label={`Type "${WORKSPACE_NAME}"`}>
-            <Input {...fieldAria('delete-confirm', undefined)} value={confirm} onChange={(event) => setConfirm(event.target.value)} />
+            <Input
+              {...fieldAria('delete-confirm', undefined)}
+              value={confirm}
+              onChange={(event) => setConfirm(event.target.value)}
+            />
           </Field>
           <DialogFooter>
             <Button variant="secondary" onClick={() => setIsOpen(false)}>
@@ -57,7 +80,11 @@ export function DataSettings() {
               onClick={() => {
                 setIsOpen(false);
                 setConfirm('');
-                toast({ title: 'Deletion scheduled', description: 'Mock only. Nothing was deleted.', tone: 'danger' });
+                toast({
+                  title: 'Deletion scheduled',
+                  description: 'Mock only. Nothing was deleted.',
+                  tone: 'danger',
+                });
               }}
             >
               Delete workspace

@@ -1,4 +1,9 @@
-import type { ActivityEventDto, CommentDto, PipelineItemDto, UserSummary } from '@tenderlens/shared';
+import type {
+  ActivityEventDto,
+  CommentDto,
+  PipelineItemDto,
+  UserSummary,
+} from '@tenderlens/shared';
 import { addDays, MOCK_NOW } from './util';
 
 export const USERS: readonly UserSummary[] = [
@@ -20,7 +25,12 @@ export function getUser(id: string | null): UserSummary | null {
   return USERS.find((user) => user.id === id) ?? null;
 }
 
-type Seed = readonly [tenderId: string, stage: PipelineItemDto['stage'], assignee: string | null, decision: PipelineItemDto['decision']];
+type Seed = readonly [
+  tenderId: string,
+  stage: PipelineItemDto['stage'],
+  assignee: string | null,
+  decision: PipelineItemDto['decision'],
+];
 
 const SEEDS: readonly Seed[] = [
   ['t05', 'watching', null, 'undecided'],
@@ -48,7 +58,11 @@ export const PIPELINE_ITEMS: readonly PipelineItemDto[] = SEEDS.map(
     version: 1,
     decision,
     decisionReason:
-      decision === 'bid' ? 'Strong fit and references available.' : decision === 'no-bid' ? 'Value outside our range.' : '',
+      decision === 'bid'
+        ? 'Strong fit and references available.'
+        : decision === 'no-bid'
+          ? 'Value outside our range.'
+          : '',
     noteCount: index % 4,
   }),
 );
@@ -57,10 +71,34 @@ export function getActivity(tenderId: string): ActivityEventDto[] {
   const [ana, jonas, mira] = USERS;
   if (!ana || !jonas || !mira) throw new Error('Missing mock users');
   return [
-    { id: `${tenderId}-a3`, actor: jonas, kind: 'comment', text: 'Added a note: "We can reuse the Dresden accessibility report."', at: addDays(MOCK_NOW, -0.2) },
-    { id: `${tenderId}-a2`, actor: ana, kind: 'stage', text: 'Moved to Qualifying', at: addDays(MOCK_NOW, -1) },
-    { id: `${tenderId}-a1`, actor: ana, kind: 'saved', text: 'Saved to the pipeline', at: addDays(MOCK_NOW, -2) },
-    { id: `${tenderId}-a0`, actor: mira, kind: 'assign', text: 'Assigned to Jonas Weber', at: addDays(MOCK_NOW, -2.1) },
+    {
+      id: `${tenderId}-a3`,
+      actor: jonas,
+      kind: 'comment',
+      text: 'Added a note: "We can reuse the Dresden accessibility report."',
+      at: addDays(MOCK_NOW, -0.2),
+    },
+    {
+      id: `${tenderId}-a2`,
+      actor: ana,
+      kind: 'stage',
+      text: 'Moved to Qualifying',
+      at: addDays(MOCK_NOW, -1),
+    },
+    {
+      id: `${tenderId}-a1`,
+      actor: ana,
+      kind: 'saved',
+      text: 'Saved to the pipeline',
+      at: addDays(MOCK_NOW, -2),
+    },
+    {
+      id: `${tenderId}-a0`,
+      actor: mira,
+      kind: 'assign',
+      text: 'Assigned to Jonas Weber',
+      at: addDays(MOCK_NOW, -2.1),
+    },
   ];
 }
 
@@ -68,7 +106,17 @@ export function getComments(tenderId: string): CommentDto[] {
   const [, jonas, mira] = USERS;
   if (!jonas || !mira) throw new Error('Missing mock users');
   return [
-    { id: `${tenderId}-c1`, author: jonas, body: 'We can reuse the Dresden accessibility report as a reference.', at: addDays(MOCK_NOW, -0.2) },
-    { id: `${tenderId}-c2`, author: mira, body: '@Jonas please check the deadline for clarification questions.', at: addDays(MOCK_NOW, -1.4) },
+    {
+      id: `${tenderId}-c1`,
+      author: jonas,
+      body: 'We can reuse the Dresden accessibility report as a reference.',
+      at: addDays(MOCK_NOW, -0.2),
+    },
+    {
+      id: `${tenderId}-c2`,
+      author: mira,
+      body: '@Jonas please check the deadline for clarification questions.',
+      at: addDays(MOCK_NOW, -1.4),
+    },
   ];
 }

@@ -18,12 +18,20 @@ export function buildChatScript(passages: readonly Passage[]): ChatScriptEntry[]
       question: SUGGESTED_QUESTIONS[0] ?? '',
       answer:
         'Yes. Bidders must show at least two references for comparable public sector projects from the last three years [1].',
-      citations: [{ n: 1, passageId: eligibility.id, quote: eligibility.translation, section: eligibility.section }],
+      citations: [
+        {
+          n: 1,
+          passageId: eligibility.id,
+          quote: eligibility.translation,
+          section: eligibility.section,
+        },
+      ],
       refused: false,
     },
     {
       question: SUGGESTED_QUESTIONS[1] ?? '',
-      answer: 'The most economically advantageous tender wins. Quality counts for 60 percent and price for 40 percent [1].',
+      answer:
+        'The most economically advantageous tender wins. Quality counts for 60 percent and price for 40 percent [1].',
       citations: [{ n: 1, passageId: award.id, quote: award.translation, section: award.section }],
       refused: false,
     },
@@ -49,7 +57,8 @@ export function answerFor(question: string, script: readonly ChatScriptEntry[]):
   if (exact) return exact;
   const keyword = script.find((entry) =>
     ['reference', 'score', 'scored', 'duration', 'long'].some(
-      (word) => normalized.includes(word) && entry.question.toLowerCase().includes(word.slice(0, 5)),
+      (word) =>
+        normalized.includes(word) && entry.question.toLowerCase().includes(word.slice(0, 5)),
     ),
   );
   return keyword ?? { question, answer: REFUSAL_TEXT, citations: [], refused: true };

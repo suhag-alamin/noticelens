@@ -37,10 +37,12 @@ export function TenderCard({ item, isCompact = false }: TenderCardProps) {
   const isSaved = state.pipeline.some((entry) => entry.tenderId === tender.id);
   const isDismissed = status === 'dismissed';
   const isPending = tender.aiStatus === 'pending' || isPartial;
-  const breakdown = (Object.keys(BREAKDOWN_LABELS) as (keyof typeof BREAKDOWN_LABELS)[]).map((key) => ({
-    label: BREAKDOWN_LABELS[key],
-    value: match.breakdown[key],
-  }));
+  const breakdown = (Object.keys(BREAKDOWN_LABELS) as (keyof typeof BREAKDOWN_LABELS)[]).map(
+    (key) => ({
+      label: BREAKDOWN_LABELS[key],
+      value: match.breakdown[key],
+    }),
+  );
 
   return (
     <article
@@ -51,7 +53,10 @@ export function TenderCard({ item, isCompact = false }: TenderCardProps) {
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <h3 className="text-base font-semibold">
-            <Link href={`/app/tenders/${tender.id}`} className="rounded-sm hover:text-accent hover:underline">
+            <Link
+              href={`/app/tenders/${tender.id}`}
+              className="rounded-sm hover:text-accent hover:underline"
+            >
               {tender.title}
             </Link>
           </h3>
@@ -61,7 +66,9 @@ export function TenderCard({ item, isCompact = false }: TenderCardProps) {
           <span>{tender.buyer.name}</span>
           <CountryFlag code={tender.buyer.country} />
           <span className="font-mono text-xs">{formatEurFull(tender.valueEur)}</span>
-          {tender.language !== 'en' ? <span>Original language {languageName(tender.language)}</span> : null}
+          {tender.language !== 'en' ? (
+            <span>Original language {languageName(tender.language)}</span>
+          ) : null}
         </p>
         {isCompact ? null : (
           <p className="mt-2 text-base text-ink">
@@ -91,7 +98,8 @@ export function TenderCard({ item, isCompact = false }: TenderCardProps) {
               </Button>
             ) : (
               <Button variant="secondary" size="sm" onClick={() => saveToPipeline(tender.id)}>
-                <Bookmark aria-hidden /> Save<span className="sr-only"> {tender.title} to pipeline</span>
+                <Bookmark aria-hidden /> Save
+                <span className="sr-only"> {tender.title} to pipeline</span>
               </Button>
             )}
             {isDismissed ? (
@@ -99,7 +107,11 @@ export function TenderCard({ item, isCompact = false }: TenderCardProps) {
                 <Undo2 aria-hidden /> Undo<span className="sr-only"> dismiss {tender.title}</span>
               </Button>
             ) : (
-              <Button variant="ghost" size="sm" onClick={() => setMatchStatus(tender.id, 'dismissed')}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setMatchStatus(tender.id, 'dismissed')}
+              >
                 <EyeOff aria-hidden /> Dismiss<span className="sr-only"> {tender.title}</span>
               </Button>
             )}

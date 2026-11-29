@@ -8,7 +8,13 @@ export const PROFILES: readonly CompanyProfileDto[] = [
     version: 3,
     summary:
       'Nordlicht Digital builds accessible websites and web applications for public sector clients in Germany, Austria and the Netherlands. We run WCAG audits and migrate legacy intranets.',
-    services: ['Web development', 'Accessibility audits', 'UX design', 'CMS migration', 'Software maintenance'],
+    services: [
+      'Web development',
+      'Accessibility audits',
+      'UX design',
+      'CMS migration',
+      'Software maintenance',
+    ],
     sectors: ['Public administration', 'Culture', 'Tourism'],
     technologies: ['React', 'TypeScript', 'Drupal', 'PostgreSQL', 'Node.js'],
     certifications: ['ISO 27001', 'BITV test certified'],
@@ -22,8 +28,16 @@ export const PROFILES: readonly CompanyProfileDto[] = [
     updatedAt: addDays(MOCK_NOW, -6),
     versions: [
       { version: 3, updatedAt: addDays(MOCK_NOW, -6), note: 'Added Drupal and BITV certification' },
-      { version: 2, updatedAt: addDays(MOCK_NOW, -41), note: 'Raised maximum contract value to EUR 300,000' },
-      { version: 1, updatedAt: addDays(MOCK_NOW, -90), note: 'Created from capability statement PDF' },
+      {
+        version: 2,
+        updatedAt: addDays(MOCK_NOW, -41),
+        note: 'Raised maximum contract value to EUR 300,000',
+      },
+      {
+        version: 1,
+        updatedAt: addDays(MOCK_NOW, -90),
+        note: 'Created from capability statement PDF',
+      },
     ],
   },
   {
@@ -44,7 +58,9 @@ export const PROFILES: readonly CompanyProfileDto[] = [
     cpvCodes: ['72310000', '72322000', '72510000'],
     isActive: true,
     updatedAt: addDays(MOCK_NOW, -20),
-    versions: [{ version: 1, updatedAt: addDays(MOCK_NOW, -20), note: 'Created from pasted description' }],
+    versions: [
+      { version: 1, updatedAt: addDays(MOCK_NOW, -20), note: 'Created from pasted description' },
+    ],
   },
 ];
 

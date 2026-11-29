@@ -25,7 +25,10 @@ export default async function TenderDetailPage({ params, searchParams }: PagePro
       title="Tender"
       state={resolveScreenState(query)}
       skeleton={<DetailSkeleton />}
-      empty={{ title: 'This tender is no longer available', description: 'It was withdrawn or archived. Go back to the feed to find similar notices.' }}
+      empty={{
+        title: 'This tender is no longer available',
+        description: 'It was withdrawn or archived. Go back to the feed to find similar notices.',
+      }}
     >
       <DetailView tenderId={id} initialTab={query.tab ?? 'overview'} />
     </StateBoundary>

@@ -7,7 +7,13 @@ export const metadata: Metadata = { title: 'Members settings' };
 
 export default function Page({ searchParams }: { searchParams: Promise<StateSearchParams> }) {
   return (
-    <SettingsScreen searchParams={searchParams} empty={{ title: 'No teammates yet', description: 'Invite colleagues to share profiles, pipeline and notes.' }}>
+    <SettingsScreen
+      searchParams={searchParams}
+      empty={{
+        title: 'No teammates yet',
+        description: 'Invite colleagues to share profiles, pipeline and notes.',
+      }}
+    >
       <MembersSettings />
     </SettingsScreen>
   );

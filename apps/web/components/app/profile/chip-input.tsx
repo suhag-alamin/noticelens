@@ -17,7 +17,16 @@ interface ChipInputProps {
   placeholder?: string;
 }
 
-export function ChipInput({ id, label, values, onChange, suggestions = [], error, hint, placeholder }: ChipInputProps) {
+export function ChipInput({
+  id,
+  label,
+  values,
+  onChange,
+  suggestions = [],
+  error,
+  hint,
+  placeholder,
+}: ChipInputProps) {
   const [draft, setDraft] = React.useState('');
 
   const add = (raw: string) => {
@@ -37,7 +46,10 @@ export function ChipInput({ id, label, values, onChange, suggestions = [], error
       {values.length > 0 ? (
         <ul className="flex flex-wrap gap-2" aria-label={`${label}, selected`}>
           {values.map((value) => (
-            <li key={value} className="inline-flex items-center gap-1 rounded-pill bg-accent-soft py-0.5 pr-0.5 pl-3 text-sm text-accent">
+            <li
+              key={value}
+              className="inline-flex items-center gap-1 rounded-pill bg-accent-soft py-0.5 pr-0.5 pl-3 text-sm text-accent"
+            >
               {value}
               <button
                 type="button"
@@ -67,7 +79,12 @@ export function ChipInput({ id, label, values, onChange, suggestions = [], error
             }
           }}
         />
-        <Button type="button" variant="secondary" onClick={() => add(draft)} disabled={draft.trim() === ''}>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => add(draft)}
+          disabled={draft.trim() === ''}
+        >
           Add
         </Button>
       </div>

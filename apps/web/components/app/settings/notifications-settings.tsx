@@ -7,16 +7,36 @@ import { Switch } from '@/components/ui/switch';
 import { SettingsCard } from './settings-screen';
 
 const OPTIONS = [
-  { id: 'digest', label: 'Daily email digest', hint: 'New matches above your threshold. No email on quiet days.', isOn: true },
-  { id: 'deadline', label: 'Deadline reminders', hint: '7 and 2 days before the deadline of saved tenders.', isOn: true },
-  { id: 'assigned', label: 'Assignments', hint: 'When a teammate assigns a tender to you.', isOn: true },
+  {
+    id: 'digest',
+    label: 'Daily email digest',
+    hint: 'New matches above your threshold. No email on quiet days.',
+    isOn: true,
+  },
+  {
+    id: 'deadline',
+    label: 'Deadline reminders',
+    hint: '7 and 2 days before the deadline of saved tenders.',
+    isOn: true,
+  },
+  {
+    id: 'assigned',
+    label: 'Assignments',
+    hint: 'When a teammate assigns a tender to you.',
+    isOn: true,
+  },
   { id: 'mention', label: 'Mentions', hint: 'When someone mentions you in a note.', isOn: false },
 ] as const;
 
 export function NotificationsSettings() {
-  const [values, setValues] = React.useState<Record<string, boolean>>(() => Object.fromEntries(OPTIONS.map((option) => [option.id, option.isOn])));
+  const [values, setValues] = React.useState<Record<string, boolean>>(() =>
+    Object.fromEntries(OPTIONS.map((option) => [option.id, option.isOn])),
+  );
   return (
-    <SettingsCard title="Email and in-app notifications" description="Applies to you only. Every email has a one-click unsubscribe link.">
+    <SettingsCard
+      title="Email and in-app notifications"
+      description="Applies to you only. Every email has a one-click unsubscribe link."
+    >
       <ul className="flex flex-col divide-y divide-border">
         {OPTIONS.map((option) => (
           <li key={option.id} className="flex items-center justify-between gap-4 py-3">
@@ -28,7 +48,14 @@ export function NotificationsSettings() {
                 {option.hint}
               </p>
             </div>
-            <Switch id={`n-${option.id}`} aria-describedby={`n-${option.id}-hint`} checked={values[option.id] ?? false} onCheckedChange={(checked) => setValues((current) => ({ ...current, [option.id]: checked }))} />
+            <Switch
+              id={`n-${option.id}`}
+              aria-describedby={`n-${option.id}-hint`}
+              checked={values[option.id] ?? false}
+              onCheckedChange={(checked) =>
+                setValues((current) => ({ ...current, [option.id]: checked }))
+              }
+            />
           </li>
         ))}
       </ul>

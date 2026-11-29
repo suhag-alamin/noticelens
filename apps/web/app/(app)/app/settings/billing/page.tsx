@@ -7,7 +7,13 @@ export const metadata: Metadata = { title: 'Billing settings' };
 
 export default function Page({ searchParams }: { searchParams: Promise<StateSearchParams> }) {
   return (
-    <SettingsScreen searchParams={searchParams} empty={{ title: 'No billing details', description: 'Billing details appear after you pick a plan.' }}>
+    <SettingsScreen
+      searchParams={searchParams}
+      empty={{
+        title: 'No billing details',
+        description: 'Billing details appear after you pick a plan.',
+      }}
+    >
       <BillingSettings />
     </SettingsScreen>
   );

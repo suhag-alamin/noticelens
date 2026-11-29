@@ -7,7 +7,13 @@ export const metadata: Metadata = { title: 'Security settings' };
 
 export default function Page({ searchParams }: { searchParams: Promise<StateSearchParams> }) {
   return (
-    <SettingsScreen searchParams={searchParams} empty={{ title: 'No security settings', description: 'Security settings are not available yet.' }}>
+    <SettingsScreen
+      searchParams={searchParams}
+      empty={{
+        title: 'No security settings',
+        description: 'Security settings are not available yet.',
+      }}
+    >
       <SecuritySettings />
     </SettingsScreen>
   );

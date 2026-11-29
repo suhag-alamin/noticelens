@@ -31,7 +31,9 @@ export function WorkspaceSwitcher() {
           <DropdownMenuItem key={workspace.id} onSelect={() => setActiveId(workspace.id)}>
             <span className="flex-1 truncate">{workspace.name}</span>
             <span className="text-xs text-ink-muted capitalize">{workspace.plan}</span>
-            {workspace.id === activeId ? <Check className="size-4 text-accent" aria-hidden /> : null}
+            {workspace.id === activeId ? (
+              <Check className="size-4 text-accent" aria-hidden />
+            ) : null}
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />

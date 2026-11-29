@@ -46,7 +46,9 @@ export function DashboardView() {
     match: { ...item.match, status: state.matchStatus[item.tender.id] ?? item.match.status },
   }));
   const open = feed.filter((item) => item.match.status !== 'dismissed');
-  const newMatches = open.filter((item) => item.match.status === 'new' && item.match.score >= STRONG_SCORE);
+  const newMatches = open.filter(
+    (item) => item.match.status === 'new' && item.match.score >= STRONG_SCORE,
+  );
   const topMatches = [...open]
     .filter((item) => item.match.status !== 'saved')
     .sort((a, b) => b.match.score - a.match.score)
@@ -54,13 +56,17 @@ export function DashboardView() {
   const pipelineDeadlines = state.pipeline
     .filter((item) => item.stage !== 'won' && item.stage !== 'lost' && item.stage !== 'no-bid')
     .map((item) => ({ item, tender: getTender(item.tenderId) }))
-    .flatMap(({ item, tender }) => (tender ? [{ item, tender, days: daysUntil(tender.deadline) }] : []))
+    .flatMap(({ item, tender }) =>
+      tender ? [{ item, tender, days: daysUntil(tender.deadline) }] : [],
+    )
     .filter(({ days }) => days >= 0 && days <= 30)
     .sort((a, b) => a.days - b.days)
     .slice(0, 5);
   const closingSoon = pipelineDeadlines.filter(({ days }) => days <= CLOSING_SOON_DAYS).length;
   const won = state.pipeline.filter((item) => item.stage === 'won').length;
-  const events = state.pipeline.slice(0, 2).flatMap((item) => getActivity(item.tenderId).slice(0, 2));
+  const events = state.pipeline
+    .slice(0, 2)
+    .flatMap((item) => getActivity(item.tenderId).slice(0, 2));
   const usage = BILLING.usage.find((entry) => entry.label.startsWith('Ask'));
 
   return (
@@ -75,9 +81,17 @@ export function DashboardView() {
         }
       />
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatTile label="Strong new matches" value={String(newMatches.length)} hint="Score 80 or more" />
+        <StatTile
+          label="Strong new matches"
+          value={String(newMatches.length)}
+          hint="Score 80 or more"
+        />
         <StatTile label="Closing in 14 days" value={String(closingSoon)} hint="In your pipeline" />
-        <StatTile label="In pipeline" value={String(state.pipeline.length)} hint={`${PIPELINE_STAGES.length} stages`} />
+        <StatTile
+          label="In pipeline"
+          value={String(state.pipeline.length)}
+          hint={`${PIPELINE_STAGES.length} stages`}
+        />
         <StatTile label="Won" value={String(won)} hint="All time" />
       </dl>
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -104,7 +118,10 @@ export function DashboardView() {
                   {pipelineDeadlines.map(({ item, tender, days }) => (
                     <li key={item.id} className="flex items-start justify-between gap-3">
                       <span className="min-w-0">
-                        <Link href={`/app/tenders/${tender.id}`} className="block truncate text-sm font-medium hover:underline">
+                        <Link
+                          href={`/app/tenders/${tender.id}`}
+                          className="block truncate text-sm font-medium hover:underline"
+                        >
                           {tender.title}
                         </Link>
                         <span className="text-xs text-ink-muted">{stageLabel(item.stage)}</span>
@@ -139,7 +156,8 @@ export function DashboardView() {
               </CardHeader>
               <CardContent className="flex flex-col gap-2">
                 <p className="text-sm text-ink-muted">
-                  {usage.label} {usage.period}: <span className="font-mono text-ink">{usage.used}</span> of{' '}
+                  {usage.label} {usage.period}:{' '}
+                  <span className="font-mono text-ink">{usage.used}</span> of{' '}
                   <span className="font-mono text-ink">{usage.limit}</span>
                 </p>
                 <Progress

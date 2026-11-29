@@ -31,9 +31,7 @@ export function UserMenu() {
   return (
     <div className="flex items-center gap-3 border-t border-border pt-3">
       <DropdownMenu>
-        <DropdownMenuTrigger
-          className="flex min-w-0 flex-1 items-center gap-3 rounded p-1 text-left hover:bg-surface-sunken"
-        >
+        <DropdownMenuTrigger className="flex min-w-0 flex-1 items-center gap-3 rounded p-1 text-left hover:bg-surface-sunken">
           <Avatar aria-hidden>
             <AvatarFallback>{CURRENT_USER.initials}</AvatarFallback>
           </Avatar>

@@ -6,7 +6,10 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 const MAX_BYTES = 10 * 1024 * 1024;
-const ACCEPTED = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+const ACCEPTED = [
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+];
 
 interface UploadDropzoneProps {
   file: File | null;
@@ -40,7 +43,12 @@ export function UploadDropzone({ file, onFile }: UploadDropzoneProps) {
           <p className="truncate text-base font-medium">{file.name}</p>
           <p className="text-sm text-ink-muted">{(file.size / 1024).toFixed(0)} KB</p>
         </div>
-        <Button variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => onFile(null)}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={`Remove ${file.name}`}
+          onClick={() => onFile(null)}
+        >
           <X aria-hidden />
         </Button>
       </div>
@@ -71,7 +79,15 @@ export function UploadDropzone({ file, onFile }: UploadDropzoneProps) {
         <Button type="button" variant="secondary" onClick={() => inputRef.current?.click()}>
           Choose a file
         </Button>
-        <input ref={inputRef} type="file" accept=".pdf,.docx" className="sr-only" tabIndex={-1} aria-label="Upload capability statement" onChange={(event) => accept(event.target.files?.[0])} />
+        <input
+          ref={inputRef}
+          type="file"
+          accept=".pdf,.docx"
+          className="sr-only"
+          tabIndex={-1}
+          aria-label="Upload capability statement"
+          onChange={(event) => accept(event.target.files?.[0])}
+        />
       </div>
       {error ? (
         <p role="alert" className="text-sm text-danger">

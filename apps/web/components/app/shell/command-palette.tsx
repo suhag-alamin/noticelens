@@ -75,21 +75,37 @@ export function CommandPalette() {
                 <Command.Empty className="px-3 py-6 text-center text-sm text-ink-muted">
                   Nothing found. Try a buyer name or a title word.
                 </Command.Empty>
-                <Command.Group heading="Pages" className="text-xs font-medium text-ink-muted [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5">
+                <Command.Group
+                  heading="Pages"
+                  className="text-xs font-medium text-ink-muted [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5"
+                >
                   {[...APP_NAV, APP_SETTINGS_NAV].map((item) => (
-                    <Command.Item key={item.href} value={`page ${item.label}`} onSelect={() => go(item.href)} className={itemClasses}>
+                    <Command.Item
+                      key={item.href}
+                      value={`page ${item.label}`}
+                      onSelect={() => go(item.href)}
+                      className={itemClasses}
+                    >
                       <item.icon className="size-4 text-ink-muted" aria-hidden />
                       {item.label}
                     </Command.Item>
                   ))}
                   {SETTINGS_PAGES.map((page) => (
-                    <Command.Item key={page.href} value={`page ${page.label}`} onSelect={() => go(page.href)} className={itemClasses}>
+                    <Command.Item
+                      key={page.href}
+                      value={`page ${page.label}`}
+                      onSelect={() => go(page.href)}
+                      className={itemClasses}
+                    >
                       <FileText className="size-4 text-ink-muted" aria-hidden />
                       {page.label}
                     </Command.Item>
                   ))}
                 </Command.Group>
-                <Command.Group heading="Tenders" className="text-xs font-medium text-ink-muted [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5">
+                <Command.Group
+                  heading="Tenders"
+                  className="text-xs font-medium text-ink-muted [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5"
+                >
                   {TENDERS.map((tender) => (
                     <Command.Item
                       key={tender.id}
@@ -100,7 +116,9 @@ export function CommandPalette() {
                       <FileText className="size-4 shrink-0 text-ink-muted" aria-hidden />
                       <span className="min-w-0">
                         <span className="block truncate">{tender.title}</span>
-                        <span className="block truncate text-xs text-ink-muted">{tender.buyer.name}</span>
+                        <span className="block truncate text-xs text-ink-muted">
+                          {tender.buyer.name}
+                        </span>
                       </span>
                     </Command.Item>
                   ))}

@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: 'Data settings' };
 
 export default function Page({ searchParams }: { searchParams: Promise<StateSearchParams> }) {
   return (
-    <SettingsScreen searchParams={searchParams} empty={{ title: 'No data tools', description: 'Data tools are not available yet.' }}>
+    <SettingsScreen
+      searchParams={searchParams}
+      empty={{ title: 'No data tools', description: 'Data tools are not available yet.' }}
+    >
       <DataSettings />
     </SettingsScreen>
   );

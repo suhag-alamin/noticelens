@@ -15,19 +15,31 @@ import { formatRelative } from '@/lib/format';
 import { SESSIONS } from '@/lib/mock/workspace';
 import { SettingsCard } from './settings-screen';
 
-const changePasswordSchema = z.intersection(z.object({ current: z.string().min(1, 'Enter your current password.') }), resetPasswordSchema);
+const changePasswordSchema = z.intersection(
+  z.object({ current: z.string().min(1, 'Enter your current password.') }),
+  resetPasswordSchema,
+);
 type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
 export function SecuritySettings() {
   const { toast } = useToast();
   const [sessions, setSessions] = React.useState(SESSIONS);
   const [is2faOn, setIs2faOn] = React.useState(false);
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ChangePasswordInput>({ resolver: zodResolver(changePasswordSchema) });
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<ChangePasswordInput>({ resolver: zodResolver(changePasswordSchema) });
 
   const onSubmit = async () => {
     await new Promise((resolve) => window.setTimeout(resolve, 500));
     reset();
-    toast({ title: 'Password changed', description: 'Other sessions were signed out.', tone: 'success' });
+    toast({
+      title: 'Password changed',
+      description: 'Other sessions were signed out.',
+      tone: 'success',
+    });
   };
 
   return (
@@ -35,30 +47,58 @@ export function SecuritySettings() {
       <SettingsCard title="Password">
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex max-w-md flex-col gap-4">
           <Field id="sec-current" label="Current password" error={errors.current?.message}>
-            <Input type="password" autoComplete="current-password" {...fieldAria('sec-current', errors.current?.message)} {...register('current')} />
+            <Input
+              type="password"
+              autoComplete="current-password"
+              {...fieldAria('sec-current', errors.current?.message)}
+              {...register('current')}
+            />
           </Field>
-          <Field id="sec-new" label="New password" error={errors.password?.message} hint="At least 10 characters with a letter and a number.">
-            <Input type="password" autoComplete="new-password" {...fieldAria('sec-new', errors.password?.message, 'hint')} {...register('password')} />
+          <Field
+            id="sec-new"
+            label="New password"
+            error={errors.password?.message}
+            hint="At least 10 characters with a letter and a number."
+          >
+            <Input
+              type="password"
+              autoComplete="new-password"
+              {...fieldAria('sec-new', errors.password?.message, 'hint')}
+              {...register('password')}
+            />
           </Field>
           <Field id="sec-confirm" label="Repeat new password" error={errors.confirm?.message}>
-            <Input type="password" autoComplete="new-password" {...fieldAria('sec-confirm', errors.confirm?.message)} {...register('confirm')} />
+            <Input
+              type="password"
+              autoComplete="new-password"
+              {...fieldAria('sec-confirm', errors.confirm?.message)}
+              {...register('confirm')}
+            />
           </Field>
           <Button type="submit" className="self-start" disabled={isSubmitting}>
             {isSubmitting ? 'Saving' : 'Change password'}
           </Button>
         </form>
       </SettingsCard>
-      <SettingsCard title="Two-factor authentication" description="Use an authenticator app for a second sign-in step.">
+      <SettingsCard
+        title="Two-factor authentication"
+        description="Use an authenticator app for a second sign-in step."
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-base">
-            Status: <Badge variant={is2faOn ? 'success' : 'warning'}>{is2faOn ? 'On' : 'Off'}</Badge>
+            Status:{' '}
+            <Badge variant={is2faOn ? 'success' : 'warning'}>{is2faOn ? 'On' : 'Off'}</Badge>
           </p>
           {is2faOn ? (
             <Button variant="secondary" onClick={() => setIs2faOn(false)}>
               Turn off
             </Button>
           ) : (
-            <Link href="/2fa" onClick={() => setIs2faOn(true)} className={buttonVariants({ variant: 'primary' })}>
+            <Link
+              href="/2fa"
+              onClick={() => setIs2faOn(true)}
+              className={buttonVariants({ variant: 'primary' })}
+            >
               Set up
             </Link>
           )}
@@ -70,21 +110,32 @@ export function SecuritySettings() {
             <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div>
                 <p className="text-base">
-                  {session.device} {session.isCurrent ? <Badge variant="accent">This device</Badge> : null}
+                  {session.device}{' '}
+                  {session.isCurrent ? <Badge variant="accent">This device</Badge> : null}
                 </p>
                 <p className="text-sm text-ink-muted">
                   {session.location}, {formatRelative(session.lastActiveAt)}
                 </p>
               </div>
               {session.isCurrent ? null : (
-                <Button variant="secondary" size="sm" onClick={() => setSessions((current) => current.filter((entry) => entry.id !== session.id))}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() =>
+                    setSessions((current) => current.filter((entry) => entry.id !== session.id))
+                  }
+                >
                   Revoke<span className="sr-only"> {session.device}</span>
                 </Button>
               )}
             </li>
           ))}
         </ul>
-        <Button variant="danger" className="mt-4" onClick={() => setSessions((current) => current.filter((entry) => entry.isCurrent))}>
+        <Button
+          variant="danger"
+          className="mt-4"
+          onClick={() => setSessions((current) => current.filter((entry) => entry.isCurrent))}
+        >
           Sign out everywhere else
         </Button>
       </SettingsCard>

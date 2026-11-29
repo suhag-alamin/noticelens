@@ -32,12 +32,29 @@ export function VerifyEmailCard({ forced }: { forced: ScreenState | null }) {
   return (
     <div className="flex flex-col gap-4">
       <MailCheck className="size-8 text-accent" aria-hidden />
-      <AuthHeading title="Verify your email" description="We sent a link to your inbox. Open it to activate your account. It is valid for 24 hours." />
-      {forced === 'error' ? <FormError message="The link has expired. Request a new one below." /> : null}
-      <Button variant="secondary" size="lg" onClick={resend} disabled={isSending || forced === 'loading' || seconds > 0}>
-        {isSending || forced === 'loading' ? 'Sending' : seconds > 0 ? `Resend available in ${seconds}s` : 'Resend email'}
+      <AuthHeading
+        title="Verify your email"
+        description="We sent a link to your inbox. Open it to activate your account. It is valid for 24 hours."
+      />
+      {forced === 'error' ? (
+        <FormError message="The link has expired. Request a new one below." />
+      ) : null}
+      <Button
+        variant="secondary"
+        size="lg"
+        onClick={resend}
+        disabled={isSending || forced === 'loading' || seconds > 0}
+      >
+        {isSending || forced === 'loading'
+          ? 'Sending'
+          : seconds > 0
+            ? `Resend available in ${seconds}s`
+            : 'Resend email'}
       </Button>
-      <p className="text-sm text-ink-muted">Check your spam folder if you cannot find it. Wrong address? Sign up again with the right one.</p>
+      <p className="text-sm text-ink-muted">
+        Check your spam folder if you cannot find it. Wrong address? Sign up again with the right
+        one.
+      </p>
     </div>
   );
 }

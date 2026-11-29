@@ -18,7 +18,8 @@ export default async function TendersPage({
       skeleton={<FeedSkeleton />}
       empty={{
         title: 'No tenders match these filters',
-        description: 'Lower the minimum score or widen the countries. Your profile still matches new notices every hour.',
+        description:
+          'Lower the minimum score or widen the countries. Your profile still matches new notices every hour.',
       }}
     >
       <FeedView />

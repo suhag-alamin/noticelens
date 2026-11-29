@@ -7,7 +7,15 @@ export const metadata: Metadata = { title: 'Admin: ingestion' };
 
 export default function Page({ searchParams }: { searchParams: Promise<StateSearchParams> }) {
   return (
-    <AdminScreen searchParams={searchParams} title="Ingestion" description="Hourly runs, failed items and backfill." empty={{ title: 'No runs yet', description: 'The first ingestion run starts within the hour.' }}>
+    <AdminScreen
+      searchParams={searchParams}
+      title="Ingestion"
+      description="Hourly runs, failed items and backfill."
+      empty={{
+        title: 'No runs yet',
+        description: 'The first ingestion run starts within the hour.',
+      }}
+    >
       <IngestionView />
     </AdminScreen>
   );

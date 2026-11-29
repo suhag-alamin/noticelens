@@ -27,7 +27,10 @@ export function SettingsNav() {
               <Link
                 href={state ? `${item.href}?state=${state}` : item.href}
                 aria-current={isActive ? 'page' : undefined}
-                className={cn('flex h-11 items-center rounded px-3 text-base font-medium', isActive ? 'bg-accent-soft text-accent' : 'text-ink hover:bg-surface-sunken')}
+                className={cn(
+                  'flex h-11 items-center rounded px-3 text-base font-medium',
+                  isActive ? 'bg-accent-soft text-accent' : 'text-ink hover:bg-surface-sunken',
+                )}
               >
                 {item.label}
               </Link>

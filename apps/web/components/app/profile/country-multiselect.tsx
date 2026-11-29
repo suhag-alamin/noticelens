@@ -29,7 +29,9 @@ export function CountryMultiSelect({ legend, values, onChange, error }: CountryM
               onClick={() => toggle(country.code)}
               className={cn(
                 'inline-flex h-11 items-center gap-1.5 rounded border px-3 text-sm',
-                isOn ? 'border-accent bg-accent-soft font-medium text-accent' : 'border-border-strong bg-surface-raised text-ink hover:bg-surface-sunken',
+                isOn
+                  ? 'border-accent bg-accent-soft font-medium text-accent'
+                  : 'border-border-strong bg-surface-raised text-ink hover:bg-surface-sunken',
               )}
             >
               {isOn ? <Check className="size-4" aria-hidden /> : null}

@@ -9,7 +9,9 @@ test('a bid manager finds a tender, asks a question, saves it and moves it', asy
 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.getByRole('tab', { name: 'Ask' }).click();
-  await page.getByRole('button', { name: 'Do they require references from public sector clients?' }).click();
+  await page
+    .getByRole('button', { name: 'Do they require references from public sector clients?' })
+    .click();
   await expect(page.getByRole('link', { name: 'Source 1' })).toBeVisible({ timeout: 10_000 });
   await page.getByRole('link', { name: 'Source 1' }).click();
   await expect(page.locator('[aria-current="true"]')).toBeVisible();
@@ -18,7 +20,11 @@ test('a bid manager finds a tender, asks a question, saves it and moves it', asy
   await expect(page.getByRole('link', { name: /In pipeline: Watching/ })).toBeVisible();
 
   await page.getByRole('link', { name: /In pipeline: Watching/ }).click();
-  await expect(page.getByRole('region', { name: 'Watching tenders' }).or(page.getByRole('list', { name: 'Watching tenders' }))).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Watching tenders' })
+      .or(page.getByRole('list', { name: 'Watching tenders' })),
+  ).toBeVisible();
 });
 
 test('the command palette opens with the keyboard and jumps to a tender', async ({ page }) => {

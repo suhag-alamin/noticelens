@@ -32,7 +32,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <Link href="/admin" aria-label="TenderLens admin" className="rounded-sm lg:hidden">
             <Logo variant="mark" size={32} />
           </Link>
-          <p className="hidden text-sm text-ink-muted lg:block">Admin console. All actions are audited.</p>
+          <p className="hidden text-sm text-ink-muted lg:block">
+            Admin console. All actions are audited.
+          </p>
           <MobileNav items={ADMIN_NAV} isAdmin />
         </div>
         <main id="main" className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6">

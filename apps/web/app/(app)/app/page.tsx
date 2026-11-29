@@ -18,7 +18,8 @@ export default async function DashboardPage({
       skeleton={<DashboardSkeleton />}
       empty={{
         title: 'No matches yet',
-        description: 'Your first matches appear within a few minutes of creating a company profile.',
+        description:
+          'Your first matches appear within a few minutes of creating a company profile.',
       }}
     >
       <DashboardView />

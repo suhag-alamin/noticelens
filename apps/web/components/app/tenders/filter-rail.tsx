@@ -4,7 +4,13 @@ import * as React from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { COUNTRIES } from '@/lib/mock/tenders';
 import type { DeadlineFilter, FeedFilters, StatusFilter } from './feed-filters';
@@ -37,7 +43,9 @@ function numberOrNull(raw: string): number | null {
 
 export function FilterRail({ filters, countryCounts, onChange, onReset }: FilterRailProps) {
   const toggleCountry = (code: string, isChecked: boolean) => {
-    const next = isChecked ? [...filters.countries, code] : filters.countries.filter((entry) => entry !== code);
+    const next = isChecked
+      ? [...filters.countries, code]
+      : filters.countries.filter((entry) => entry !== code);
     onChange({ countries: next });
   };
 
@@ -70,7 +78,10 @@ export function FilterRail({ filters, countryCounts, onChange, onReset }: Filter
       </div>
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 text-sm font-medium">Status</legend>
-        <Select value={filters.status} onValueChange={(value) => onChange({ status: value as StatusFilter })}>
+        <Select
+          value={filters.status}
+          onValueChange={(value) => onChange({ status: value as StatusFilter })}
+        >
           <SelectTrigger aria-label="Status">
             <SelectValue />
           </SelectTrigger>
@@ -96,7 +107,9 @@ export function FilterRail({ filters, countryCounts, onChange, onReset }: Filter
               />
               <Label htmlFor={id} className="flex flex-1 items-center justify-between font-normal">
                 {country.name}
-                <span className="font-mono text-xs text-ink-muted">{countryCounts[country.code] ?? 0}</span>
+                <span className="font-mono text-xs text-ink-muted">
+                  {countryCounts[country.code] ?? 0}
+                </span>
               </Label>
             </div>
           );
@@ -107,7 +120,11 @@ export function FilterRail({ filters, countryCounts, onChange, onReset }: Filter
         {DEADLINE_OPTIONS.map((option) => {
           const id = `deadline-${option.value}`;
           return (
-            <label key={option.value} htmlFor={id} className="flex min-h-11 items-center gap-3 text-base">
+            <label
+              key={option.value}
+              htmlFor={id}
+              className="flex min-h-11 items-center gap-3 text-base"
+            >
               <input
                 id={id}
                 type="radio"
@@ -130,7 +147,9 @@ export function FilterRail({ filters, countryCounts, onChange, onReset }: Filter
           placeholder="72"
           className="font-mono"
           value={filters.cpv}
-          onChange={(event) => onChange({ cpv: event.target.value.replace(/[^0-9]/g, '').slice(0, 8) })}
+          onChange={(event) =>
+            onChange({ cpv: event.target.value.replace(/[^0-9]/g, '').slice(0, 8) })
+          }
         />
       </div>
       <fieldset className="flex flex-col gap-2">

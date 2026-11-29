@@ -3,20 +3,37 @@
 import * as React from 'react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { formatDateTime } from '@/lib/format';
 import { AUDIT_LOG } from '@/lib/mock/admin';
 
 const ANY = 'any';
-const ACTION_GROUPS = ['any', ...new Set(AUDIT_LOG.map((entry) => entry.action.split('.')[0] ?? ''))];
+const ACTION_GROUPS = [
+  'any',
+  ...new Set(AUDIT_LOG.map((entry) => entry.action.split('.')[0] ?? '')),
+];
 
 export function AuditView() {
   const [actor, setActor] = React.useState('');
   const [group, setGroup] = React.useState(ANY);
   const shown = AUDIT_LOG.filter(
     (entry) =>
-      entry.actor.toLowerCase().includes(actor.trim().toLowerCase()) && (group === ANY || entry.action.startsWith(`${group}.`)),
+      entry.actor.toLowerCase().includes(actor.trim().toLowerCase()) &&
+      (group === ANY || entry.action.startsWith(`${group}.`)),
   );
   return (
     <div className="flex flex-col gap-4">
@@ -25,7 +42,14 @@ export function AuditView() {
           <label htmlFor="audit-actor" className="text-sm font-medium">
             Actor
           </label>
-          <Input id="audit-actor" type="search" placeholder="Email" className="w-64" value={actor} onChange={(event) => setActor(event.target.value)} />
+          <Input
+            id="audit-actor"
+            type="search"
+            placeholder="Email"
+            className="w-64"
+            value={actor}
+            onChange={(event) => setActor(event.target.value)}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
           <span id="audit-group" className="text-sm font-medium">

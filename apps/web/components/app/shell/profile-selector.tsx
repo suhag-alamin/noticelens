@@ -1,7 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { PROFILES } from '@/lib/mock/profiles';
 import { useAppStore } from '@/components/app/app-store';
 

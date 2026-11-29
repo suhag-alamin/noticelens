@@ -73,9 +73,21 @@ export function AskTab({ tender, passages, highlightedId, onHighlight }: AskTabP
     if (!trimmed || streaming) return;
     const entry = answerFor(trimmed, script);
     counter.current += 1;
-    const userMessage: ChatMessageDto = { id: `u${counter.current}`, role: 'user', text: trimmed, citations: [], refused: false };
+    const userMessage: ChatMessageDto = {
+      id: `u${counter.current}`,
+      role: 'user',
+      text: trimmed,
+      citations: [],
+      refused: false,
+    };
     const assistantId = `a${counter.current}`;
-    const assistant: ChatMessageDto = { id: assistantId, role: 'assistant', text: entry.answer, citations: entry.citations, refused: entry.refused };
+    const assistant: ChatMessageDto = {
+      id: assistantId,
+      role: 'assistant',
+      text: entry.answer,
+      citations: entry.citations,
+      refused: entry.refused,
+    };
     setMessages((current) => [...current, userMessage, assistant]);
     setDraft('');
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -101,7 +113,10 @@ export function AskTab({ tender, passages, highlightedId, onHighlight }: AskTabP
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-      <section aria-labelledby="ask-heading" className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
+      <section
+        aria-labelledby="ask-heading"
+        className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="ask-heading" className="text-lg font-semibold">
             Ask this tender
@@ -118,14 +133,18 @@ export function AskTab({ tender, passages, highlightedId, onHighlight }: AskTabP
         >
           {messages.length === 0 ? (
             <p className="text-sm text-ink-muted">
-              Ask about requirements, dates or award criteria. Every answer cites the passage it came from.
+              Ask about requirements, dates or award criteria. Every answer cites the passage it
+              came from.
             </p>
           ) : null}
           {messages.map((message) => {
             const isStreaming = streaming?.id === message.id;
             const text = isStreaming ? message.text.slice(0, streaming.shown) : message.text;
             return message.role === 'user' ? (
-              <p key={message.id} className="max-w-[85%] self-end rounded-lg bg-ink px-4 py-2 text-base text-surface-raised">
+              <p
+                key={message.id}
+                className="max-w-[85%] self-end rounded-lg bg-ink px-4 py-2 text-base text-surface-raised"
+              >
                 {message.text}
               </p>
             ) : (
@@ -133,10 +152,14 @@ export function AskTab({ tender, passages, highlightedId, onHighlight }: AskTabP
                 key={message.id}
                 className={cn(
                   'max-w-[90%] self-start rounded-lg px-4 py-2 text-base',
-                  message.refused ? 'border border-dashed border-border-strong bg-surface-raised' : 'bg-surface-raised',
+                  message.refused
+                    ? 'border border-dashed border-border-strong bg-surface-raised'
+                    : 'bg-surface-raised',
                 )}
               >
-                {message.refused ? <p className="mb-1 text-xs font-semibold text-warning">Not in this notice</p> : null}
+                {message.refused ? (
+                  <p className="mb-1 text-xs font-semibold text-warning">Not in this notice</p>
+                ) : null}
                 <p>{renderWithCitations(text, message, onHighlight)}</p>
               </div>
             );
@@ -147,7 +170,12 @@ export function AskTab({ tender, passages, highlightedId, onHighlight }: AskTabP
           <ul className="flex flex-wrap gap-2">
             {SUGGESTED_QUESTIONS.map((question) => (
               <li key={question}>
-                <Button variant="secondary" size="sm" disabled={streaming !== null} onClick={() => ask(question)}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={streaming !== null}
+                  onClick={() => ask(question)}
+                >
                   {question}
                 </Button>
               </li>
@@ -183,7 +211,13 @@ export function AskTab({ tender, passages, highlightedId, onHighlight }: AskTabP
   );
 }
 
-function PassagePanel({ passages, highlightedId }: { passages: readonly Passage[]; highlightedId: string | null }) {
+function PassagePanel({
+  passages,
+  highlightedId,
+}: {
+  passages: readonly Passage[];
+  highlightedId: string | null;
+}) {
   const refs = React.useRef<Record<string, HTMLElement | null>>({});
   React.useEffect(() => {
     if (!highlightedId) return;
@@ -191,7 +225,10 @@ function PassagePanel({ passages, highlightedId }: { passages: readonly Passage[
   }, [highlightedId]);
 
   return (
-    <aside aria-labelledby="passages-heading" className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
+    <aside
+      aria-labelledby="passages-heading"
+      className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4"
+    >
       <h2 id="passages-heading" className="text-lg font-semibold">
         Notice passages
       </h2>
@@ -206,7 +243,10 @@ function PassagePanel({ passages, highlightedId }: { passages: readonly Passage[
                 refs.current[passage.id] = node;
               }}
               aria-current={isActive ? 'true' : undefined}
-              className={cn('rounded-lg border p-3 text-sm', isActive ? 'border-warning bg-highlight' : 'border-border bg-surface-raised')}
+              className={cn(
+                'rounded-lg border p-3 text-sm',
+                isActive ? 'border-warning bg-highlight' : 'border-border bg-surface-raised',
+              )}
             >
               <h3 className="font-semibold">{passage.section}</h3>
               <p lang="und" className="mt-1">

@@ -18,7 +18,11 @@ const WRONG_PASSWORD = 'wrong';
 export function LoginForm({ forced }: { forced: ScreenState | null }) {
   const router = useRouter();
   const { isLoading, error, setIsSubmitting, setError } = useForcedFormState(forced);
-  const { register, handleSubmit, formState: { errors } } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
 
   const onSubmit = async (values: LoginInput) => {
     setError(null);
@@ -42,12 +46,24 @@ export function LoginForm({ forced }: { forced: ScreenState | null }) {
         </Button>
         <p className="text-center text-sm text-ink-muted">or use your email</p>
         <Field id="login-email" label="Email" error={errors.email?.message}>
-          <Input type="email" autoComplete="email" {...fieldAria('login-email', errors.email?.message)} {...register('email')} />
+          <Input
+            type="email"
+            autoComplete="email"
+            {...fieldAria('login-email', errors.email?.message)}
+            {...register('email')}
+          />
         </Field>
         <Field id="login-password" label="Password" error={errors.password?.message}>
-          <PasswordInput autoComplete="current-password" {...fieldAria('login-password', errors.password?.message)} {...register('password')} />
+          <PasswordInput
+            autoComplete="current-password"
+            {...fieldAria('login-password', errors.password?.message)}
+            {...register('password')}
+          />
         </Field>
-        <Link href="/forgot-password" className="w-fit rounded-sm text-sm text-accent underline underline-offset-4">
+        <Link
+          href="/forgot-password"
+          className="w-fit rounded-sm text-sm text-accent underline underline-offset-4"
+        >
           Forgot your password?
         </Link>
         <SubmitButton isLoading={isLoading} loadingLabel="Logging in">
@@ -59,7 +75,10 @@ export function LoginForm({ forced }: { forced: ScreenState | null }) {
             Start free
           </Link>
         </p>
-        <p className="text-center text-xs text-ink-muted">Demo tip: use the password &quot;wrong&quot; to see the error state, or an email containing &quot;2fa&quot; for the 2FA step.</p>
+        <p className="text-center text-xs text-ink-muted">
+          Demo tip: use the password &quot;wrong&quot; to see the error state, or an email
+          containing &quot;2fa&quot; for the 2FA step.
+        </p>
       </form>
     </>
   );

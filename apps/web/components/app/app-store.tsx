@@ -66,7 +66,11 @@ function reducer(state: StoreState, action: Action): StoreState {
       const rest = state.pipeline.filter((item) => item.id !== action.itemId);
       const target = rest.filter((item) => item.stage === action.stage);
       const insertAt = Math.max(0, Math.min(action.index, target.length));
-      const updated: PipelineItemDto = { ...moving, stage: action.stage, version: moving.version + 1 };
+      const updated: PipelineItemDto = {
+        ...moving,
+        stage: action.stage,
+        version: moving.version + 1,
+      };
       const reordered = [...target.slice(0, insertAt), updated, ...target.slice(insertAt)];
       const others = rest.filter((item) => item.stage !== action.stage);
       return { ...state, pipeline: renumber([...others, ...reordered]) };
@@ -85,7 +89,12 @@ function reducer(state: StoreState, action: Action): StoreState {
         ...state,
         pipeline: state.pipeline.map((item) =>
           item.id === action.itemId
-            ? { ...item, decision: action.decision, decisionReason: action.reason, version: item.version + 1 }
+            ? {
+                ...item,
+                decision: action.decision,
+                decisionReason: action.reason,
+                version: item.version + 1,
+              }
             : item,
         ),
       };
@@ -138,7 +147,8 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
       decide: (itemId, decision, reason) => dispatch({ type: 'decide', itemId, decision, reason }),
       markNotificationRead: (id) => dispatch({ type: 'read', id }),
       markAllRead: () => dispatch({ type: 'read-all' }),
-      unreadCount: NOTIFICATIONS.filter((entry) => !state.readNotifications.includes(entry.id)).length,
+      unreadCount: NOTIFICATIONS.filter((entry) => !state.readNotifications.includes(entry.id))
+        .length,
     }),
     [state, toast],
   );

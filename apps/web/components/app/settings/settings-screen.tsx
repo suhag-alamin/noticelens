@@ -27,7 +27,15 @@ export async function SettingsScreen({ searchParams, empty, children }: Settings
   );
 }
 
-export function SettingsCard({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+export function SettingsCard({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
   const id = React.useId();
   return (
     <section aria-labelledby={id} className="rounded-lg border border-border bg-card p-5">

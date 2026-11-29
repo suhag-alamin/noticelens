@@ -46,7 +46,6 @@ export const ADMIN_NAV: readonly NavItem[] = [
   { href: '/admin/audit', label: 'Audit log', icon: ScrollText },
 ];
 
-
 export function isNavActive(pathname: string, href: string): boolean {
   if (href === '/app' || href === '/admin') return pathname === href;
   const base = href.startsWith('/app/settings') ? '/app/settings' : href;

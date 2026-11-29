@@ -2,7 +2,14 @@
 
 import * as React from 'react';
 import { Menu } from 'lucide-react';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { APP_NAV, APP_SETTINGS_NAV, type NavItem } from '@/lib/nav';
 import { SideNav } from './side-nav';
@@ -15,7 +22,10 @@ interface MobileNavProps {
   isAdmin?: boolean;
 }
 
-export function MobileNav({ items = [...APP_NAV, APP_SETTINGS_NAV], isAdmin = false }: MobileNavProps) {
+export function MobileNav({
+  items = [...APP_NAV, APP_SETTINGS_NAV],
+  isAdmin = false,
+}: MobileNavProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>

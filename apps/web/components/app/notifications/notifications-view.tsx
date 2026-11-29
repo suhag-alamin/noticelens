@@ -58,16 +58,24 @@ export function NotificationsView() {
                   const isUnread = !state.readNotifications.includes(entry.id);
                   return (
                     <li key={entry.id} className="border-b border-border last:border-b-0">
-                      <Link href={entry.href} onClick={() => markNotificationRead(entry.id)} className="flex items-start gap-3 px-4 py-3 hover:bg-surface-sunken">
+                      <Link
+                        href={entry.href}
+                        onClick={() => markNotificationRead(entry.id)}
+                        className="flex items-start gap-3 px-4 py-3 hover:bg-surface-sunken"
+                      >
                         <Icon className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden />
                         <span className="min-w-0 flex-1">
                           <span className={`block text-base ${isUnread ? 'font-semibold' : ''}`}>
                             {isUnread ? <span className="sr-only">Unread: </span> : null}
                             {entry.title}
                           </span>
-                          <span className="block truncate text-sm text-ink-muted">{entry.body}</span>
+                          <span className="block truncate text-sm text-ink-muted">
+                            {entry.body}
+                          </span>
                         </span>
-                        <span className="shrink-0 text-xs text-ink-muted">{formatRelative(entry.at)}</span>
+                        <span className="shrink-0 text-xs text-ink-muted">
+                          {formatRelative(entry.at)}
+                        </span>
                       </Link>
                     </li>
                   );

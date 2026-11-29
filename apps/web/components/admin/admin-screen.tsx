@@ -11,7 +11,13 @@ interface AdminScreenProps {
   children: React.ReactNode;
 }
 
-export async function AdminScreen({ searchParams, title, description, empty, children }: AdminScreenProps) {
+export async function AdminScreen({
+  searchParams,
+  title,
+  description,
+  empty,
+  children,
+}: AdminScreenProps) {
   const state = resolveScreenState(await searchParams);
   const isShown = state === null || state === 'partial' || state === 'limit';
   return (

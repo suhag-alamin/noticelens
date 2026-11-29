@@ -1,7 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { BlockSkeleton, PageHeader } from '@/components/app/page-header';
 import { ChartCard, CHART_COLORS } from '@/components/app/charts/chart-card';
 import { SeriesBarChart, SeriesLineChart } from '@/components/app/charts/charts';
@@ -35,7 +41,10 @@ export function InsightsView() {
 
   return (
     <div>
-      <PageHeader title="Insights" description={`Notices in your countries and CPV codes (${profile.name}).`} />
+      <PageHeader
+        title="Insights"
+        description={`Notices in your countries and CPV codes (${profile.name}).`}
+      />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <span id="range-label" className="text-sm text-ink-muted">
           Period
@@ -59,7 +68,10 @@ export function InsightsView() {
           title="Notices per week"
           description="All notices in scope, and the ones above your score threshold."
           summary={`Notices per week rose from ${perWeek[0]?.notices ?? 0} to ${perWeek.at(-1)?.notices ?? 0}.`}
-          table={{ columns: ['Week', 'Notices', 'Relevant'], rows: perWeek.map((point) => [point.week, point.notices, point.relevant]) }}
+          table={{
+            columns: ['Week', 'Notices', 'Relevant'],
+            rows: perWeek.map((point) => [point.week, point.notices, point.relevant]),
+          }}
         >
           <SeriesLineChart
             data={perWeek}
@@ -74,41 +86,80 @@ export function InsightsView() {
           title="Top buyers"
           description="Buyers with the most relevant notices."
           summary={`${INSIGHTS.topBuyers[0]?.name ?? 'Top buyer'} published the most relevant notices.`}
-          table={{ columns: ['Buyer', 'Notices'], rows: INSIGHTS.topBuyers.map((entry) => [entry.name, entry.count]) }}
+          table={{
+            columns: ['Buyer', 'Notices'],
+            rows: INSIGHTS.topBuyers.map((entry) => [entry.name, entry.count]),
+          }}
         >
-          <SeriesBarChart data={INSIGHTS.topBuyers} xKey="name" isHorizontal labelWidth={150} series={[{ key: 'count', label: 'Notices', color: CHART_COLORS.primary }]} />
+          <SeriesBarChart
+            data={INSIGHTS.topBuyers}
+            xKey="name"
+            isHorizontal
+            labelWidth={150}
+            series={[{ key: 'count', label: 'Notices', color: CHART_COLORS.primary }]}
+          />
         </ChartCard>
         <ChartCard
           title="Top countries"
           description="Where the notices come from."
           summary={`${INSIGHTS.topCountries[0]?.name ?? 'Top country'} has the most notices.`}
-          table={{ columns: ['Country', 'Notices'], rows: INSIGHTS.topCountries.map((entry) => [entry.name, entry.count]) }}
+          table={{
+            columns: ['Country', 'Notices'],
+            rows: INSIGHTS.topCountries.map((entry) => [entry.name, entry.count]),
+          }}
         >
-          <SeriesBarChart data={INSIGHTS.topCountries} xKey="name" series={[{ key: 'count', label: 'Notices', color: CHART_COLORS.primary }]} />
+          <SeriesBarChart
+            data={INSIGHTS.topCountries}
+            xKey="name"
+            series={[{ key: 'count', label: 'Notices', color: CHART_COLORS.primary }]}
+          />
         </ChartCard>
         <ChartCard
           title="Value distribution"
           description="Estimated contract value in EUR."
           summary="Most notices are valued between EUR 100k and 250k."
-          table={{ columns: ['Value band', 'Notices'], rows: INSIGHTS.valueDistribution.map((entry) => [entry.name, entry.count]) }}
+          table={{
+            columns: ['Value band', 'Notices'],
+            rows: INSIGHTS.valueDistribution.map((entry) => [entry.name, entry.count]),
+          }}
         >
-          <SeriesBarChart data={INSIGHTS.valueDistribution} xKey="name" series={[{ key: 'count', label: 'Notices', color: CHART_COLORS.secondary }]} />
+          <SeriesBarChart
+            data={INSIGHTS.valueDistribution}
+            xKey="name"
+            series={[{ key: 'count', label: 'Notices', color: CHART_COLORS.secondary }]}
+          />
         </ChartCard>
         <ChartCard
           title="Procedure types"
           description="How buyers run their procurements."
           summary="Open procedures are by far the most common."
-          table={{ columns: ['Procedure', 'Notices'], rows: INSIGHTS.procedureTypes.map((entry) => [entry.name, entry.count]) }}
+          table={{
+            columns: ['Procedure', 'Notices'],
+            rows: INSIGHTS.procedureTypes.map((entry) => [entry.name, entry.count]),
+          }}
         >
-          <SeriesBarChart data={INSIGHTS.procedureTypes} xKey="name" isHorizontal labelWidth={90} series={[{ key: 'count', label: 'Notices', color: CHART_COLORS.primary }]} />
+          <SeriesBarChart
+            data={INSIGHTS.procedureTypes}
+            xKey="name"
+            isHorizontal
+            labelWidth={90}
+            series={[{ key: 'count', label: 'Notices', color: CHART_COLORS.primary }]}
+          />
         </ChartCard>
         <ChartCard
           title="Average days to deadline"
           description="How long you have to respond on average."
           summary={`Average time to deadline is about ${deadlines.at(-1)?.days ?? 0} days.`}
-          table={{ columns: ['Week', 'Days'], rows: deadlines.map((point) => [point.week, point.days]) }}
+          table={{
+            columns: ['Week', 'Days'],
+            rows: deadlines.map((point) => [point.week, point.days]),
+          }}
         >
-          <SeriesLineChart data={deadlines} xKey="week" series={[{ key: 'days', label: 'Days', color: CHART_COLORS.secondary }]} />
+          <SeriesLineChart
+            data={deadlines}
+            xKey="week"
+            series={[{ key: 'days', label: 'Days', color: CHART_COLORS.secondary }]}
+          />
         </ChartCard>
       </div>
     </div>

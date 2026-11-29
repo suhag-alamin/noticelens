@@ -5,8 +5,21 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, fieldAria } from '@/components/ui/field';
 import { Progress } from '@/components/ui/progress';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/toast';
@@ -74,7 +87,10 @@ function LabelingTool() {
         <Progress value={percent} aria-label="Labeling progress" />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        <section aria-labelledby="notice-heading" className="rounded-lg border border-border bg-card p-5">
+        <section
+          aria-labelledby="notice-heading"
+          className="rounded-lg border border-border bg-card p-5"
+        >
           <h2 id="notice-heading" className="text-lg font-semibold">
             Notice
           </h2>
@@ -82,7 +98,10 @@ function LabelingTool() {
           <p className="text-sm text-ink-muted">{item.tenderBuyer}</p>
           <p className="mt-3 text-base">{item.tenderText}</p>
         </section>
-        <section aria-labelledby="profile-heading" className="rounded-lg border border-border bg-card p-5">
+        <section
+          aria-labelledby="profile-heading"
+          className="rounded-lg border border-border bg-card p-5"
+        >
           <h2 id="profile-heading" className="text-lg font-semibold">
             Company profile
           </h2>
@@ -92,25 +111,50 @@ function LabelingTool() {
       </div>
       <div role="group" aria-label="Label this pair" className="grid gap-3 sm:grid-cols-3">
         {LABEL_BUTTONS.map((button) => (
-          <Button key={button.value} size="lg" variant={button.value === 'relevant' ? 'primary' : 'secondary'} onClick={() => apply(button.value)} aria-keyshortcuts={button.key} className="h-16 text-lg">
+          <Button
+            key={button.value}
+            size="lg"
+            variant={button.value === 'relevant' ? 'primary' : 'secondary'}
+            onClick={() => apply(button.value)}
+            aria-keyshortcuts={button.key}
+            className="h-16 text-lg"
+          >
             {button.label}
-            <kbd className="ml-2 rounded-sm border border-border-strong px-1.5 font-mono text-sm">{button.key}</kbd>
+            <kbd className="ml-2 rounded-sm border border-border-strong px-1.5 font-mono text-sm">
+              {button.key}
+            </kbd>
           </Button>
         ))}
       </div>
-      <Field id="label-reason" label="Reason (optional)" hint="Press 1, 2 or 3 to label, n to skip. Shortcuts pause while you type here.">
-        <Textarea {...fieldAria('label-reason', undefined, 'hint')} rows={2} value={reason} onChange={(event) => setReason(event.target.value)} />
+      <Field
+        id="label-reason"
+        label="Reason (optional)"
+        hint="Press 1, 2 or 3 to label, n to skip. Shortcuts pause while you type here."
+      >
+        <Textarea
+          {...fieldAria('label-reason', undefined, 'hint')}
+          rows={2}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+        />
       </Field>
       <div>
         <Button variant="ghost" onClick={skip} aria-keyshortcuts="n">
-          Skip this pair <kbd className="ml-2 rounded-sm border border-border-strong px-1.5 font-mono text-sm">n</kbd>
+          Skip this pair{' '}
+          <kbd className="ml-2 rounded-sm border border-border-strong px-1.5 font-mono text-sm">
+            n
+          </kbd>
         </Button>
       </div>
     </div>
   );
 }
 
-const METRIC_LABELS: readonly { key: keyof EvalMetricsDto; label: string; isLowerBetter?: boolean }[] = [
+const METRIC_LABELS: readonly {
+  key: keyof EvalMetricsDto;
+  label: string;
+  isLowerBetter?: boolean;
+}[] = [
   { key: 'precision', label: 'Precision' },
   { key: 'recall', label: 'Recall' },
   { key: 'f1', label: 'F1' },
@@ -139,15 +183,22 @@ function RunsTable() {
         {EVAL_RUNS.map((run) => (
           <TableRow key={run.id}>
             <TableCell className="text-ink">
-              <span className="font-mono">{run.commit}</span> {run.isBaseline ? <Badge variant="success">Baseline</Badge> : null}
+              <span className="font-mono">{run.commit}</span>{' '}
+              {run.isBaseline ? <Badge variant="success">Baseline</Badge> : null}
             </TableCell>
             <TableCell>{formatDate(run.at)}</TableCell>
             <TableCell className="capitalize">{run.mode}</TableCell>
             <TableCell>{run.model}</TableCell>
             <TableCell className="font-mono">{run.promptVersion}</TableCell>
-            <TableCell className="text-right font-mono text-ink">{run.metrics.f1.toFixed(2)}</TableCell>
-            <TableCell className="text-right font-mono">{run.metrics.precision.toFixed(2)}</TableCell>
-            <TableCell className="text-right font-mono">{run.metrics.faithfulness.toFixed(2)}</TableCell>
+            <TableCell className="text-right font-mono text-ink">
+              {run.metrics.f1.toFixed(2)}
+            </TableCell>
+            <TableCell className="text-right font-mono">
+              {run.metrics.precision.toFixed(2)}
+            </TableCell>
+            <TableCell className="text-right font-mono">
+              {run.metrics.faithfulness.toFixed(2)}
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -205,12 +256,23 @@ function CompareView() {
               return (
                 <TableRow key={metric.key}>
                   <TableCell className="text-ink">{metric.label}</TableCell>
-                  <TableCell className="text-right font-mono">{metric.key === 'p95Ms' ? valueA : valueA.toFixed(2)}</TableCell>
-                  <TableCell className="text-right font-mono">{metric.key === 'p95Ms' ? valueB : valueB.toFixed(2)}</TableCell>
-                  <TableCell className={cn('text-right font-mono font-semibold', delta === 0 ? 'text-ink-muted' : isBetter ? 'text-success' : 'text-danger')}>
+                  <TableCell className="text-right font-mono">
+                    {metric.key === 'p95Ms' ? valueA : valueA.toFixed(2)}
+                  </TableCell>
+                  <TableCell className="text-right font-mono">
+                    {metric.key === 'p95Ms' ? valueB : valueB.toFixed(2)}
+                  </TableCell>
+                  <TableCell
+                    className={cn(
+                      'text-right font-mono font-semibold',
+                      delta === 0 ? 'text-ink-muted' : isBetter ? 'text-success' : 'text-danger',
+                    )}
+                  >
                     {delta > 0 ? '+' : ''}
                     {text}
-                    <span className="sr-only">{delta === 0 ? ', no change' : isBetter ? ', better' : ', worse'}</span>
+                    <span className="sr-only">
+                      {delta === 0 ? ', no change' : isBetter ? ', better' : ', worse'}
+                    </span>
                   </TableCell>
                 </TableRow>
               );
@@ -218,7 +280,9 @@ function CompareView() {
           </TableBody>
         </Table>
       ) : null}
-      <p className="text-sm text-ink-muted">CI fails when F1 drops more than 0.03 below the accepted baseline.</p>
+      <p className="text-sm text-ink-muted">
+        CI fails when F1 drops more than 0.03 below the accepted baseline.
+      </p>
     </div>
   );
 }

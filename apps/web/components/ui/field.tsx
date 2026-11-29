@@ -12,7 +12,9 @@ interface FieldProps {
 }
 
 export function fieldAria(id: string, error: string | undefined, hint?: string) {
-  const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(' ');
+  const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null]
+    .filter(Boolean)
+    .join(' ');
   return {
     id,
     'aria-invalid': error ? (true as const) : undefined,

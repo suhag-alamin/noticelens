@@ -11,19 +11,32 @@ describe('auth schemas', () => {
   });
 
   it('requires accepting the terms on sign up', () => {
-    const result = signupSchema.safeParse({ name: 'Ana Krause', email: 'ana@example.com', password: 'longenough1', acceptTerms: false });
+    const result = signupSchema.safeParse({
+      name: 'Ana Krause',
+      email: 'ana@example.com',
+      password: 'longenough1',
+      acceptTerms: false,
+    });
 
     expect(result.success).toBe(false);
   });
 
   it('rejects weak passwords', () => {
-    const result = signupSchema.safeParse({ name: 'Ana', email: 'ana@example.com', password: 'short1', acceptTerms: true });
+    const result = signupSchema.safeParse({
+      name: 'Ana',
+      email: 'ana@example.com',
+      password: 'short1',
+      acceptTerms: true,
+    });
 
     expect(result.success).toBe(false);
   });
 
   it('flags mismatched password confirmation on the confirm field', () => {
-    const result = resetPasswordSchema.safeParse({ password: 'longenough1', confirm: 'different11' });
+    const result = resetPasswordSchema.safeParse({
+      password: 'longenough1',
+      confirm: 'different11',
+    });
 
     expect(result.error?.issues[0]?.path).toEqual(['confirm']);
   });
@@ -37,19 +50,35 @@ describe('auth schemas', () => {
 
 describe('onboarding schemas', () => {
   it('requires at least one service', () => {
-    const result = profileStepSchema.safeParse({ summary: 'A company that builds accessible websites.', services: [], sectors: [], technologies: [], certifications: [] });
+    const result = profileStepSchema.safeParse({
+      summary: 'A company that builds accessible websites.',
+      services: [],
+      sectors: [],
+      technologies: [],
+      certifications: [],
+    });
 
     expect(result.success).toBe(false);
   });
 
   it('rejects a maximum value below the minimum', () => {
-    const result = preferencesStepSchema.safeParse({ countries: ['DE'], valueMinEur: 100_000, valueMaxEur: 50_000, cpvCodes: ['72413000'] });
+    const result = preferencesStepSchema.safeParse({
+      countries: ['DE'],
+      valueMinEur: 100_000,
+      valueMaxEur: 50_000,
+      cpvCodes: ['72413000'],
+    });
 
     expect(result.error?.issues[0]?.path).toEqual(['valueMaxEur']);
   });
 
   it('rejects malformed CPV codes', () => {
-    const result = preferencesStepSchema.safeParse({ countries: ['DE'], valueMinEur: 0, valueMaxEur: 10, cpvCodes: ['7241'] });
+    const result = preferencesStepSchema.safeParse({
+      countries: ['DE'],
+      valueMinEur: 0,
+      valueMaxEur: 10,
+      cpvCodes: ['7241'],
+    });
 
     expect(result.success).toBe(false);
   });

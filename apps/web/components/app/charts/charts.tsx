@@ -37,10 +37,17 @@ export function SeriesLineChart({
     <ResponsiveContainer width="100%" height="100%">
       <LineChart data={[...data]} margin={MARGIN} accessibilityLayer={false}>
         <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-        <XAxis dataKey={xKey} tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: CHART_COLORS.grid }} />
+        <XAxis
+          dataKey={xKey}
+          tick={AXIS_TICK}
+          tickLine={false}
+          axisLine={{ stroke: CHART_COLORS.grid }}
+        />
         <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={36} />
         <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ stroke: CHART_COLORS.grid }} />
-        {series.length > 1 ? <Legend wrapperStyle={{ fontSize: 12, color: CHART_COLORS.text }} /> : null}
+        {series.length > 1 ? (
+          <Legend wrapperStyle={{ fontSize: 12, color: CHART_COLORS.text }} />
+        ) : null}
         {series.map((entry) => (
           <Line
             key={entry.key}
@@ -75,21 +82,44 @@ export function SeriesBarChart({
 }) {
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={[...data]} layout={isHorizontal ? 'vertical' : 'horizontal'} margin={MARGIN} accessibilityLayer={false}>
-        <CartesianGrid stroke={CHART_COLORS.grid} horizontal={!isHorizontal} vertical={isHorizontal} />
+      <BarChart
+        data={[...data]}
+        layout={isHorizontal ? 'vertical' : 'horizontal'}
+        margin={MARGIN}
+        accessibilityLayer={false}
+      >
+        <CartesianGrid
+          stroke={CHART_COLORS.grid}
+          horizontal={!isHorizontal}
+          vertical={isHorizontal}
+        />
         {isHorizontal ? (
           <>
             <XAxis type="number" tick={AXIS_TICK} tickLine={false} axisLine={false} />
-            <YAxis type="category" dataKey={xKey} tick={AXIS_TICK} tickLine={false} axisLine={false} width={labelWidth} />
+            <YAxis
+              type="category"
+              dataKey={xKey}
+              tick={AXIS_TICK}
+              tickLine={false}
+              axisLine={false}
+              width={labelWidth}
+            />
           </>
         ) : (
           <>
-            <XAxis dataKey={xKey} tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: CHART_COLORS.grid }} />
+            <XAxis
+              dataKey={xKey}
+              tick={AXIS_TICK}
+              tickLine={false}
+              axisLine={{ stroke: CHART_COLORS.grid }}
+            />
             <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={40} />
           </>
         )}
         <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: 'var(--surface-sunken)' }} />
-        {series.length > 1 ? <Legend wrapperStyle={{ fontSize: 12, color: CHART_COLORS.text }} /> : null}
+        {series.length > 1 ? (
+          <Legend wrapperStyle={{ fontSize: 12, color: CHART_COLORS.text }} />
+        ) : null}
         {series.map((entry) => (
           <Bar
             key={entry.key}

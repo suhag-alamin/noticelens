@@ -62,7 +62,10 @@ export function DecideTab({ tenderId, assist, isPending }: DecideTabProps) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <section aria-labelledby="assist-heading" className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
+      <section
+        aria-labelledby="assist-heading"
+        className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="assist-heading" className="text-lg font-semibold">
             Bid or no-bid assistant
@@ -86,7 +89,11 @@ export function DecideTab({ tenderId, assist, isPending }: DecideTabProps) {
           </>
         )}
       </section>
-      <form onSubmit={save} aria-labelledby="decision-heading" className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
+      <form
+        onSubmit={save}
+        aria-labelledby="decision-heading"
+        className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4"
+      >
         <h2 id="decision-heading" className="text-lg font-semibold">
           Your decision
         </h2>
@@ -127,7 +134,9 @@ export function DecideTab({ tenderId, assist, isPending }: DecideTabProps) {
           Save decision
         </Button>
         {item ? null : (
-          <p className="text-sm text-ink-muted">Saving a decision also adds this tender to your pipeline.</p>
+          <p className="text-sm text-ink-muted">
+            Saving a decision also adds this tender to your pipeline.
+          </p>
         )}
       </form>
     </div>

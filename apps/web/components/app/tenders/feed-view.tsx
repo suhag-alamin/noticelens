@@ -7,8 +7,21 @@ import type { MatchStatus } from '@tenderlens/shared';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { BlockSkeleton, ListSkeleton, PageHeader } from '@/components/app/page-header';
 import { TenderCard } from '@/components/app/tender-card';
 import { useAppStore } from '@/components/app/app-store';
@@ -54,7 +67,10 @@ export function FeedView() {
   const params = useSearchParams();
   const { state } = useAppStore();
   const profile = getProfile(state.profileId);
-  const filters = React.useMemo(() => parseFilters(new URLSearchParams(params.toString())), [params]);
+  const filters = React.useMemo(
+    () => parseFilters(new URLSearchParams(params.toString())),
+    [params],
+  );
   const [queryText, setQueryText] = React.useState(filters.q);
   const [visible, setVisible] = React.useState(PAGE_SIZE);
   const [isLoadingMore, setIsLoadingMore] = React.useState(false);
@@ -62,13 +78,18 @@ export function FeedView() {
 
   const feed = React.useMemo(() => getFeed(state.profileId), [state.profileId]);
   const statusOf = React.useCallback(
-    (item: (typeof feed)[number]): MatchStatus => state.matchStatus[item.tender.id] ?? item.match.status,
+    (item: (typeof feed)[number]): MatchStatus =>
+      state.matchStatus[item.tender.id] ?? item.match.status,
     [state.matchStatus],
   );
-  const results = React.useMemo(() => applyFilters(feed, filters, statusOf), [feed, filters, statusOf]);
+  const results = React.useMemo(
+    () => applyFilters(feed, filters, statusOf),
+    [feed, filters, statusOf],
+  );
   const countryCounts = React.useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const item of feed) counts[item.tender.buyer.country] = (counts[item.tender.buyer.country] ?? 0) + 1;
+    for (const item of feed)
+      counts[item.tender.buyer.country] = (counts[item.tender.buyer.country] ?? 0) + 1;
     return counts;
   }, [feed]);
 
@@ -139,7 +160,11 @@ export function FeedView() {
               <Input
                 type="search"
                 aria-label="Search tenders"
-                placeholder={filters.mode === 'semantic' ? 'Describe what you are looking for' : 'Search words, buyers, CPV codes'}
+                placeholder={
+                  filters.mode === 'semantic'
+                    ? 'Describe what you are looking for'
+                    : 'Search words, buyers, CPV codes'
+                }
                 value={queryText}
                 onChange={(event) => {
                   setQueryText(event.target.value);
@@ -152,32 +177,43 @@ export function FeedView() {
             </form>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3">
-                <div role="group" aria-label="Search mode" className="inline-flex overflow-hidden rounded border border-border-strong">
-                  {(['keyword', 'semantic'] as const satisfies readonly SearchMode[]).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      aria-pressed={filters.mode === mode}
-                      onClick={() => update({ mode })}
-                      className={cn(
-                        'h-11 px-4 text-base capitalize',
-                        filters.mode === mode ? 'bg-ink text-surface-raised' : 'bg-surface-raised text-ink hover:bg-surface-sunken',
-                      )}
-                    >
-                      {mode}
-                    </button>
-                  ))}
+                <div
+                  role="group"
+                  aria-label="Search mode"
+                  className="inline-flex overflow-hidden rounded border border-border-strong"
+                >
+                  {(['keyword', 'semantic'] as const satisfies readonly SearchMode[]).map(
+                    (mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        aria-pressed={filters.mode === mode}
+                        onClick={() => update({ mode })}
+                        className={cn(
+                          'h-11 px-4 text-base capitalize',
+                          filters.mode === mode
+                            ? 'bg-ink text-surface-raised'
+                            : 'bg-surface-raised text-ink hover:bg-surface-sunken',
+                        )}
+                      >
+                        {mode}
+                      </button>
+                    ),
+                  )}
                 </div>
                 <Sheet>
                   <SheetTrigger asChild>
                     <Button variant="secondary" className="lg:hidden">
-                      <SlidersHorizontal aria-hidden /> Filters{activeCount > 0 ? ` (${activeCount})` : ''}
+                      <SlidersHorizontal aria-hidden /> Filters
+                      {activeCount > 0 ? ` (${activeCount})` : ''}
                     </Button>
                   </SheetTrigger>
                   <SheetContent side="bottom">
                     <SheetHeader>
                       <SheetTitle>Filters</SheetTitle>
-                      <SheetDescription className="sr-only">Narrow the tender list</SheetDescription>
+                      <SheetDescription className="sr-only">
+                        Narrow the tender list
+                      </SheetDescription>
                     </SheetHeader>
                     <div className="overflow-y-auto">{rail}</div>
                   </SheetContent>
@@ -187,7 +223,10 @@ export function FeedView() {
                 <span id="sort-label" className="text-sm text-ink-muted">
                   Sort
                 </span>
-                <Select value={filters.sort} onValueChange={(value) => update({ sort: value as SortKey })}>
+                <Select
+                  value={filters.sort}
+                  onValueChange={(value) => update({ sort: value as SortKey })}
+                >
                   <SelectTrigger aria-labelledby="sort-label" className="w-48">
                     <SelectValue />
                   </SelectTrigger>
@@ -203,7 +242,8 @@ export function FeedView() {
             </div>
             {filters.mode === 'semantic' ? (
               <p className="text-sm text-ink-muted">
-                Semantic search matches meaning across languages, so &quot;cybersecurity&quot; also finds notices that say &quot;information security&quot;.
+                Semantic search matches meaning across languages, so &quot;cybersecurity&quot; also
+                finds notices that say &quot;information security&quot;.
               </p>
             ) : null}
           </div>
@@ -235,7 +275,8 @@ export function FeedView() {
           <div ref={sentinelRef} className="flex min-h-16 items-center justify-center py-4">
             {isLoadingMore ? (
               <p role="status" className="flex items-center gap-2 text-sm text-ink-muted">
-                <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> Loading more tenders
+                <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />{' '}
+                Loading more tenders
               </p>
             ) : hasMore ? (
               <Button variant="secondary" onClick={loadMore}>

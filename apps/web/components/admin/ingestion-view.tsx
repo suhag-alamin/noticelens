@@ -6,18 +6,26 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, fieldAria } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { useToast } from '@/components/ui/toast';
 import { formatDateTime } from '@/lib/format';
 import { INGEST_FAILURES, INGEST_RUNS } from '@/lib/mock/admin';
 import type { IngestRunDto } from '@tenderlens/shared';
 
-const STATUS_VARIANT: Record<IngestRunDto['status'], 'success' | 'warning' | 'danger' | 'accent'> = {
-  success: 'success',
-  partial: 'warning',
-  failed: 'danger',
-  running: 'accent',
-};
+const STATUS_VARIANT: Record<IngestRunDto['status'], 'success' | 'warning' | 'danger' | 'accent'> =
+  {
+    success: 'success',
+    partial: 'warning',
+    failed: 'danger',
+    running: 'accent',
+  };
 
 const MAX_BACKFILL_DAYS = 30;
 
@@ -33,9 +41,14 @@ export function IngestionView() {
     if (!from || !to) return setError('Choose both dates.');
     const days = (new Date(to).getTime() - new Date(from).getTime()) / 86_400_000;
     if (days < 0) return setError('The end date must be after the start date.');
-    if (days > MAX_BACKFILL_DAYS) return setError(`Backfill is limited to ${MAX_BACKFILL_DAYS} days at a time.`);
+    if (days > MAX_BACKFILL_DAYS)
+      return setError(`Backfill is limited to ${MAX_BACKFILL_DAYS} days at a time.`);
     setError(undefined);
-    toast({ title: 'Backfill queued', description: `${from} to ${to}, chunked by day.`, tone: 'success' });
+    toast({
+      title: 'Backfill queued',
+      description: `${from} to ${to}, chunked by day.`,
+      tone: 'success',
+    });
   };
 
   return (
@@ -80,7 +93,9 @@ export function IngestionView() {
           Failed items
         </h2>
         {failures.length === 0 ? (
-          <p className="rounded-lg border border-border bg-card px-4 py-6 text-sm text-ink-muted">No failed items. Everything is processed.</p>
+          <p className="rounded-lg border border-border bg-card px-4 py-6 text-sm text-ink-muted">
+            No failed items. Everything is processed.
+          </p>
         ) : (
           <Table aria-labelledby="fail-heading">
             <TableHeader>
@@ -106,11 +121,18 @@ export function IngestionView() {
                       size="sm"
                       variant="secondary"
                       onClick={() => {
-                        setFailures((current) => current.filter((entry) => entry.id !== failure.id));
-                        toast({ title: 'Retry queued', description: failure.publicationNumber, tone: 'success' });
+                        setFailures((current) =>
+                          current.filter((entry) => entry.id !== failure.id),
+                        );
+                        toast({
+                          title: 'Retry queued',
+                          description: failure.publicationNumber,
+                          tone: 'success',
+                        });
                       }}
                     >
-                      <RotateCw aria-hidden /> Retry<span className="sr-only"> {failure.publicationNumber}</span>
+                      <RotateCw aria-hidden /> Retry
+                      <span className="sr-only"> {failure.publicationNumber}</span>
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -119,16 +141,29 @@ export function IngestionView() {
           </Table>
         )}
       </section>
-      <section aria-labelledby="backfill-heading" className="rounded-lg border border-border bg-card p-5">
+      <section
+        aria-labelledby="backfill-heading"
+        className="rounded-lg border border-border bg-card p-5"
+      >
         <h2 id="backfill-heading" className="text-lg font-semibold">
           Manual backfill
         </h2>
         <form onSubmit={backfill} noValidate className="mt-3 flex flex-wrap items-start gap-4">
           <Field id="bf-from" label="From">
-            <Input type="date" {...fieldAria('bf-from', undefined)} value={from} onChange={(event) => setFrom(event.target.value)} />
+            <Input
+              type="date"
+              {...fieldAria('bf-from', undefined)}
+              value={from}
+              onChange={(event) => setFrom(event.target.value)}
+            />
           </Field>
           <Field id="bf-to" label="To" error={error}>
-            <Input type="date" {...fieldAria('bf-to', error)} value={to} onChange={(event) => setTo(event.target.value)} />
+            <Input
+              type="date"
+              {...fieldAria('bf-to', error)}
+              value={to}
+              onChange={(event) => setTo(event.target.value)}
+            />
           </Field>
           <Button type="submit" className="mt-6">
             Queue backfill

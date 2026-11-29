@@ -16,7 +16,13 @@ import { Field, fieldAria } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -28,7 +34,11 @@ import { COUNTRIES } from '@/lib/mock/tenders';
 import { EXTRACTED_PROFILE } from '@/lib/mock/profiles';
 import { UploadDropzone } from './upload-dropzone';
 
-const EXTRACT_STEPS = ['Reading the document', 'Finding services and sectors', 'Suggesting CPV codes and countries'] as const;
+const EXTRACT_STEPS = [
+  'Reading the document',
+  'Finding services and sectors',
+  'Suggesting CPV codes and countries',
+] as const;
 const EXTRACT_STEP_MS = 900;
 const MATCH_TICK_MS = 250;
 const TOP_MATCHES = 3;
@@ -39,7 +49,13 @@ interface WorkspaceStepProps {
 }
 
 export function WorkspaceStep({ initial, onNext }: WorkspaceStepProps) {
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<WorkspaceStepInput>({
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<WorkspaceStepInput>({
     resolver: zodResolver(workspaceStepSchema),
     defaultValues: initial,
   });
@@ -47,11 +63,23 @@ export function WorkspaceStep({ initial, onNext }: WorkspaceStepProps) {
   const teamSize = watch('teamSize');
   return (
     <form onSubmit={handleSubmit(onNext)} noValidate className="flex flex-col gap-4">
-      <Field id="ob-name" label="Workspace name" error={errors.name?.message} hint="Usually your company name.">
-        <Input autoComplete="organization" {...fieldAria('ob-name', errors.name?.message, 'hint')} {...register('name')} />
+      <Field
+        id="ob-name"
+        label="Workspace name"
+        error={errors.name?.message}
+        hint="Usually your company name."
+      >
+        <Input
+          autoComplete="organization"
+          {...fieldAria('ob-name', errors.name?.message, 'hint')}
+          {...register('name')}
+        />
       </Field>
       <Field id="ob-country" label="Country" error={errors.country?.message}>
-        <Select value={country} onValueChange={(value) => setValue('country', value, { shouldValidate: true })}>
+        <Select
+          value={country}
+          onValueChange={(value) => setValue('country', value, { shouldValidate: true })}
+        >
           <SelectTrigger id="ob-country" aria-invalid={errors.country ? true : undefined}>
             <SelectValue placeholder="Choose a country" />
           </SelectTrigger>
@@ -65,7 +93,12 @@ export function WorkspaceStep({ initial, onNext }: WorkspaceStepProps) {
         </Select>
       </Field>
       <Field id="ob-size" label="Team size" error={errors.teamSize?.message}>
-        <Select value={teamSize} onValueChange={(value) => setValue('teamSize', value as WorkspaceStepInput['teamSize'], { shouldValidate: true })}>
+        <Select
+          value={teamSize}
+          onValueChange={(value) =>
+            setValue('teamSize', value as WorkspaceStepInput['teamSize'], { shouldValidate: true })
+          }
+        >
           <SelectTrigger id="ob-size" aria-invalid={errors.teamSize ? true : undefined}>
             <SelectValue placeholder="Choose a size" />
           </SelectTrigger>
@@ -98,7 +131,16 @@ interface ProfileStepProps {
   onNext: () => void;
 }
 
-export function ProfileStep({ control, register, errors, onExtracted, forceFail, forceLoading, onBack, onNext }: ProfileStepProps) {
+export function ProfileStep({
+  control,
+  register,
+  errors,
+  onExtracted,
+  forceFail,
+  forceLoading,
+  onBack,
+  onNext,
+}: ProfileStepProps) {
   const [phase, setPhase] = React.useState<Phase>(forceLoading ? 'extracting' : 'input');
   const [file, setFile] = React.useState<File | null>(null);
   const [pasted, setPasted] = React.useState('');
@@ -152,7 +194,9 @@ export function ProfileStep({ control, register, errors, onExtracted, forceFail,
             </li>
           ))}
         </ol>
-        <p className="text-sm text-ink-muted">AI reads your document and suggests fields. You review everything before it is saved.</p>
+        <p className="text-sm text-ink-muted">
+          AI reads your document and suggests fields. You review everything before it is saved.
+        </p>
       </div>
     );
   }
@@ -170,8 +214,16 @@ export function ProfileStep({ control, register, errors, onExtracted, forceFail,
           </TabsContent>
           <TabsContent value="paste" className="flex flex-col gap-2">
             <Label htmlFor="ob-paste">Describe your company</Label>
-            <Textarea id="ob-paste" rows={7} value={pasted} onChange={(event) => setPasted(event.target.value)} placeholder="What you build, for whom, with which technologies, certifications, past clients and typical contract size." />
-            <p className="text-sm text-ink-muted">{pasted.trim().length} characters. At least 40 needed.</p>
+            <Textarea
+              id="ob-paste"
+              rows={7}
+              value={pasted}
+              onChange={(event) => setPasted(event.target.value)}
+              placeholder="What you build, for whom, with which technologies, certifications, past clients and typical contract size."
+            />
+            <p className="text-sm text-ink-muted">
+              {pasted.trim().length} characters. At least 40 needed.
+            </p>
           </TabsContent>
         </Tabs>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -200,9 +252,16 @@ export function ProfileStep({ control, register, errors, onExtracted, forceFail,
   return (
     <div className="flex flex-col gap-5">
       <p role="status" className="rounded-lg bg-accent-soft px-4 py-3 text-sm text-ink">
-        <strong className="font-semibold">AI suggestion.</strong> We filled these fields from your document. Check each one and edit what is wrong.
+        <strong className="font-semibold">AI suggestion.</strong> We filled these fields from your
+        document. Check each one and edit what is wrong.
       </p>
-      <ProfileFields section="profile" control={control} register={register} errors={errors} idPrefix="ob" />
+      <ProfileFields
+        section="profile"
+        control={control}
+        register={register}
+        errors={errors}
+        idPrefix="ob"
+      />
       <div className="flex justify-between gap-3">
         <Button variant="ghost" onClick={onBack}>
           Back
@@ -223,10 +282,22 @@ interface PreferencesStepProps {
   onNext: () => void;
 }
 
-export function PreferencesStep({ control, register, errors, onBack, onNext }: PreferencesStepProps) {
+export function PreferencesStep({
+  control,
+  register,
+  errors,
+  onBack,
+  onNext,
+}: PreferencesStepProps) {
   return (
     <div className="flex flex-col gap-5">
-      <ProfileFields section="preferences" control={control} register={register} errors={errors} idPrefix="ob-pref" />
+      <ProfileFields
+        section="preferences"
+        control={control}
+        register={register}
+        errors={errors}
+        idPrefix="ob-pref"
+      />
       <div className="flex justify-between gap-3">
         <Button variant="ghost" onClick={onBack}>
           Back
@@ -246,7 +317,13 @@ interface AlertsStepProps {
 }
 
 export function AlertsStep({ initial, onBack, onFinish }: AlertsStepProps) {
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<AlertsStepInput>({
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<AlertsStepInput>({
     resolver: zodResolver(alertsStepSchema),
     defaultValues: initial,
   });
@@ -262,10 +339,21 @@ export function AlertsStep({ initial, onBack, onFinish }: AlertsStepProps) {
             New matches above score 70. No email on quiet days.
           </p>
         </div>
-        <Switch id="ob-digest" aria-describedby="ob-digest-hint" checked={isDigestOn} onCheckedChange={(checked) => setValue('isDigestOn', checked)} />
+        <Switch
+          id="ob-digest"
+          aria-describedby="ob-digest-hint"
+          checked={isDigestOn}
+          onCheckedChange={(checked) => setValue('isDigestOn', checked)}
+        />
       </div>
       <Field id="ob-time" label="Send at (your local time)" error={errors.digestTime?.message}>
-        <Input type="time" disabled={!isDigestOn} className="w-40 font-mono" {...fieldAria('ob-time', errors.digestTime?.message)} {...register('digestTime')} />
+        <Input
+          type="time"
+          disabled={!isDigestOn}
+          className="w-40 font-mono"
+          {...fieldAria('ob-time', errors.digestTime?.message)}
+          {...register('digestTime')}
+        />
       </Field>
       <div className="flex justify-between gap-3">
         <Button type="button" variant="ghost" onClick={onBack}>
@@ -283,7 +371,10 @@ export function FirstMatches({ onDone }: { onDone: () => void }) {
   const [percent, setPercent] = React.useState(0);
   React.useEffect(() => {
     if (percent >= 100) return;
-    const timer = window.setTimeout(() => setPercent((current) => Math.min(100, current + 20)), MATCH_TICK_MS);
+    const timer = window.setTimeout(
+      () => setPercent((current) => Math.min(100, current + 20)),
+      MATCH_TICK_MS,
+    );
     return () => window.clearTimeout(timer);
   }, [percent]);
   const matches = getFeed('p1')
@@ -296,7 +387,8 @@ export function FirstMatches({ onDone }: { onDone: () => void }) {
         <h2 className="text-lg font-semibold">Matching your profile</h2>
         <Progress value={percent} aria-label="Matching progress" />
         <p role="status" className="text-sm text-ink-muted">
-          Scoring open tenders against {EXTRACTED_PROFILE.services.length} services and {EXTRACTED_PROFILE.cpvCodes.length} CPV codes.
+          Scoring open tenders against {EXTRACTED_PROFILE.services.length} services and{' '}
+          {EXTRACTED_PROFILE.cpvCodes.length} CPV codes.
         </p>
       </div>
     );

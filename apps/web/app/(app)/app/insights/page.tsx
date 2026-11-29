@@ -15,7 +15,11 @@ export default async function InsightsPage({
       title="Insights"
       state={resolveScreenState(await searchParams)}
       skeleton={<InsightsSkeleton />}
-      empty={{ title: 'Not enough data yet', description: 'Insights appear once a few days of notices have been ingested for your countries and CPV codes.' }}
+      empty={{
+        title: 'Not enough data yet',
+        description:
+          'Insights appear once a few days of notices have been ingested for your countries and CPV codes.',
+      }}
     >
       <InsightsView />
     </StateBoundary>

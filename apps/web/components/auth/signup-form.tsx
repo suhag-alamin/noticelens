@@ -20,7 +20,12 @@ const TAKEN_EMAIL = 'taken@example.com';
 export function SignupForm({ forced }: { forced: ScreenState | null }) {
   const router = useRouter();
   const { isLoading, error, setIsSubmitting, setError } = useForcedFormState(forced);
-  const { register, control, handleSubmit, formState: { errors } } = useForm<SignupInput>({
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SignupInput>({
     resolver: zodResolver(signupSchema),
     defaultValues: { name: '', email: '', password: '' },
   });
@@ -42,18 +47,41 @@ export function SignupForm({ forced }: { forced: ScreenState | null }) {
       <AuthHeading title="Create your account" description="Free plan, no card needed." />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         {error ? <FormError message={error} /> : null}
-        <Button type="button" variant="secondary" size="lg" onClick={() => router.push('/onboarding')}>
+        <Button
+          type="button"
+          variant="secondary"
+          size="lg"
+          onClick={() => router.push('/onboarding')}
+        >
           Sign up with Google
         </Button>
         <p className="text-center text-sm text-ink-muted">or use your email</p>
         <Field id="su-name" label="Full name" error={errors.name?.message}>
-          <Input autoComplete="name" {...fieldAria('su-name', errors.name?.message)} {...register('name')} />
+          <Input
+            autoComplete="name"
+            {...fieldAria('su-name', errors.name?.message)}
+            {...register('name')}
+          />
         </Field>
         <Field id="su-email" label="Work email" error={errors.email?.message}>
-          <Input type="email" autoComplete="email" {...fieldAria('su-email', errors.email?.message)} {...register('email')} />
+          <Input
+            type="email"
+            autoComplete="email"
+            {...fieldAria('su-email', errors.email?.message)}
+            {...register('email')}
+          />
         </Field>
-        <Field id="su-password" label="Password" error={errors.password?.message} hint="At least 10 characters with a letter and a number.">
-          <PasswordInput autoComplete="new-password" {...fieldAria('su-password', errors.password?.message, 'hint')} {...register('password')} />
+        <Field
+          id="su-password"
+          label="Password"
+          error={errors.password?.message}
+          hint="At least 10 characters with a letter and a number."
+        >
+          <PasswordInput
+            autoComplete="new-password"
+            {...fieldAria('su-password', errors.password?.message, 'hint')}
+            {...register('password')}
+          />
         </Field>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-start gap-3">

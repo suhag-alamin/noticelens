@@ -21,10 +21,16 @@ export function AuthSplit({ children }: { children: React.ReactNode }) {
           </Link>
         </p>
       </main>
-      <aside aria-label="About TenderLens" className="hidden flex-col justify-center gap-6 bg-ink p-12 text-surface-raised lg:flex">
-        <h2 className="max-w-md text-2xl font-semibold">Find the EU contracts you can actually win.</h2>
+      <aside
+        aria-label="About TenderLens"
+        className="hidden flex-col justify-center gap-6 bg-ink p-12 text-surface-raised lg:flex"
+      >
+        <h2 className="max-w-md text-2xl font-semibold">
+          Find the EU contracts you can actually win.
+        </h2>
         <p className="max-w-md text-md text-surface-raised/80">
-          New TED notices are matched to your company profile every hour, translated, summarised and checked against your requirements.
+          New TED notices are matched to your company profile every hour, translated, summarised and
+          checked against your requirements.
         </p>
         <figure className="max-w-md rounded-lg border border-surface-raised/20 p-5">
           <p className="font-mono text-3xl font-semibold">F1 0.81</p>
@@ -42,7 +48,10 @@ export function AuthSplit({ children }: { children: React.ReactNode }) {
 
 export function AuthCentered({ children }: { children: React.ReactNode }) {
   return (
-    <main id="main" className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10">
+    <main
+      id="main"
+      className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10"
+    >
       <Link href="/" aria-label="TenderLens home" className="rounded-sm">
         <Logo variant="lockup" size={32} />
       </Link>
@@ -51,7 +60,13 @@ export function AuthCentered({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function AuthHeading({ title, description }: { title: string; description?: React.ReactNode }) {
+export function AuthHeading({
+  title,
+  description,
+}: {
+  title: string;
+  description?: React.ReactNode;
+}) {
   return (
     <header className="mb-6 flex flex-col gap-1.5">
       <h1 className="text-xl font-semibold">{title}</h1>

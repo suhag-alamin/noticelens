@@ -3,7 +3,11 @@ import { z } from 'zod';
 const MIN_PASSWORD_LENGTH = 10;
 const TWO_FACTOR_LENGTH = 6;
 
-const email = z.string().trim().min(1, 'Enter your email address.').email('Enter a valid email address.');
+const email = z
+  .string()
+  .trim()
+  .min(1, 'Enter your email address.')
+  .email('Enter a valid email address.');
 
 const newPassword = z
   .string()
@@ -35,7 +39,10 @@ export const resetPasswordSchema = z
 export const twoFactorSchema = z.object({
   code: z
     .string()
-    .regex(new RegExp(`^[0-9]{${TWO_FACTOR_LENGTH}}$`), `Enter the ${TWO_FACTOR_LENGTH}-digit code.`),
+    .regex(
+      new RegExp(`^[0-9]{${TWO_FACTOR_LENGTH}}$`),
+      `Enter the ${TWO_FACTOR_LENGTH}-digit code.`,
+    ),
 });
 
 export const inviteAcceptSchema = z.object({

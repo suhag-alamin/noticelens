@@ -56,7 +56,9 @@ export function NotificationsPopover() {
                         {entry.title}
                       </span>
                       <span className="block truncate text-sm text-ink-muted">{entry.body}</span>
-                      <span className="block text-xs text-ink-muted">{formatRelative(entry.at)}</span>
+                      <span className="block text-xs text-ink-muted">
+                        {formatRelative(entry.at)}
+                      </span>
                     </span>
                   </Link>
                 </PopoverClose>

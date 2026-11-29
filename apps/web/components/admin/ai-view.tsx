@@ -2,7 +2,14 @@
 
 import * as React from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { StatTile } from '@/components/tl';
 import { ChartCard, CHART_COLORS } from '@/components/app/charts/chart-card';
 import { SeriesBarChart } from '@/components/app/charts/charts';
@@ -25,7 +32,10 @@ export function AiView() {
         title="Calls per day by provider"
         description="Gemini is primary, Groq is the fallback."
         summary="Gemini handles roughly two thirds of all calls each day."
-        table={{ columns: ['Day', 'Gemini', 'Groq'], rows: AI_USAGE_DAILY.map((entry) => [entry.day, entry.gemini, entry.groq]) }}
+        table={{
+          columns: ['Day', 'Gemini', 'Groq'],
+          rows: AI_USAGE_DAILY.map((entry) => [entry.day, entry.gemini, entry.groq]),
+        }}
       >
         <SeriesBarChart
           data={AI_USAGE_DAILY}

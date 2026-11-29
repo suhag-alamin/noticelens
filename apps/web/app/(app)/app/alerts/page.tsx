@@ -15,7 +15,10 @@ export default async function AlertsPage({
       title="Alerts"
       state={resolveScreenState(await searchParams)}
       skeleton={<AlertsSkeleton />}
-      empty={{ title: 'No alerts yet', description: 'Create an alert to get a digest when new tenders match your profile.' }}
+      empty={{
+        title: 'No alerts yet',
+        description: 'Create an alert to get a digest when new tenders match your profile.',
+      }}
     >
       <AlertsView />
     </StateBoundary>

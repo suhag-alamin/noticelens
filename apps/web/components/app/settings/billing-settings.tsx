@@ -4,7 +4,14 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { useToast } from '@/components/ui/toast';
 import { formatDate } from '@/lib/format';
 import { BILLING } from '@/lib/mock/workspace';
@@ -15,7 +22,8 @@ export function BillingSettings() {
   return (
     <div className="flex flex-col gap-4">
       <p role="note" className="rounded-lg border border-border bg-highlight px-4 py-3 text-sm">
-        Demo billing: Stripe test mode. No real charges are made. Use the card 4242 4242 4242 4242 to try checkout.
+        Demo billing: Stripe test mode. No real charges are made. Use the card 4242 4242 4242 4242
+        to try checkout.
       </p>
       <SettingsCard title="Plan">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -23,13 +31,32 @@ export function BillingSettings() {
             <p className="flex items-center gap-2 text-base font-semibold capitalize">
               {BILLING.plan} plan <Badge variant="success">Active</Badge>
             </p>
-            <p className="text-sm text-ink-muted">EUR 29 per month. Renews on {formatDate(BILLING.renewsAt)}.</p>
+            <p className="text-sm text-ink-muted">
+              EUR 29 per month. Renews on {formatDate(BILLING.renewsAt)}.
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => toast({ title: 'Opening the Stripe portal', description: 'Mock only. No redirect in this build.' })}>
+            <Button
+              variant="secondary"
+              onClick={() =>
+                toast({
+                  title: 'Opening the Stripe portal',
+                  description: 'Mock only. No redirect in this build.',
+                })
+              }
+            >
               Manage in Stripe portal
             </Button>
-            <Button onClick={() => toast({ title: 'Checkout started', description: 'Mock only. No redirect in this build.' })}>Upgrade to Team</Button>
+            <Button
+              onClick={() =>
+                toast({
+                  title: 'Checkout started',
+                  description: 'Mock only. No redirect in this build.',
+                })
+              }
+            >
+              Upgrade to Team
+            </Button>
           </div>
         </div>
       </SettingsCard>
@@ -45,7 +72,12 @@ export function BillingSettings() {
                   {entry.used} / {entry.limit ?? 'unlimited'}
                 </span>
               </p>
-              {entry.limit ? <Progress value={Math.round((entry.used / entry.limit) * 100)} aria-label={`${entry.label} used`} /> : null}
+              {entry.limit ? (
+                <Progress
+                  value={Math.round((entry.used / entry.limit) * 100)}
+                  aria-label={`${entry.label} used`}
+                />
+              ) : null}
             </li>
           ))}
         </ul>
@@ -67,7 +99,10 @@ export function BillingSettings() {
                 <TableCell>{formatDate(invoice.date)}</TableCell>
                 <TableCell className="font-mono">EUR {invoice.amountEur}</TableCell>
                 <TableCell>
-                  <Badge variant={invoice.status === 'paid' ? 'success' : 'warning'} className="capitalize">
+                  <Badge
+                    variant={invoice.status === 'paid' ? 'success' : 'warning'}
+                    className="capitalize"
+                  >
                     {invoice.status}
                   </Badge>
                 </TableCell>

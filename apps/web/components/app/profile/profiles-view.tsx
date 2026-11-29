@@ -64,29 +64,52 @@ function ProfileEditor({ profile }: { profile: CompanyProfileDto }) {
     await new Promise((resolve) => window.setTimeout(resolve, 600));
     setVersion((current) => current + 1);
     reset(values);
-    toast({ title: 'New profile version saved', description: 'Matching re-runs for open tenders.', tone: 'success' });
+    toast({
+      title: 'New profile version saved',
+      description: 'Matching re-runs for open tenders.',
+      tone: 'success',
+    });
   };
 
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_20rem]">
-      <form onSubmit={handleSubmit(onSubmit)} noValidate aria-labelledby="edit-heading" className="flex flex-col gap-6 rounded-lg border border-border bg-card p-5">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        aria-labelledby="edit-heading"
+        className="flex flex-col gap-6 rounded-lg border border-border bg-card p-5"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="edit-heading" className="text-lg font-semibold">
             Edit {profile.name}
           </h2>
           <Badge variant="neutral">Version {version}</Badge>
         </div>
-        <ProfileFields section="all" control={control} register={register} errors={errors} idPrefix={`edit-${profile.id}`} />
+        <ProfileFields
+          section="all"
+          control={control}
+          register={register}
+          errors={errors}
+          idPrefix={`edit-${profile.id}`}
+        />
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={!isDirty || isSubmitting}>
             {isSubmitting ? 'Saving' : 'Save as new version'}
           </Button>
-          <Button type="button" variant="ghost" disabled={!isDirty} onClick={() => reset(toFormValues(profile))}>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={!isDirty}
+            onClick={() => reset(toFormValues(profile))}
+          >
             Discard changes
           </Button>
         </div>
       </form>
-      <section aria-labelledby="history-heading" className="h-fit rounded-lg border border-border bg-card p-5">
+      <section
+        aria-labelledby="history-heading"
+        className="h-fit rounded-lg border border-border bg-card p-5"
+      >
         <h2 id="history-heading" className="mb-3 text-lg font-semibold">
           Version history
         </h2>
@@ -123,12 +146,20 @@ export function ProfilesView() {
           )
         }
       />
-      {atLimit ? <PlanLimitBanner className="mb-4" message="Pro plans include 3 profiles." /> : null}
+      {atLimit ? (
+        <PlanLimitBanner className="mb-4" message="Pro plans include 3 profiles." />
+      ) : null}
       <ul className="mb-6 grid gap-3 md:grid-cols-2" aria-label="Profiles">
         {PROFILES.map((profile) => {
           const isSelected = profile.id === selectedId;
           return (
-            <li key={profile.id} className={cn('flex flex-col gap-2 rounded-lg border bg-card p-4', isSelected ? 'border-2 border-accent' : 'border-border')}>
+            <li
+              key={profile.id}
+              className={cn(
+                'flex flex-col gap-2 rounded-lg border bg-card p-4',
+                isSelected ? 'border-2 border-accent' : 'border-border',
+              )}
+            >
               <div className="flex items-start justify-between gap-2">
                 <h2 className="text-base font-semibold">{profile.name}</h2>
                 {profile.id === state.profileId ? <Badge variant="accent">Active</Badge> : null}
@@ -144,7 +175,12 @@ export function ProfilesView() {
                 ))}
               </p>
               <div className="mt-1 flex flex-wrap gap-2">
-                <Button size="sm" variant={isSelected ? 'primary' : 'secondary'} aria-pressed={isSelected} onClick={() => setSelectedId(profile.id)}>
+                <Button
+                  size="sm"
+                  variant={isSelected ? 'primary' : 'secondary'}
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedId(profile.id)}
+                >
                   {isSelected ? 'Editing' : 'Edit'}
                   <span className="sr-only"> {profile.name}</span>
                 </Button>

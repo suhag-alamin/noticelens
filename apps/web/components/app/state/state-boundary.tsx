@@ -96,7 +96,8 @@ export function PlanLimitBanner({ message, className }: { message?: string; clas
 }
 
 export function StateBoundary({ state, title, skeleton, empty, children }: StateBoundaryProps) {
-  const isReplacing = state === 'loading' || state === 'error' || state === 'denied' || state === 'empty';
+  const isReplacing =
+    state === 'loading' || state === 'error' || state === 'denied' || state === 'empty';
   const heading = isReplacing && title ? <PageHeader title={title} /> : null;
   if (state === 'loading') {
     return (
@@ -147,7 +148,10 @@ export function PartialNotice({ children = 'AI summary pending' }: { children?: 
       role="status"
       className="flex items-center gap-2 rounded-lg border border-dashed border-border-strong bg-surface-sunken px-4 py-3 text-sm text-ink-muted"
     >
-      <span className="size-2 animate-pulse rounded-pill bg-accent motion-reduce:animate-none" aria-hidden />
+      <span
+        className="size-2 animate-pulse rounded-pill bg-accent motion-reduce:animate-none"
+        aria-hidden
+      />
       {children}. This usually takes a few minutes. The rest of the page is ready to use.
     </p>
   );

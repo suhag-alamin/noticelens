@@ -6,11 +6,31 @@ import type { MemberDto, WorkspaceRole } from '@tenderlens/shared';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Field, fieldAria } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { useToast } from '@/components/ui/toast';
 import { PlanLimitBanner } from '@/components/app/state/state-boundary';
 import { formatRelative } from '@/lib/format';
@@ -38,7 +58,15 @@ export function MembersSettings() {
     }
     setMembers((current) => [
       ...current,
-      { id: `u${current.length + 10}`, name: parsed.data.email.split('@')[0] ?? 'Invitee', email: parsed.data.email, initials: parsed.data.email.slice(0, 2).toUpperCase(), role: 'member', status: 'invited', lastActiveAt: null },
+      {
+        id: `u${current.length + 10}`,
+        name: parsed.data.email.split('@')[0] ?? 'Invitee',
+        email: parsed.data.email,
+        initials: parsed.data.email.slice(0, 2).toUpperCase(),
+        role: 'member',
+        status: 'invited',
+        lastActiveAt: null,
+      },
     ]);
     setEmail('');
     setError(undefined);
@@ -47,14 +75,23 @@ export function MembersSettings() {
   };
 
   const setRole = (id: string, role: WorkspaceRole) =>
-    setMembers((current) => current.map((member) => (member.id === id ? { ...member, role } : member)));
+    setMembers((current) =>
+      current.map((member) => (member.id === id ? { ...member, role } : member)),
+    );
 
   return (
     <div className="flex flex-col gap-4">
-      {isFull ? <PlanLimitBanner message={`Your plan includes ${SEAT_LIMIT} seats and all are used. Upgrade to invite more people.`} /> : null}
+      {isFull ? (
+        <PlanLimitBanner
+          message={`Your plan includes ${SEAT_LIMIT} seats and all are used. Upgrade to invite more people.`}
+        />
+      ) : null}
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">
-          Members <span className="font-mono text-sm text-ink-muted">{activeSeats}/{SEAT_LIMIT} seats</span>
+          Members{' '}
+          <span className="font-mono text-sm text-ink-muted">
+            {activeSeats}/{SEAT_LIMIT} seats
+          </span>
         </h2>
         <Button onClick={() => setIsOpen(true)} disabled={isFull}>
           <UserPlus aria-hidden /> Invite
@@ -86,8 +123,14 @@ export function MembersSettings() {
                 {member.role === 'owner' ? (
                   <Badge variant="accent">Owner</Badge>
                 ) : (
-                  <Select value={member.role} onValueChange={(value) => setRole(member.id, value as WorkspaceRole)}>
-                    <SelectTrigger aria-label={`Role for ${member.name}`} className="h-9 w-36 capitalize">
+                  <Select
+                    value={member.role}
+                    onValueChange={(value) => setRole(member.id, value as WorkspaceRole)}
+                  >
+                    <SelectTrigger
+                      aria-label={`Role for ${member.name}`}
+                      className="h-9 w-36 capitalize"
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -100,7 +143,15 @@ export function MembersSettings() {
                   </Select>
                 )}
               </TableCell>
-              <TableCell>{member.status === 'invited' ? <Badge variant="warning">Invited</Badge> : member.lastActiveAt ? formatRelative(member.lastActiveAt) : 'Never'}</TableCell>
+              <TableCell>
+                {member.status === 'invited' ? (
+                  <Badge variant="warning">Invited</Badge>
+                ) : member.lastActiveAt ? (
+                  formatRelative(member.lastActiveAt)
+                ) : (
+                  'Never'
+                )}
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -110,10 +161,17 @@ export function MembersSettings() {
           <form onSubmit={invite} noValidate>
             <DialogHeader>
               <DialogTitle>Invite a teammate</DialogTitle>
-              <DialogDescription>They get an email with a link that is valid for 7 days.</DialogDescription>
+              <DialogDescription>
+                They get an email with a link that is valid for 7 days.
+              </DialogDescription>
             </DialogHeader>
             <Field id="invite-email" label="Email address" error={error}>
-              <Input type="email" {...fieldAria('invite-email', error)} value={email} onChange={(event) => setEmail(event.target.value)} />
+              <Input
+                type="email"
+                {...fieldAria('invite-email', error)}
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
             </Field>
             <DialogFooter>
               <Button type="button" variant="secondary" onClick={() => setIsOpen(false)}>

@@ -7,7 +7,12 @@ export const metadata: Metadata = { title: 'Admin: users' };
 
 export default function Page({ searchParams }: { searchParams: Promise<StateSearchParams> }) {
   return (
-    <AdminScreen searchParams={searchParams} title="Users" description="Search accounts, disable access." empty={{ title: 'No users found', description: 'Try a different search.' }}>
+    <AdminScreen
+      searchParams={searchParams}
+      title="Users"
+      description="Search accounts, disable access."
+      empty={{ title: 'No users found', description: 'Try a different search.' }}
+    >
       <UsersView />
     </AdminScreen>
   );

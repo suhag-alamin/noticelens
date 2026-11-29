@@ -28,7 +28,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
       <div className="min-w-0">
         <div className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-surface-raised px-4 py-2 sm:px-6">
-          <Link href="/app" aria-label="TenderLens dashboard" className="shrink-0 rounded-sm lg:hidden">
+          <Link
+            href="/app"
+            aria-label="TenderLens dashboard"
+            className="shrink-0 rounded-sm lg:hidden"
+          >
             <Logo variant="mark" size={32} />
           </Link>
           <div className="min-w-0 flex-1 md:flex-none">

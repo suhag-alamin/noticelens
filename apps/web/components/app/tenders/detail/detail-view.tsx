@@ -6,7 +6,13 @@ import { ArrowLeft, BookmarkCheck, Bookmark, ExternalLink } from 'lucide-react';
 import { PIPELINE_STAGES, type PipelineStage } from '@tenderlens/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AIBadge, FitBreakdown, RequirementItem, ScoreBadge, getScoreBand } from '@/components/tl';
 import { CountryFlag } from '@/components/tl/country-flag';
@@ -56,7 +62,9 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
   const isPartial = useIsPartial();
   const profile = getProfile(state.profileId);
   const feedItem = getFeedItem(tenderId, state.profileId);
-  const [tab, setTab] = React.useState<TabKey>(TABS.find((key) => key === initialTab) ?? 'overview');
+  const [tab, setTab] = React.useState<TabKey>(
+    TABS.find((key) => key === initialTab) ?? 'overview',
+  );
   const [highlightedId, setHighlightedId] = React.useState<string | null>(null);
   const [isOriginal, setIsOriginal] = React.useState(false);
 
@@ -70,7 +78,9 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
   const pipelineItem = state.pipeline.find((entry) => entry.tenderId === tender.id);
   const daysLeft = daysUntil(tender.deadline);
   const similar = TENDERS.filter(
-    (other) => other.id !== tender.id && other.cpv.some((cpv) => tender.cpv.some((mine) => mine.code === cpv.code)),
+    (other) =>
+      other.id !== tender.id &&
+      other.cpv.some((cpv) => tender.cpv.some((mine) => mine.code === cpv.code)),
   ).slice(0, SIMILAR_COUNT);
   const counts = {
     met: requirements.filter((entry) => entry.state === 'met').length,
@@ -85,7 +95,10 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
 
   return (
     <div>
-      <Link href="/app/tenders" className="inline-flex items-center gap-1 text-sm text-accent hover:underline">
+      <Link
+        href="/app/tenders"
+        className="inline-flex items-center gap-1 text-sm text-accent hover:underline"
+      >
         <ArrowLeft className="size-4" aria-hidden /> Back to tenders
       </Link>
       <header className="mt-2 flex flex-wrap items-start justify-between gap-4">
@@ -104,11 +117,20 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm">
             {tender.language !== 'en' ? (
-              <button type="button" onClick={() => setIsOriginal((current) => !current)} className="rounded-sm text-accent underline underline-offset-4">
+              <button
+                type="button"
+                onClick={() => setIsOriginal((current) => !current)}
+                className="rounded-sm text-accent underline underline-offset-4"
+              >
                 {isOriginal ? 'Show English' : `Show original (${languageName(tender.language)})`}
               </button>
             ) : null}
-            <a href={tender.tedUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 rounded-sm text-accent underline underline-offset-4">
+            <a
+              href={tender.tedUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center gap-1 rounded-sm text-accent underline underline-offset-4"
+            >
               View on TED <ExternalLink className="size-3.5" aria-hidden />
               <span className="sr-only">(opens in a new tab)</span>
             </a>
@@ -143,14 +165,26 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
         <div className="mt-4 grid items-start gap-4 xl:grid-cols-[1fr_20rem]">
           <div className="min-w-0">
             <TabsContent value="overview" className="flex flex-col gap-4 pt-0">
-              <section aria-labelledby="why-heading" className="rounded-lg border border-border bg-card p-5">
+              <section
+                aria-labelledby="why-heading"
+                className="rounded-lg border border-border bg-card p-5"
+              >
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <h2 id="why-heading" className="text-lg font-semibold">
                     Why it matched
                   </h2>
-                  {match.aiChecked ? <AIBadge label="AI checked, reasons quote the notice" /> : <Badge>Score only, not AI checked</Badge>}
+                  {match.aiChecked ? (
+                    <AIBadge label="AI checked, reasons quote the notice" />
+                  ) : (
+                    <Badge>Score only, not AI checked</Badge>
+                  )}
                 </div>
-                <FitBreakdown items={BREAKDOWN_LABELS.map(([key, label]) => ({ label, value: match.breakdown[key] }))} />
+                <FitBreakdown
+                  items={BREAKDOWN_LABELS.map(([key, label]) => ({
+                    label,
+                    value: match.breakdown[key],
+                  }))}
+                />
                 {match.aiChecked && !isPending ? (
                   <ul className="mt-4 flex flex-col gap-3">
                     {match.reasons.map((reason, index) => (
@@ -168,12 +202,19 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-4 text-sm text-ink-muted">Reasons appear for matches that the AI has checked.</p>
+                  <p className="mt-4 text-sm text-ink-muted">
+                    Reasons appear for matches that the AI has checked.
+                  </p>
                 )}
-                <p className="mt-3 text-xs text-ink-muted">Scored against {profile.name}, version {profile.version}.</p>
+                <p className="mt-3 text-xs text-ink-muted">
+                  Scored against {profile.name}, version {profile.version}.
+                </p>
               </section>
 
-              <section aria-labelledby="summary-heading" className="rounded-lg border border-border bg-card p-5">
+              <section
+                aria-labelledby="summary-heading"
+                className="rounded-lg border border-border bg-card p-5"
+              >
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <h2 id="summary-heading" className="text-lg font-semibold">
                     Summary
@@ -203,7 +244,10 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
                 )}
               </section>
 
-              <section aria-labelledby="req-heading" className="rounded-lg border border-border bg-card p-5">
+              <section
+                aria-labelledby="req-heading"
+                className="rounded-lg border border-border bg-card p-5"
+              >
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <h2 id="req-heading" className="text-lg font-semibold">
                     Requirements checklist
@@ -236,7 +280,12 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
               </section>
             </TabsContent>
             <TabsContent value="ask" forceMount className="pt-0 data-[state=inactive]:hidden">
-              <AskTab tender={tender} passages={passages} highlightedId={highlightedId} onHighlight={setHighlightedId} />
+              <AskTab
+                tender={tender}
+                passages={passages}
+                highlightedId={highlightedId}
+                onHighlight={setHighlightedId}
+              />
             </TabsContent>
             <TabsContent value="decide" className="pt-0">
               <DecideTab tenderId={tender.id} assist={assist} isPending={isPending} />
@@ -247,7 +296,10 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
           </div>
 
           <aside aria-label="Key facts and actions" className="flex flex-col gap-4">
-            <section aria-labelledby="facts-heading" className="rounded-lg border border-border bg-card p-4">
+            <section
+              aria-labelledby="facts-heading"
+              className="rounded-lg border border-border bg-card p-4"
+            >
               <h2 id="facts-heading" className="sr-only">
                 Key facts
               </h2>
@@ -284,7 +336,10 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
                 </div>
               </dl>
             </section>
-            <section aria-labelledby="track-heading" className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
+            <section
+              aria-labelledby="track-heading"
+              className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4"
+            >
               <h2 id="track-heading" className="text-base font-semibold">
                 Track
               </h2>
@@ -294,7 +349,12 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
                     <span id="stage-label" className="text-sm text-ink-muted">
                       Stage
                     </span>
-                    <Select value={pipelineItem.stage} onValueChange={(value) => moveItem(pipelineItem.id, value as PipelineStage, Number.MAX_SAFE_INTEGER)}>
+                    <Select
+                      value={pipelineItem.stage}
+                      onValueChange={(value) =>
+                        moveItem(pipelineItem.id, value as PipelineStage, Number.MAX_SAFE_INTEGER)
+                      }
+                    >
                       <SelectTrigger aria-labelledby="stage-label">
                         <SelectValue />
                       </SelectTrigger>
@@ -311,7 +371,12 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
                     <span id="assignee-label" className="text-sm text-ink-muted">
                       Assignee
                     </span>
-                    <Select value={pipelineItem.assigneeId ?? UNASSIGNED} onValueChange={(value) => assign(pipelineItem.id, value === UNASSIGNED ? null : value)}>
+                    <Select
+                      value={pipelineItem.assigneeId ?? UNASSIGNED}
+                      onValueChange={(value) =>
+                        assign(pipelineItem.id, value === UNASSIGNED ? null : value)
+                      }
+                    >
                       <SelectTrigger aria-labelledby="assignee-label">
                         <SelectValue />
                       </SelectTrigger>
@@ -327,10 +392,15 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
                   </div>
                 </>
               ) : (
-                <p className="text-sm text-ink-muted">Save this tender to set a stage and an assignee.</p>
+                <p className="text-sm text-ink-muted">
+                  Save this tender to set a stage and an assignee.
+                </p>
               )}
             </section>
-            <section aria-labelledby="similar-heading" className="rounded-lg border border-border bg-card p-4">
+            <section
+              aria-labelledby="similar-heading"
+              className="rounded-lg border border-border bg-card p-4"
+            >
               <h2 id="similar-heading" className="mb-2 text-base font-semibold">
                 Similar tenders
               </h2>
@@ -340,7 +410,10 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
                 <ul className="flex flex-col gap-2">
                   {similar.map((other) => (
                     <li key={other.id}>
-                      <Link href={`/app/tenders/${other.id}`} className="text-sm text-accent hover:underline">
+                      <Link
+                        href={`/app/tenders/${other.id}`}
+                        className="text-sm text-accent hover:underline"
+                      >
                         {other.title}, {other.buyer.name}
                       </Link>
                     </li>

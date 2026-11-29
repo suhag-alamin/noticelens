@@ -26,10 +26,20 @@ interface ChartCardProps {
   children: React.ReactNode;
 }
 
-export function ChartCard({ title, description, summary, table, className, children }: ChartCardProps) {
+export function ChartCard({
+  title,
+  description,
+  summary,
+  table,
+  className,
+  children,
+}: ChartCardProps) {
   const id = React.useId();
   return (
-    <figure aria-labelledby={`${id}-title`} className={cn('rounded-lg border border-border bg-card p-4', className)}>
+    <figure
+      aria-labelledby={`${id}-title`}
+      className={cn('rounded-lg border border-border bg-card p-4', className)}
+    >
       <figcaption>
         <h2 id={`${id}-title`} className="text-base font-semibold">
           {title}
