@@ -1,0 +1,87 @@
+import { createPrismaClient } from './client';
+import { runInWorkspace } from './tenant';
+import type { PrismaClient } from './generated/client';
+import type { TenantClient } from './tenant';
+import { searchChunksByEmbedding } from './vector';
+import type { ChunkHit, ChunkSearchInput } from './vector';
+
+type GlobalDelegates = Pick<PrismaClient, 'buyer' | 'tender' | 'tenderVersion' | 'tenderChunk' | 'plan'>;
+
+type WorkerDelegates = GlobalDelegates &
+  Pick<
+    PrismaClient,
+    | 'ingestSource'
+    | 'ingestRun'
+    | 'ingestFailure'
+    | 'evalLabel'
+    | 'evalRun'
+    | 'evalResult'
+    | 'llmCache'
+    | 'outbox'
+    | 'user'
+    | 'workspace'
+    | 'membership'
+    | 'subscription'
+    | 'companyProfile'
+    | 'profileVersion'
+    | 'alert'
+    | '$queryRaw'
+    | '$executeRaw'
+  >;
+
+export interface GlobalReadClient {
+  db: GlobalDelegates;
+  searchChunks(input: ChunkSearchInput): Promise<ChunkHit[]>;
+  close(): Promise<void>;
+}
+
+export interface WorkerClient extends TenantClient {
+  db: WorkerDelegates;
+}
+
+export function createGlobalReadClient(connectionString: string): GlobalReadClient {
+  const prisma = createPrismaClient(connectionString);
+  return {
+    db: {
+      buyer: prisma.buyer,
+      tender: prisma.tender,
+      tenderVersion: prisma.tenderVersion,
+      tenderChunk: prisma.tenderChunk,
+      plan: prisma.plan,
+    },
+    searchChunks: (input) => searchChunksByEmbedding(prisma, input),
+    close: () => prisma.$disconnect(),
+  };
+}
+
+export function createWorkerClient(connectionString: string): WorkerClient {
+  const prisma = createPrismaClient(connectionString);
+  return {
+    db: {
+      buyer: prisma.buyer,
+      tender: prisma.tender,
+      tenderVersion: prisma.tenderVersion,
+      tenderChunk: prisma.tenderChunk,
+      plan: prisma.plan,
+      ingestSource: prisma.ingestSource,
+      ingestRun: prisma.ingestRun,
+      ingestFailure: prisma.ingestFailure,
+      evalLabel: prisma.evalLabel,
+      evalRun: prisma.evalRun,
+      evalResult: prisma.evalResult,
+      llmCache: prisma.llmCache,
+      outbox: prisma.outbox,
+      user: prisma.user,
+      workspace: prisma.workspace,
+      membership: prisma.membership,
+      subscription: prisma.subscription,
+      companyProfile: prisma.companyProfile,
+      profileVersion: prisma.profileVersion,
+      alert: prisma.alert,
+      $queryRaw: prisma.$queryRaw.bind(prisma),
+      $executeRaw: prisma.$executeRaw.bind(prisma),
+    },
+    withWorkspace: (ctx, fn) => runInWorkspace(prisma, ctx, fn),
+    close: () => prisma.$disconnect(),
+  };
+}

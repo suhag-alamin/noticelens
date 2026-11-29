@@ -23,5 +23,30 @@ export default tseslint.config(
       'no-console': 'error',
     },
   },
+  {
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@prisma/*',
+                '**/generated/client',
+                '**/generated/client/*',
+                '@tenderlens/db/src/*',
+              ],
+              message:
+                'Use the clients exported by @tenderlens/db. Tenant tables are only reachable through withWorkspace.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['packages/db/**'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
   prettier,
 );
