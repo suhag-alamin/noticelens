@@ -18,7 +18,11 @@ Errors: `{ error: { code, message, requestId, details? } }`.
 Sign up, sign in (email, Google), sign out, verify email, forgot and reset password, 2FA enable, verify and disable, sessions list and revoke. Custom routes:
 | POST | `/me/export` | queue a data export, email a link |
 | DELETE | `/me` | soft delete account (re-auth required) |
-| GET | `/me` | user + memberships |
+| GET | `/me` | user + memberships. `401` without a session, `403 EMAIL_NOT_VERIFIED`, `403 TWO_FACTOR_REQUIRED` while a second factor is pending |
+| GET | `/csrf` | sets the `tl_csrf` cookie and returns `{ csrfToken }`. Send it back in `x-csrf-token` on every non-safe request |
+| GET | `/admin/me` | platform admin check: `is_platform_admin` and a 2FA verified session. `403 FORBIDDEN` otherwise, `403 TWO_FACTOR_REQUIRED` when the second factor is missing |
+
+Better Auth answers with its own body (`{ code, message }`) under `/api/auth/*`. Notable codes: `INVALID_EMAIL_OR_PASSWORD` (401), `ACCOUNT_LOCKED` (429 with `Retry-After`), `PASSWORD_BREACHED` (400), `SESSION_EXPIRED` (401), `SERVICE_UNAVAILABLE` (503 when Redis is down: sign in fails closed). Requests blocked by CSRF or the per-IP limit use the API envelope (`FORBIDDEN`, `RATE_LIMITED`). Sessions: `GET /api/auth/list-sessions`, `POST /api/auth/revoke-session`, `POST /api/auth/revoke-sessions` (sign out everywhere). A step-up uses `POST /api/auth/two-factor/verify-totp` with an existing session.
 
 ## Workspaces and members
 | Method | Path | Role |

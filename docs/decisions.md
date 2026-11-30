@@ -139,3 +139,28 @@ Status: Accepted, 27 Nov 2026, unless noted.
 - **Decision:** `app_user` gets column grants on `users` (no `is_platform_admin`, `disabled_at` or `email` updates). Restrictive policies, applied only to `app_user`, use `app.has_role()` (read from the caller's own `memberships` row): viewers are read only, workspace updates need owner or admin, workspace deletes need the owner, membership and invite changes need owner or admin, and only an owner creates owners. The first owner of an empty workspace and the holder of a valid invite token are the two exceptions for inserting a membership.
 - **Alternatives:** API checks only; a role setting passed by the client (as forgeable as `app.workspace_id`).
 - **Consequences:** An API bug cannot turn a viewer into a writer, and a blocked update or delete changes zero rows rather than raising. Tables written by system actors (`notifications`, `usage_counters`, `subscriptions`) are not role restricted. The worker is not subject to these policies.
+
+### ADR-023: Auth tables live in the main database and only `app_user` can touch them
+- **Context:** Better Auth needs `user`, `session`, `account`, `verification` and `two_factor`. They hold password hashes and encrypted TOTP secrets and have no `workspace_id`, so RLS does not apply.
+- **Decision:** One migration creates them, owned by `app_migrator`. `app_user` gets full DML on them and `app_worker` gets nothing. Apps reach them only through `createAuthClient` in `packages/db`, which exposes the five auth models and nothing else. `users.id` equals `user.id` by convention (no foreign key, so seeds and the signup transaction stay independent). Verification identifiers are stored hashed.
+- **Alternatives:** Kysely over the shared `pg` pool (a second data layer); a dedicated `app_auth` role (stronger isolation, but a second connection string and pool for the API; recorded as a follow-up).
+- **Consequences:** A SQL injection in tenant code running as `app_user` could read auth tables. The follow-up is to give the auth client its own role.
+
+### ADR-024: A session is only trusted for a second factor if the row says so
+- **Context:** Better Auth issues no session after a password when 2FA is on, but social sign-in and sessions that predate enrolment skip the challenge, and the library has no per-session marker.
+- **Decision:** `session.two_factor_verified_at` is set on a successful TOTP or backup code (a new session after the challenge, a rotated session for a step-up). `AuthGuard` rejects any session of a user with 2FA enabled while it is null (`TWO_FACTOR_REQUIRED`). `PlatformAdminGuard` also requires it. A step-up keeps the original `created_at`, so it does not extend the 30 day cap. Step-up attempts are capped at 10 per user.
+- **Alternatives:** Stripping Google sign-in for users with 2FA (breaks a supported flow); a cookie flag (forgeable without a signature).
+- **Consequences:** A user who signs in with Google must enter a code once per session. The web layouts send `TWO_FACTOR_REQUIRED` to `/2fa`.
+
+### ADR-025: Auth emails are queued by the API, not the outbox
+- **Context:** Verify and reset emails must never send inline, but the outbox relay does not exist yet and a lost link is recoverable (the user asks again).
+- **Decision:** A new `email` queue. Better Auth callbacks enqueue a job with a deterministic key (`verify|reset-<userId>-<digest of token>`) through BullMQ. The worker renders React Email and sends through Mailpit (SMTP) or Resend. Failed jobs are kept 24 hours because the payload contains a live link.
+- **Alternatives:** Outbox plus relay now (more moving parts for no transactional need); sending inline (slow and leaks account existence through timing).
+- **Consequences:** Redis holds live tokens for up to an hour (completed) or a day (failed), so Redis must stay private.
+
+### ADR-026: CSRF is a signed double-submit token plus an origin check
+- **Context:** SameSite=Lax alone does not cover subdomain cookie injection or same-site forgeries, and the web app proxies `/api` on the same origin.
+- **Decision:** `GET /api/v1/csrf` sets the `tl_csrf` cookie (readable by the page, `SameSite=Lax`, `Secure` on https) with `nonce.hmac` signed by the auth secret. Every non-safe request under `/api/` must send the same value in `x-csrf-token`, and its `Origin` and `Sec-Fetch-Site` must be same origin. Only `/api/v1/webhooks/` is exempt. Session cookies are host only: `tl.session_token`, prefixed `__Secure-` on https.
+- **Alternatives:** Token bound to the session (more state, no extra protection given the origin check); relying on Better Auth's origin check (it did not fire for our requests).
+- **Consequences:** Non-browser clients must fetch a token first. The web client does this and retries once on a rejected token.
+
