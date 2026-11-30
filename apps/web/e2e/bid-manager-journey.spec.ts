@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { ADMIN_STATE, USER_STATE } from './support/paths';
+
+test.use({ storageState: USER_STATE });
 
 test('a bid manager finds a tender, asks a question, saves it and moves it', async ({ page }) => {
   await page.goto('/app/tenders');
@@ -35,11 +38,15 @@ test('the command palette opens with the keyboard and jumps to a tender', async 
   await expect(page).toHaveURL(/\/app\/tenders\/t01/);
 });
 
-test('the labeling tool accepts keyboard shortcuts', async ({ page }) => {
-  await page.goto('/admin/eval');
-  const progress = page.getByRole('progressbar', { name: 'Labeling progress' });
-  await expect(progress).toHaveAttribute('aria-valuenow', '69');
-  await page.keyboard.press('1');
-  await expect(page.getByText('412 / 600')).toHaveCount(0);
-  await expect(page.getByText('413 / 600')).toBeVisible();
+test.describe('admin', () => {
+  test.use({ storageState: ADMIN_STATE });
+
+  test('the labeling tool accepts keyboard shortcuts', async ({ page }) => {
+    await page.goto('/admin/eval');
+    const progress = page.getByRole('progressbar', { name: 'Labeling progress' });
+    await expect(progress).toHaveAttribute('aria-valuenow', '69');
+    await page.keyboard.press('1');
+    await expect(page.getByText('412 / 600')).toHaveCount(0);
+    await expect(page.getByText('413 / 600')).toBeVisible();
+  });
 });
