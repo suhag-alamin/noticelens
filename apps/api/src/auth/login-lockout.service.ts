@@ -6,6 +6,13 @@ const DEFAULT_MAX_FAILURES = 5;
 const DEFAULT_WINDOW_SECONDS = 15 * 60;
 const DEFAULT_LOCK_SECONDS = 15 * 60;
 
+const ATTEMPT_SCRIPT = `
+local count = redis.call('INCR', KEYS[1])
+if count == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
+if count == tonumber(ARGV[3]) + 1 then redis.call('EXPIRE', KEYS[1], ARGV[2]) end
+return {count, redis.call('TTL', KEYS[1])}
+`;
+
 export interface LoginLockoutOptions {
   prefix: string;
   maxFailures?: number;
@@ -14,7 +21,7 @@ export interface LoginLockoutOptions {
 }
 
 export class LoginLockoutService {
-  private readonly maxFailures: number;
+  readonly maxFailures: number;
   private readonly windowSeconds: number;
   private readonly lockSeconds: number;
 
@@ -27,52 +34,32 @@ export class LoginLockoutService {
     this.lockSeconds = options.lockSeconds ?? DEFAULT_LOCK_SECONDS;
   }
 
-  async assertNotLocked(email: string): Promise<void> {
-    const ttl = await this.redis.ttl(this.lockKey(email));
-    if (ttl > 0) {
+  async beginAttempt(identifier: string): Promise<number> {
+    const reply = await this.redis.eval(
+      ATTEMPT_SCRIPT,
+      1,
+      this.key(identifier),
+      this.windowSeconds,
+      this.lockSeconds,
+      this.maxFailures,
+    );
+    if (!Array.isArray(reply) || reply.length !== 2) throw new Error('unexpected lockout reply');
+    const [count, ttl] = reply.map(Number) as [number, number];
+    if (!Number.isFinite(count)) throw new Error('unexpected attempt counter value');
+    if (count > this.maxFailures) {
       throw new ApiError('RATE_LIMITED', 'Too many failed attempts. Try again later.', {
-        retryAfterSeconds: ttl,
+        retryAfterSeconds: Math.max(1, ttl),
       });
     }
+    return count;
   }
 
-  async recordFailure(email: string): Promise<boolean> {
-    const failKey = this.failKey(email);
-    const results = await this.redis
-      .multi()
-      .incr(failKey)
-      .expire(failKey, this.windowSeconds, 'NX')
-      .exec();
-    const [error, count] = results?.[0] ?? [
-      new Error('redis transaction returned no result'),
-      undefined,
-    ];
-    if (error) throw error;
-    if (typeof count !== 'number' || !Number.isFinite(count)) {
-      throw new Error('unexpected failure counter value');
-    }
-    if (count < this.maxFailures) return false;
-    await this.redis
-      .multi()
-      .set(this.lockKey(email), '1', 'EX', this.lockSeconds)
-      .del(failKey)
-      .exec();
-    return true;
+  async reset(identifier: string): Promise<void> {
+    await this.redis.del(this.key(identifier));
   }
 
-  async reset(email: string): Promise<void> {
-    await this.redis.del(this.failKey(email));
-  }
-
-  private digest(email: string): string {
-    return createHash('sha256').update(email.trim().toLowerCase()).digest('hex');
-  }
-
-  private failKey(email: string): string {
-    return `${this.options.prefix}:fail:${this.digest(email)}`;
-  }
-
-  private lockKey(email: string): string {
-    return `${this.options.prefix}:lock:${this.digest(email)}`;
+  private key(identifier: string): string {
+    const digest = createHash('sha256').update(identifier.trim().toLowerCase()).digest('hex');
+    return `${this.options.prefix}:attempts:${digest}`;
   }
 }

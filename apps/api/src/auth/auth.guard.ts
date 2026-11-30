@@ -43,6 +43,10 @@ export class AuthGuard implements CanActivate {
       throw new ApiError('EMAIL_NOT_VERIFIED', 'Verify your email address to continue.');
     }
 
+    if (found.user.twoFactorEnabled && !found.session.twoFactorVerifiedAt) {
+      throw new ApiError('TWO_FACTOR_REQUIRED', 'Verify a two-factor code to continue.');
+    }
+
     const row = await this.loadAppUser(found.user.id);
     if (!row || row.disabled_at || row.deleted_at) {
       throw new ApiError('UNAUTHENTICATED', 'Sign in to continue.');

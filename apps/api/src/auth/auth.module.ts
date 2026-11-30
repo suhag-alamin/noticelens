@@ -19,6 +19,7 @@ import {
   IP_RATE_LIMITER,
   LOGGER,
   LOGIN_LOCKOUT,
+  TWO_FACTOR_LOCKOUT,
   PG_POOL,
   REDIS,
   TENANT_CLIENT,
@@ -54,6 +55,8 @@ export class AuthHttp {
   }
 }
 
+const TWO_FACTOR_MAX_ATTEMPTS = 10;
+
 const redisPrefix = (env: Env): string => `${env.QUEUE_PREFIX}:auth`;
 
 @Module({
@@ -76,6 +79,15 @@ const redisPrefix = (env: Env): string => `${env.QUEUE_PREFIX}:auth`;
         new LoginLockoutService(redis, { prefix: redisPrefix(env) }),
     },
     {
+      provide: TWO_FACTOR_LOCKOUT,
+      inject: [REDIS, ENV],
+      useFactory: (redis: Redis, env: Env) =>
+        new LoginLockoutService(redis, {
+          prefix: `${redisPrefix(env)}:2fa`,
+          maxFailures: TWO_FACTOR_MAX_ATTEMPTS,
+        }),
+    },
+    {
       provide: IP_RATE_LIMITER,
       inject: [REDIS, ENV],
       useFactory: (redis: Redis, env: Env) =>
@@ -94,16 +106,36 @@ const redisPrefix = (env: Env): string => `${env.QUEUE_PREFIX}:auth`;
     },
     {
       provide: AUTH,
-      inject: [ENV, AUTH_CLIENT, TENANT_CLIENT, LOGIN_LOCKOUT, EMAIL_QUEUE, AUDIT_SERVICE, LOGGER],
+      inject: [
+        ENV,
+        AUTH_CLIENT,
+        TENANT_CLIENT,
+        LOGIN_LOCKOUT,
+        TWO_FACTOR_LOCKOUT,
+        EMAIL_QUEUE,
+        AUDIT_SERVICE,
+        LOGGER,
+      ],
       useFactory: (
         env: Env,
         authClient: AuthClient,
         tenant: TenantClient,
         lockout: LoginLockoutService,
+        twoFactorLockout: LoginLockoutService,
         emailQueue: EmailQueueProducer,
         audit: AuditService,
         logger: Logger,
-      ) => createAuth({ env, authClient, tenant, lockout, emailQueue, audit, logger }),
+      ) =>
+        createAuth({
+          env,
+          authClient,
+          tenant,
+          lockout,
+          twoFactorLockout,
+          emailQueue,
+          audit,
+          logger,
+        }),
     },
     {
       provide: AuthHttp,

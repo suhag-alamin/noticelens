@@ -12,3 +12,4 @@ export const LOGIN_LOCKOUT = Symbol('LOGIN_LOCKOUT');
 export const IP_RATE_LIMITER = Symbol('IP_RATE_LIMITER');
 export const AUDIT_SERVICE = Symbol('AUDIT_SERVICE');
 export const EMAIL_QUEUE = Symbol('EMAIL_QUEUE');
+export const TWO_FACTOR_LOCKOUT = Symbol('TWO_FACTOR_LOCKOUT');

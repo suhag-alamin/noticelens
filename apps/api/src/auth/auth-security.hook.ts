@@ -8,15 +8,8 @@ import type { IpRateLimiter } from './ip-rate-limiter';
 const API_PREFIX = '/api/';
 const AUTH_RATE_WINDOW_SECONDS = 60;
 const AUTH_RATE_SCOPE = 'auth';
-const RATE_LIMITED_PREFIXES = [
-  '/api/auth/sign-in/',
-  '/api/auth/sign-up/',
-  '/api/auth/request-password-reset',
-  '/api/auth/forget-password',
-  '/api/auth/reset-password',
-  '/api/auth/send-verification-email',
-  '/api/auth/two-factor/verify',
-];
+const AUTH_PREFIX = '/api/auth/';
+const RATE_LIMITED_READ_PREFIXES = ['/api/auth/reset-password', '/api/auth/verify-email'];
 
 export interface AuthSecurityDeps {
   appOrigin: string;
@@ -37,8 +30,10 @@ function isSameSite(headers: IncomingHttpHeaders, appOrigin: string): boolean {
   return !fetchSite || fetchSite === 'same-origin' || fetchSite === 'none';
 }
 
-function isRateLimited(path: string): boolean {
-  return RATE_LIMITED_PREFIXES.some((prefix) => path.startsWith(prefix));
+function isRateLimited(method: string, path: string): boolean {
+  if (!path.startsWith(AUTH_PREFIX)) return false;
+  if (method !== 'GET') return true;
+  return RATE_LIMITED_READ_PREFIXES.some((prefix) => path.startsWith(prefix));
 }
 
 export function registerAuthSecurity(fastify: FastifyInstance, deps: AuthSecurityDeps): void {
@@ -65,7 +60,7 @@ export function registerAuthSecurity(fastify: FastifyInstance, deps: AuthSecurit
       }
     }
 
-    if (!isRateLimited(path)) return;
+    if (!isRateLimited(request.method, path)) return;
     try {
       const result = await deps.rateLimiter.consume(
         request.ip,

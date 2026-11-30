@@ -15,7 +15,6 @@ import {
   SESSION_REFRESH_SECONDS,
   VERIFICATION_TOKEN_SECONDS,
 } from './auth.types';
-import { isBreachedPassword } from './breached-passwords';
 import type { EmailQueueProducer } from './email-queue.producer';
 import type { LoginLockoutService } from './login-lockout.service';
 import { hashPassword, verifyPassword } from './password';
@@ -31,15 +30,16 @@ export interface AuthDeps {
   authClient: AuthClient;
   tenant: TenantClient;
   lockout: LoginLockoutService;
+  twoFactorLockout: LoginLockoutService;
   emailQueue: EmailQueueProducer;
   audit: AuditService;
   logger: Logger;
 }
 
 export function createAuth(deps: AuthDeps) {
-  const { env, authClient, tenant, lockout, emailQueue, audit, logger } = deps;
+  const { env, authClient, tenant, lockout, twoFactorLockout, emailQueue, audit, logger } = deps;
   const secureCookies = env.APP_URL.startsWith('https://');
-  const hooks = createAuthHooks({ authClient, lockout, audit, logger });
+  const hooks = createAuthHooks({ authClient, lockout, twoFactorLockout, audit, logger });
 
   return betterAuth({
     appName: 'TenderLens',
@@ -85,15 +85,7 @@ export function createAuth(deps: AuthDeps) {
       resetPasswordTokenExpiresIn: RESET_TOKEN_SECONDS,
       revokeSessionsOnPasswordReset: true,
       password: {
-        hash: async (password) => {
-          if (isBreachedPassword(password)) {
-            throw new APIError('BAD_REQUEST', {
-              message: 'This password appears in known data breaches. Choose a different one.',
-              code: 'PASSWORD_BREACHED',
-            });
-          }
-          return hashPassword(password);
-        },
+        hash: hashPassword,
         verify: verifyPassword,
       },
       sendResetPassword: async ({ user, url, token }) => {
