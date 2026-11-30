@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 const MIN_PASSWORD_LENGTH = 10;
+const MAX_PASSWORD_LENGTH = 128;
 const TWO_FACTOR_LENGTH = 6;
 
 const email = z
@@ -12,8 +13,7 @@ const email = z
 const newPassword = z
   .string()
   .min(MIN_PASSWORD_LENGTH, `Use at least ${MIN_PASSWORD_LENGTH} characters.`)
-  .regex(/[a-zA-Z]/, 'Include at least one letter.')
-  .regex(/[0-9]/, 'Include at least one number.');
+  .max(MAX_PASSWORD_LENGTH, `Use at most ${MAX_PASSWORD_LENGTH} characters.`);
 
 export const loginSchema = z.object({
   email,
@@ -45,6 +45,10 @@ export const twoFactorSchema = z.object({
     ),
 });
 
+export const backupCodeSchema = z.object({
+  code: z.string().trim().min(1, 'Enter a backup code.').max(64, 'Enter a valid backup code.'),
+});
+
 export const inviteAcceptSchema = z.object({
   name: z.string().trim().min(2, 'Enter your name.'),
   password: newPassword,
@@ -55,4 +59,5 @@ export type SignupInput = z.infer<typeof signupSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type TwoFactorInput = z.infer<typeof twoFactorSchema>;
+export type BackupCodeInput = z.infer<typeof backupCodeSchema>;
 export type InviteAcceptInput = z.infer<typeof inviteAcceptSchema>;

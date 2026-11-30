@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { loginSchema, resetPasswordSchema, signupSchema, twoFactorSchema } from './auth';
+import {
+  backupCodeSchema,
+  loginSchema,
+  resetPasswordSchema,
+  signupSchema,
+  twoFactorSchema,
+} from './auth';
 import { preferencesStepSchema, profileStepSchema } from './onboarding';
 
 describe('auth schemas', () => {
@@ -30,6 +36,20 @@ describe('auth schemas', () => {
     });
 
     expect(result.success).toBe(false);
+  });
+
+  it('applies no composition rules beyond length', () => {
+    const base = { name: 'Ana', email: 'ana@example.com', acceptTerms: true };
+
+    expect(signupSchema.safeParse({ ...base, password: 'abcdefghijkl' }).success).toBe(true);
+    expect(signupSchema.safeParse({ ...base, password: '1234567890' }).success).toBe(true);
+    expect(signupSchema.safeParse({ ...base, password: 'a'.repeat(128) }).success).toBe(true);
+    expect(signupSchema.safeParse({ ...base, password: 'a'.repeat(129) }).success).toBe(false);
+  });
+
+  it('accepts a backup code and trims it', () => {
+    expect(backupCodeSchema.safeParse({ code: ' abcde-12345 ' }).data?.code).toBe('abcde-12345');
+    expect(backupCodeSchema.safeParse({ code: '' }).success).toBe(false);
   });
 
   it('flags mismatched password confirmation on the confirm field', () => {

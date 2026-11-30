@@ -9,6 +9,7 @@ export const QUEUE_NAMES = [
   'alerts',
   'billing',
   'eval',
+  'email',
 ] as const;
 
 export type QueueName = (typeof QUEUE_NAMES)[number];
@@ -28,6 +29,7 @@ export const QUEUE_CONFIG: Readonly<Record<QueueName, QueueConfig>> = {
   alerts: { concurrency: 2, attempts: 5, backoffDelayMs: 2_000 },
   billing: { concurrency: 1, attempts: 10, backoffDelayMs: 5_000 },
   eval: { concurrency: 1, attempts: 1, backoffDelayMs: 0 },
+  email: { concurrency: 4, attempts: 5, backoffDelayMs: 3_000 },
 };
 
 export const jobKeySchema = z

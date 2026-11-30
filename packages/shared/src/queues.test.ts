@@ -4,7 +4,17 @@ import { QUEUE_CONFIG, QUEUE_NAMES, jobKeySchema } from './queues';
 describe('queue config', () => {
   it('defines every queue from the architecture doc', () => {
     expect([...QUEUE_NAMES].sort()).toEqual(
-      ['alerts', 'billing', 'embed', 'enrich', 'eval', 'ingest', 'llm-judge', 'match'].sort(),
+      [
+        'alerts',
+        'billing',
+        'embed',
+        'email',
+        'enrich',
+        'eval',
+        'ingest',
+        'llm-judge',
+        'match',
+      ].sort(),
     );
     for (const name of QUEUE_NAMES) {
       expect(QUEUE_CONFIG[name].concurrency).toBeGreaterThan(0);
@@ -18,6 +28,7 @@ describe('queue config', () => {
     expect(QUEUE_CONFIG.match).toMatchObject({ concurrency: 4, attempts: 3 });
     expect(QUEUE_CONFIG.billing).toMatchObject({ concurrency: 1, attempts: 10 });
     expect(QUEUE_CONFIG.eval).toMatchObject({ concurrency: 1, attempts: 1 });
+    expect(QUEUE_CONFIG.email).toMatchObject({ concurrency: 4, attempts: 5 });
   });
 
   it('validates job keys', () => {

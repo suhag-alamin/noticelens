@@ -124,8 +124,9 @@ flowchart LR
 | `alerts` | 2 | | 5 | Idempotency key per user per day. |
 | `billing` | 1 | | 10 | Stripe events. |
 | `eval` | 1 | | 1 | Long running, admin triggered or nightly. |
+| `email` | 4 | | 5 | Auth emails (verify, reset, new device, invite). The API enqueues directly with a deterministic job key. |
 
-Retries use exponential backoff with a 2 s base (5 s for `billing`, none for `eval`). Concurrency, attempts and backoff live in `packages/shared/src/queues.ts` and are applied by the worker's queue module.
+Retries use exponential backoff with a 2 s base (5 s for `billing`, 3 s for `email`, none for `eval`). Concurrency, attempts and backoff live in `packages/shared/src/queues.ts` and are applied by the worker's queue module.
 
 Job rules:
 - Every job payload carries `jobKey` (deterministic, for example `enrich.{noticeVersionId}.summary.v3`). The job id is the key, so BullMQ drops duplicates. Keys cannot contain `:` (BullMQ rejects it in custom job ids) and cannot be purely numeric; `jobKeySchema` enforces this. A handler rejects a job whose id differs from its `jobKey`.
