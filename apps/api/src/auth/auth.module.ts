@@ -45,6 +45,7 @@ export class AuthHttp {
   register(fastify: FastifyInstance): void {
     registerAuthSecurity(fastify, {
       appOrigin: new URL(this.env.APP_URL).origin,
+      ipLimit: this.env.AUTH_IP_RATE_LIMIT,
       rateLimiter: this.rateLimiter,
       csrfSecret: this.env.BETTER_AUTH_SECRET,
       onError: (err) => this.logger.error({ err }, 'auth rate limiter unavailable'),

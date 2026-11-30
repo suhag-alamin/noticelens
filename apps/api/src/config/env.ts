@@ -20,6 +20,7 @@ const envSchema = z
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
     QUEUE_PREFIX: z.string().min(1).default('tenderlens'),
+    AUTH_IP_RATE_LIMIT: z.coerce.number().int().positive().default(20),
   })
   .superRefine((env, ctx) => {
     if (env.GOOGLE_CLIENT_ID && !env.GOOGLE_CLIENT_SECRET) {

@@ -73,4 +73,10 @@ describe('loadEnv', () => {
   it('defaults the queue prefix', () => {
     expect(loadEnv(valid).QUEUE_PREFIX).toBe('tenderlens');
   });
+
+  it('defaults the per ip auth limit to 20 a minute and accepts an override', () => {
+    expect(loadEnv(valid).AUTH_IP_RATE_LIMIT).toBe(20);
+    expect(loadEnv({ ...valid, AUTH_IP_RATE_LIMIT: '200' }).AUTH_IP_RATE_LIMIT).toBe(200);
+    expect(() => loadEnv({ ...valid, AUTH_IP_RATE_LIMIT: '0' })).toThrow(/AUTH_IP_RATE_LIMIT/);
+  });
 });

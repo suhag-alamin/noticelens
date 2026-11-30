@@ -39,7 +39,7 @@ export interface AuthDeps {
 export function createAuth(deps: AuthDeps) {
   const { env, authClient, tenant, lockout, emailQueue, audit, logger } = deps;
   const secureCookies = env.APP_URL.startsWith('https://');
-  const hooks = createAuthHooks({ authClient, lockout, audit });
+  const hooks = createAuthHooks({ authClient, lockout, audit, logger });
 
   return betterAuth({
     appName: 'TenderLens',

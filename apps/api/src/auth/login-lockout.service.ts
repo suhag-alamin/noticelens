@@ -38,11 +38,19 @@ export class LoginLockoutService {
 
   async recordFailure(email: string): Promise<boolean> {
     const failKey = this.failKey(email);
-    const [[, count]] = (await this.redis
+    const results = await this.redis
       .multi()
       .incr(failKey)
       .expire(failKey, this.windowSeconds, 'NX')
-      .exec()) as [[Error | null, number], unknown];
+      .exec();
+    const [error, count] = results?.[0] ?? [
+      new Error('redis transaction returned no result'),
+      undefined,
+    ];
+    if (error) throw error;
+    if (typeof count !== 'number' || !Number.isFinite(count)) {
+      throw new Error('unexpected failure counter value');
+    }
     if (count < this.maxFailures) return false;
     await this.redis
       .multi()

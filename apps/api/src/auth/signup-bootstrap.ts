@@ -17,7 +17,7 @@ export interface NewAccount {
 function slugify(value: string): string {
   const slug = value
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
@@ -69,7 +69,6 @@ export async function bootstrapAccount(tenant: TenantClient, account: NewAccount
     } catch (error) {
       const detail = violatedConstraint(error);
       if (detail.includes('slug') && attempt < MAX_ATTEMPTS) continue;
-      if (detail && !detail.includes('slug')) return;
       throw error;
     }
   }

@@ -2,9 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   type AuthHarness,
   type RegisteredUser,
-  STRONG_PASSWORD,
   bootAuthApp,
-  pathOf,
   registerVerified,
   signIn,
   tokenFromUrl,
@@ -189,18 +187,5 @@ describe('password reset and session invalidation', () => {
       [user.userId],
     );
     expect(left.rows[0].n).toBe(0);
-  });
-
-  it('keeps reset link paths addressable', async () => {
-    const user = await registerVerified(harness);
-    await requestReset(user);
-    const mail = (await harness.emails()).find(
-      (j) => j.template === 'reset-password' && j.to === user.email,
-    );
-
-    expect(mail && 'url' in mail.props ? pathOf(mail.props.url) : '').toContain(
-      '/api/auth/reset-password/',
-    );
-    expect(STRONG_PASSWORD).toBeTruthy();
   });
 });

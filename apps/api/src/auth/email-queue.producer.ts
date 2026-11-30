@@ -7,7 +7,12 @@ import type { Logger } from 'pino';
 const JOB_NAME = 'email.send';
 const KEY_DIGEST_LENGTH = 16;
 
-export type EmailRequest = Omit<EmailJob, 'jobKey'> & { keySeed: string; keyPrefix: string };
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+export type EmailRequest = DistributiveOmit<EmailJob, 'jobKey'> & {
+  keySeed: string;
+  keyPrefix: string;
+};
 
 export function emailJobKey(prefix: string, userId: string, seed: string): string {
   const digest = createHash('sha256').update(seed).digest('hex').slice(0, KEY_DIGEST_LENGTH);
@@ -34,7 +39,7 @@ export class EmailQueueProducer {
 
   enqueue(userId: string, request: EmailRequest): void {
     const { keySeed, keyPrefix, ...rest } = request;
-    const job = { ...rest, jobKey: emailJobKey(keyPrefix, userId, keySeed) } as EmailJob;
+    const job: EmailJob = { ...rest, jobKey: emailJobKey(keyPrefix, userId, keySeed) };
     this.queue.add(JOB_NAME, job, { jobId: job.jobKey }).catch((err: unknown) => {
       this.logger.error({ err, template: job.template }, 'email could not be queued');
     });

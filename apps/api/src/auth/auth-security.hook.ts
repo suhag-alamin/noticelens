@@ -6,7 +6,6 @@ import { CSRF_COOKIE, CSRF_HEADER, isCsrfExempt, verifyCsrf } from './csrf';
 import type { IpRateLimiter } from './ip-rate-limiter';
 
 const API_PREFIX = '/api/';
-const AUTH_RATE_LIMIT = 20;
 const AUTH_RATE_WINDOW_SECONDS = 60;
 const AUTH_RATE_SCOPE = 'auth';
 const RATE_LIMITED_PREFIXES = [
@@ -21,6 +20,7 @@ const RATE_LIMITED_PREFIXES = [
 
 export interface AuthSecurityDeps {
   appOrigin: string;
+  ipLimit: number;
   rateLimiter: IpRateLimiter;
   csrfSecret: string;
   onError: (err: unknown) => void;
@@ -70,7 +70,7 @@ export function registerAuthSecurity(fastify: FastifyInstance, deps: AuthSecurit
       const result = await deps.rateLimiter.consume(
         request.ip,
         AUTH_RATE_SCOPE,
-        AUTH_RATE_LIMIT,
+        deps.ipLimit,
         AUTH_RATE_WINDOW_SECONDS,
       );
       if (!result.allowed) {

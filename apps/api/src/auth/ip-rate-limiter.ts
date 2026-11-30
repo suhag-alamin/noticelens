@@ -40,15 +40,19 @@ export class IpRateLimiter {
     windowSeconds: number,
   ): Promise<RateLimitResult> {
     const key = `${this.options.prefix}:rl:${scope}:${address}`;
-    const [allowed, retryAfterMs] = (await this.redis.eval(
+    const now = Date.now();
+    const reply = await this.redis.eval(
       SLIDING_WINDOW_SCRIPT,
       1,
       key,
-      Date.now(),
+      now,
       windowSeconds * MS_PER_SECOND,
       limit,
-      `${Date.now()}-${randomUUID()}`,
-    )) as [number, number];
+      `${now}-${randomUUID()}`,
+    );
+    if (!Array.isArray(reply) || reply.length !== 2)
+      throw new Error('unexpected rate limiter reply');
+    const [allowed, retryAfterMs] = reply.map(Number) as [number, number];
     return {
       allowed: allowed === 1,
       retryAfterSeconds: allowed === 1 ? 0 : Math.max(1, Math.ceil(retryAfterMs / MS_PER_SECOND)),

@@ -1,5 +1,6 @@
 import { AUDIT_ACTIONS } from '@tenderlens/shared';
 import type { AuthClient } from '@tenderlens/db';
+import type { Logger } from 'pino';
 import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from 'better-auth/api';
 import { setSessionCookie } from 'better-auth/cookies';
 import { ApiError } from '../errors/api-error';
@@ -22,6 +23,7 @@ interface RequestMeta {
 }
 
 export interface AuthHookDeps {
+  logger: Logger;
   authClient: AuthClient;
   lockout: LoginLockoutService;
   audit: AuditService;
@@ -49,7 +51,15 @@ function lockedError(error: unknown): APIError {
 }
 
 export function createAuthHooks(deps: AuthHookDeps) {
-  const { authClient, lockout, audit } = deps;
+  const { authClient, lockout, audit, logger } = deps;
+
+  async function bestEffort(step: string, work: () => Promise<unknown>): Promise<void> {
+    try {
+      await work();
+    } catch (err) {
+      logger.error({ err, step }, 'auth hook side effect failed');
+    }
+  }
   const enablingTwoFactor = new WeakSet<object>();
   const actors = new WeakMap<object, string>();
 
@@ -73,8 +83,8 @@ export function createAuthHooks(deps: AuthHookDeps) {
       if (locked) await audit.record({ action: AUDIT_ACTIONS.loginLocked, ...base });
       return;
     }
-    if (email) await lockout.reset(email);
-    await dropPriorSession(ctx);
+    if (email) await bestEffort('reset lockout', () => lockout.reset(email));
+    await bestEffort('drop prior session', () => dropPriorSession(ctx));
   }
 
   async function dropPriorSession(ctx: HookContext): Promise<void> {
@@ -120,7 +130,12 @@ export function createAuthHooks(deps: AuthHookDeps) {
       const email = emailFrom(ctx.body);
       if (email) {
         await lockout.assertNotLocked(email).catch((error: unknown) => {
-          throw lockedError(error);
+          if (error instanceof ApiError) throw lockedError(error);
+          logger.error({ err: error }, 'login lockout check unavailable');
+          throw new APIError('SERVICE_UNAVAILABLE', {
+            message: 'Service temporarily unavailable.',
+            code: 'SERVICE_UNAVAILABLE',
+          });
         });
       }
       return;
