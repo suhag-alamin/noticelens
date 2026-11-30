@@ -65,6 +65,8 @@ const GLOBAL_TABLES = [
   'users',
 ];
 
+const AUTH_TABLES = ['account', 'session', 'two_factor', 'user', 'verification'];
+
 const tableNames = Object.keys(TABLES) as TenantTable[];
 
 function scopeColumn(table: string): string {
@@ -79,10 +81,10 @@ interface Context {
 async function begin(client: pg.Client, ctx?: Context): Promise<void> {
   await client.query('begin');
   if (ctx) {
-    await client.query("select set_config('app.workspace_id', $1, true), set_config('app.user_id', $2, true)", [
-      ctx.workspaceId,
-      ctx.userId,
-    ]);
+    await client.query(
+      "select set_config('app.workspace_id', $1, true), set_config('app.user_id', $2, true)",
+      [ctx.workspaceId, ctx.userId],
+    );
   }
 }
 
@@ -90,7 +92,11 @@ async function rollback(client: pg.Client): Promise<void> {
   await client.query('rollback');
 }
 
-async function inTx<T>(client: pg.Client, ctx: Context | undefined, fn: () => Promise<T>): Promise<T> {
+async function inTx<T>(
+  client: pg.Client,
+  ctx: Context | undefined,
+  fn: () => Promise<T>,
+): Promise<T> {
   await begin(client, ctx);
   try {
     return await fn();
@@ -127,7 +133,10 @@ describe('row level security', () => {
   let shared: SharedRefs;
   let a: WorkspaceRefs;
   let b: WorkspaceRefs;
-  const ctxOf = (refs: WorkspaceRefs): Context => ({ workspaceId: refs.workspaceId, userId: refs.userId });
+  const ctxOf = (refs: WorkspaceRefs): Context => ({
+    workspaceId: refs.workspaceId,
+    userId: refs.userId,
+  });
 
   beforeAll(async () => {
     const database = await createIsolatedDatabase();
@@ -167,7 +176,9 @@ describe('row level security', () => {
             where col.table_schema = 'public' and col.table_name = c.relname and col.column_name = 'workspace_id'))
         order by c.relname`);
 
-      const unprotected = rows.filter((row) => !row.enabled || !row.forced).map((row) => row.relname);
+      const unprotected = rows
+        .filter((row) => !row.enabled || !row.forced)
+        .map((row) => row.relname);
       expect(unprotected).toEqual([]);
       expect(rows.map((row) => row.relname).sort()).toEqual([...tableNames].sort());
     });
@@ -184,7 +195,7 @@ describe('row level security', () => {
             where col.table_schema = 'public' and col.table_name = c.relname and col.column_name = 'workspace_id')
         order by c.relname`);
 
-      expect(rows.map((row) => row.relname)).toEqual(GLOBAL_TABLES);
+      expect(rows.map((row) => row.relname)).toEqual([...GLOBAL_TABLES, ...AUTH_TABLES].sort());
     });
 
     it('keeps app roles unprivileged and non owners', async () => {
@@ -193,7 +204,12 @@ describe('row level security', () => {
       );
       expect(roles.rows).toHaveLength(3);
       for (const role of roles.rows) {
-        expect(role).toMatchObject({ rolsuper: false, rolbypassrls: false, rolcreaterole: false, rolcreatedb: false });
+        expect(role).toMatchObject({
+          rolsuper: false,
+          rolbypassrls: false,
+          rolcreaterole: false,
+          rolcreatedb: false,
+        });
       }
 
       const owned = await admin.query<{ owner: string; kind: string; name: string }>(`
@@ -215,8 +231,15 @@ describe('row level security', () => {
     const key = scopeColumn(table);
 
     it('returns only rows of the current workspace', async () => {
-      const rows = await inTx(clients[role], ctxOf(a), async () =>
-        (await clients[role].query(`select distinct ${key} as scope from ${table} where ${key} is not null`)).rows,
+      const rows = await inTx(
+        clients[role],
+        ctxOf(a),
+        async () =>
+          (
+            await clients[role].query(
+              `select distinct ${key} as scope from ${table} where ${key} is not null`,
+            )
+          ).rows,
       );
 
       expect(rows).toEqual([{ scope: a.workspaceId }]);
@@ -234,7 +257,10 @@ describe('row level security', () => {
     it('changes nothing in another workspace on update', async () => {
       await begin(clients[role], ctxOf(a));
       try {
-        const attempt = clients[role].query(`update ${table} set ${key} = ${key} where ${key} = $1`, [b.workspaceId]);
+        const attempt = clients[role].query(
+          `update ${table} set ${key} = ${key} where ${key} = $1`,
+          [b.workspaceId],
+        );
         if (appendOnly) {
           await expectPermissionDenied(attempt);
         } else {
@@ -250,7 +276,10 @@ describe('row level security', () => {
       await begin(clients[role], ctxOf(a));
       try {
         await expectRlsViolation(
-          clients[role].query(`update ${table} set ${key} = $2 where ${key} = $1`, [a.workspaceId, b.workspaceId]),
+          clients[role].query(`update ${table} set ${key} = $2 where ${key} = $1`, [
+            a.workspaceId,
+            b.workspaceId,
+          ]),
         );
       } finally {
         await rollback(clients[role]);
@@ -260,7 +289,9 @@ describe('row level security', () => {
     it('deletes nothing in another workspace', async () => {
       await begin(clients[role], ctxOf(a));
       try {
-        const attempt = clients[role].query(`delete from ${table} where ${key} = $1`, [b.workspaceId]);
+        const attempt = clients[role].query(`delete from ${table} where ${key} = $1`, [
+          b.workspaceId,
+        ]);
         if (appendOnly) {
           await expectPermissionDenied(attempt);
         } else {
@@ -272,17 +303,34 @@ describe('row level security', () => {
     });
 
     it('leaves the other workspace rows intact', async () => {
-      const { rows } = await admin.query(`select count(*)::int as n from ${table} where ${key} = $1`, [b.workspaceId]);
+      const { rows } = await admin.query(
+        `select count(*)::int as n from ${table} where ${key} = $1`,
+        [b.workspaceId],
+      );
 
       expect(rows[0].n).toBeGreaterThan(0);
     });
 
     it('fails closed without a workspace setting', async () => {
-      const rows = await inTx(clients[role], undefined, async () =>
-        (await clients[role].query(`select count(*)::int as n from ${table} where ${key} is not null`)).rows,
+      const rows = await inTx(
+        clients[role],
+        undefined,
+        async () =>
+          (
+            await clients[role].query(
+              `select count(*)::int as n from ${table} where ${key} is not null`,
+            )
+          ).rows,
       );
-      const empty = await inTx(clients[role], { workspaceId: '', userId: '' }, async () =>
-        (await clients[role].query(`select count(*)::int as n from ${table} where ${key} is not null`)).rows,
+      const empty = await inTx(
+        clients[role],
+        { workspaceId: '', userId: '' },
+        async () =>
+          (
+            await clients[role].query(
+              `select count(*)::int as n from ${table} where ${key} is not null`,
+            )
+          ).rows,
       );
 
       expect(rows[0].n).toBe(0);
@@ -301,8 +349,15 @@ describe('row level security', () => {
 
   describe('audit_events', () => {
     it('hides rows without a workspace from the app role', async () => {
-      const rows = await inTx(clients.app_user, ctxOf(a), async () =>
-        (await clients.app_user.query('select count(*)::int as n from audit_events where workspace_id is null')).rows,
+      const rows = await inTx(
+        clients.app_user,
+        ctxOf(a),
+        async () =>
+          (
+            await clients.app_user.query(
+              'select count(*)::int as n from audit_events where workspace_id is null',
+            )
+          ).rows,
       );
 
       expect(rows[0].n).toBe(0);
@@ -311,7 +366,10 @@ describe('row level security', () => {
     it('lets the app role write an event without a workspace', async () => {
       await begin(clients.app_user, ctxOf(a));
       try {
-        await insertRowQuietly(clients.app_user, 'audit_events', { action: 'login_failed', workspace_id: null });
+        await insertRowQuietly(clients.app_user, 'audit_events', {
+          action: 'login_failed',
+          workspace_id: null,
+        });
       } finally {
         await rollback(clients.app_user);
       }
@@ -320,7 +378,9 @@ describe('row level security', () => {
     it('blocks update and delete for the app role', async () => {
       await begin(clients.app_user, ctxOf(a));
       try {
-        await expectPermissionDenied(clients.app_user.query("update audit_events set action = 'x'"));
+        await expectPermissionDenied(
+          clients.app_user.query("update audit_events set action = 'x'"),
+        );
       } finally {
         await rollback(clients.app_user);
       }
@@ -335,15 +395,20 @@ describe('row level security', () => {
     it('blocks update and delete even for the table owner', async () => {
       const filtered = await clients.app_migrator.query("update audit_events set action = 'x'");
       expect(filtered.rowCount).toBe(0);
-      await expect(admin.query("update audit_events set action = 'x'")).rejects.toThrow(/append only/);
+      await expect(admin.query("update audit_events set action = 'x'")).rejects.toThrow(
+        /append only/,
+      );
       await expect(admin.query('delete from audit_events')).rejects.toThrow(/append only/);
     });
   });
 
   describe('llm_calls', () => {
     it('shows only the own workspace calls to the api role', async () => {
-      const rows = await inTx(clients.app_user, ctxOf(a), async () =>
-        (await clients.app_user.query('select distinct workspace_id from llm_calls')).rows,
+      const rows = await inTx(
+        clients.app_user,
+        ctxOf(a),
+        async () =>
+          (await clients.app_user.query('select distinct workspace_id from llm_calls')).rows,
       );
 
       expect(rows).toEqual([{ workspace_id: a.workspaceId }]);
@@ -352,7 +417,10 @@ describe('row level security', () => {
     it('lets the worker write a call without a workspace', async () => {
       await begin(clients.app_worker);
       try {
-        await insertRowQuietly(clients.app_worker, 'llm_calls', { ...tenantValues.llm_calls(a), workspace_id: null });
+        await insertRowQuietly(clients.app_worker, 'llm_calls', {
+          ...tenantValues.llm_calls(a),
+          workspace_id: null,
+        });
       } finally {
         await rollback(clients.app_worker);
       }
@@ -361,16 +429,23 @@ describe('row level security', () => {
 
   describe('invites', () => {
     it('finds an invite by token hash without a workspace context', async () => {
-      const { rows: invites } = await admin.query('select token_hash from invites where workspace_id = $1', [
-        a.workspaceId,
-      ]);
+      const { rows: invites } = await admin.query(
+        'select token_hash from invites where workspace_id = $1',
+        [a.workspaceId],
+      );
       const hash = invites[0].token_hash as string;
 
-      const found = await inTx(clients.app_user, undefined, async () =>
-        (await clients.app_user.query('select * from app.find_invite($1)', [hash])).rows,
+      const found = await inTx(
+        clients.app_user,
+        undefined,
+        async () =>
+          (await clients.app_user.query('select * from app.find_invite($1)', [hash])).rows,
       );
-      const missing = await inTx(clients.app_user, undefined, async () =>
-        (await clients.app_user.query('select * from app.find_invite($1)', ['nope'])).rows,
+      const missing = await inTx(
+        clients.app_user,
+        undefined,
+        async () =>
+          (await clients.app_user.query('select * from app.find_invite($1)', ['nope'])).rows,
       );
 
       expect(found).toHaveLength(1);
@@ -379,8 +454,10 @@ describe('row level security', () => {
     });
 
     it('does not expose invites to a plain select without the token', async () => {
-      const rows = await inTx(clients.app_user, undefined, async () =>
-        (await clients.app_user.query('select count(*)::int as n from invites')).rows,
+      const rows = await inTx(
+        clients.app_user,
+        undefined,
+        async () => (await clients.app_user.query('select count(*)::int as n from invites')).rows,
       );
 
       expect(rows[0].n).toBe(0);
@@ -399,16 +476,37 @@ describe('row level security', () => {
       const joined = idOf(await insertRow(admin, 'workspaces', globalValues.workspaces()));
       const stranger = idOf(await insertRow(admin, 'workspaces', globalValues.workspaces()));
       await insertRow(admin, 'memberships', { workspace_id: own, user_id: userId, role: 'owner' });
-      await insertRow(admin, 'memberships', { workspace_id: joined, user_id: userId, role: 'member' });
-      await insertRow(admin, 'memberships', { workspace_id: joined, user_id: other, role: 'owner' });
-      await insertRow(admin, 'memberships', { workspace_id: stranger, user_id: other, role: 'owner' });
+      await insertRow(admin, 'memberships', {
+        workspace_id: joined,
+        user_id: userId,
+        role: 'member',
+      });
+      await insertRow(admin, 'memberships', {
+        workspace_id: joined,
+        user_id: other,
+        role: 'owner',
+      });
+      await insertRow(admin, 'memberships', {
+        workspace_id: stranger,
+        user_id: other,
+        role: 'owner',
+      });
 
       const ctx = { workspaceId: own, userId };
-      const memberships = await inTx(clients.app_user, ctx, async () =>
-        (await clients.app_user.query('select workspace_id, user_id from memberships order by workspace_id')).rows,
+      const memberships = await inTx(
+        clients.app_user,
+        ctx,
+        async () =>
+          (
+            await clients.app_user.query(
+              'select workspace_id, user_id from memberships order by workspace_id',
+            )
+          ).rows,
       );
-      const workspaces = await inTx(clients.app_user, ctx, async () =>
-        (await clients.app_user.query('select id from workspaces')).rows,
+      const workspaces = await inTx(
+        clients.app_user,
+        ctx,
+        async () => (await clients.app_user.query('select id from workspaces')).rows,
       );
 
       expect(memberships.map((row) => row.workspace_id).sort()).toEqual([own, joined].sort());
@@ -422,7 +520,11 @@ describe('row level security', () => {
 
       await inTx(clients.app_user, { workspaceId: id, userId: user }, async () => {
         await insertRow(clients.app_user, 'workspaces', { id, name: 'New', slug: `new-${id}` });
-        await insertRow(clients.app_user, 'memberships', { workspace_id: id, user_id: user, role: 'owner' });
+        await insertRow(clients.app_user, 'memberships', {
+          workspace_id: id,
+          user_id: user,
+          role: 'owner',
+        });
         const { rows } = await clients.app_user.query('select count(*)::int as n from memberships');
         expect(rows[0].n).toBe(1);
       });
@@ -448,7 +550,9 @@ describe('row level security', () => {
       await begin(clients.app_worker, ctxOf(a));
       try {
         await insertRow(clients.app_worker, 'notifications', tenantValues.notifications(a));
-        await expectRlsViolation(insertRow(clients.app_worker, 'notifications', tenantValues.notifications(b)));
+        await expectRlsViolation(
+          insertRow(clients.app_worker, 'notifications', tenantValues.notifications(b)),
+        );
       } finally {
         await rollback(clients.app_worker);
       }
@@ -457,7 +561,9 @@ describe('row level security', () => {
     it('cannot change fan out tables', async () => {
       await begin(clients.app_worker, ctxOf(a));
       try {
-        await expectPermissionDenied(clients.app_worker.query("update company_profiles set name = 'x'"));
+        await expectPermissionDenied(
+          clients.app_worker.query("update company_profiles set name = 'x'"),
+        );
       } finally {
         await rollback(clients.app_worker);
       }
@@ -480,9 +586,13 @@ describe('row level security', () => {
     it('can read but not write tenders', async () => {
       await begin(clients.app_user, ctxOf(a));
       try {
-        const { rows } = await clients.app_user.query('select count(*)::int as n from tender_versions');
+        const { rows } = await clients.app_user.query(
+          'select count(*)::int as n from tender_versions',
+        );
         expect(rows[0].n).toBeGreaterThan(0);
-        await expectPermissionDenied(insertRow(clients.app_user, 'tenders', globalValues.tenders()));
+        await expectPermissionDenied(
+          insertRow(clients.app_user, 'tenders', globalValues.tenders()),
+        );
       } finally {
         await rollback(clients.app_user);
       }
@@ -494,7 +604,9 @@ describe('row level security', () => {
       await expectPermissionDenied(
         insertRow(clients.app_user, 'ingest_sources', globalValues.ingest_sources()),
       );
-      await expectPermissionDenied(insertRow(clients.app_user, 'eval_runs', globalValues.eval_runs()));
+      await expectPermissionDenied(
+        insertRow(clients.app_user, 'eval_runs', globalValues.eval_runs()),
+      );
     });
   });
 
@@ -505,12 +617,20 @@ describe('row level security', () => {
     beforeAll(async () => {
       for (const role of ['viewer', 'member', 'admin'] as const) {
         const userId = idOf(await insertRow(admin, 'users', globalValues.users()));
-        await insertRow(admin, 'memberships', { workspace_id: a.workspaceId, user_id: userId, role });
+        await insertRow(admin, 'memberships', {
+          workspace_id: a.workspaceId,
+          user_id: userId,
+          role,
+        });
         people[role] = userId;
       }
     });
 
-    async function attempt(userId: string, sql: string, values: unknown[] = []): Promise<pg.QueryResult> {
+    async function attempt(
+      userId: string,
+      sql: string,
+      values: unknown[] = [],
+    ): Promise<pg.QueryResult> {
       await begin(clients.app_user, as(userId));
       try {
         return await clients.app_user.query(sql, values);
@@ -545,27 +665,49 @@ describe('row level security', () => {
     });
 
     it('limits workspace updates to owner and admin and deletes to the owner', async () => {
-      expect((await attempt(people.member, "update workspaces set name = 'x' returning id")).rowCount).toBe(0);
-      expect((await attempt(people.admin, "update workspaces set name = 'x' returning id")).rowCount).toBe(1);
+      expect(
+        (await attempt(people.member, "update workspaces set name = 'x' returning id")).rowCount,
+      ).toBe(0);
+      expect(
+        (await attempt(people.admin, "update workspaces set name = 'x' returning id")).rowCount,
+      ).toBe(1);
       expect((await attempt(people.admin, 'delete from workspaces')).rowCount).toBe(0);
       expect((await attempt(a.userId, 'delete from workspaces')).rowCount).toBe(1);
     });
 
     it('limits membership changes to owner and admin and owners to owners', async () => {
       const newcomer = idOf(await insertRow(admin, 'users', globalValues.users()));
-      const addMember = "insert into memberships (workspace_id, user_id, role) values ($1, $2, $3)";
+      const addMember = 'insert into memberships (workspace_id, user_id, role) values ($1, $2, $3)';
 
-      await expectRlsViolation(attempt(people.member, addMember, [a.workspaceId, newcomer, 'member']));
-      await expectRlsViolation(attempt(people.viewer, addMember, [a.workspaceId, newcomer, 'member']));
-      expect((await attempt(people.admin, addMember, [a.workspaceId, newcomer, 'member'])).rowCount).toBe(1);
-      await expectRlsViolation(attempt(people.admin, addMember, [a.workspaceId, newcomer, 'owner']));
-      expect((await attempt(a.userId, addMember, [a.workspaceId, newcomer, 'owner'])).rowCount).toBe(1);
-      expect((await attempt(people.member, "update memberships set role = 'admin'")).rowCount).toBe(0);
+      await expectRlsViolation(
+        attempt(people.member, addMember, [a.workspaceId, newcomer, 'member']),
+      );
+      await expectRlsViolation(
+        attempt(people.viewer, addMember, [a.workspaceId, newcomer, 'member']),
+      );
+      expect(
+        (await attempt(people.admin, addMember, [a.workspaceId, newcomer, 'member'])).rowCount,
+      ).toBe(1);
+      await expectRlsViolation(
+        attempt(people.admin, addMember, [a.workspaceId, newcomer, 'owner']),
+      );
+      expect(
+        (await attempt(a.userId, addMember, [a.workspaceId, newcomer, 'owner'])).rowCount,
+      ).toBe(1);
+      expect((await attempt(people.member, "update memberships set role = 'admin'")).rowCount).toBe(
+        0,
+      );
     });
 
     it('limits invites to owner and admin', async () => {
-      const invite = "insert into invites (workspace_id, email, role, token_hash, invited_by, expires_at) values ($1, $2, 'member', $3, $4, now() + interval '1 day')";
-      const values = (userId: string): unknown[] => [a.workspaceId, `x${randomUUID()}@example.test`, randomUUID(), userId];
+      const invite =
+        "insert into invites (workspace_id, email, role, token_hash, invited_by, expires_at) values ($1, $2, 'member', $3, $4, now() + interval '1 day')";
+      const values = (userId: string): unknown[] => [
+        a.workspaceId,
+        `x${randomUUID()}@example.test`,
+        randomUUID(),
+        userId,
+      ];
 
       await expectRlsViolation(attempt(people.member, invite, values(people.member)));
       expect((await attempt(people.admin, invite, values(people.admin))).rowCount).toBe(1);
@@ -603,7 +745,10 @@ describe('row level security', () => {
       try {
         await clients.app_user.query('select * from app.find_invite($1)', [hash]);
         await clients.app_user.query(join, [a.workspaceId, invitee, 'member']);
-        const accepted = await clients.app_user.query('update invites set accepted_at = now() where token_hash = $1', [hash]);
+        const accepted = await clients.app_user.query(
+          'update invites set accepted_at = now() where token_hash = $1',
+          [hash],
+        );
         expect(accepted.rowCount).toBe(1);
       } finally {
         await rollback(clients.app_user);
@@ -641,16 +786,17 @@ describe('row level security', () => {
     });
 
     it('rejects an alert, chat message and decision pointing at another workspace', async () => {
-      await expectForeignKeyViolation('insert into alerts (workspace_id, user_id, profile_id) values ($1, $2, $3)', [
-        a.workspaceId,
-        a.userId,
-        b.profileId,
-      ]);
+      await expectForeignKeyViolation(
+        'insert into alerts (workspace_id, user_id, profile_id) values ($1, $2, $3)',
+        [a.workspaceId, a.userId, b.profileId],
+      );
       await expectForeignKeyViolation(
         "insert into chat_messages (workspace_id, thread_id, role, content) values ($1, $2, 'user', 'x')",
         [a.workspaceId, b.threadId],
       );
-      await expectForeignKeyViolation('update bid_decisions set profile_version_id = $1', [b.profileVersionId]);
+      await expectForeignKeyViolation('update bid_decisions set profile_version_id = $1', [
+        b.profileVersionId,
+      ]);
     });
   });
 
@@ -661,20 +807,31 @@ describe('row level security', () => {
       await begin(clients.app_user, { workspaceId: a.workspaceId, userId });
       try {
         await clients.app_user.query("update users set name = 'New name' where id = $1", [userId]);
-        await expectPermissionDenied(clients.app_user.query('update users set is_platform_admin = true where id = $1', [userId]));
-      } finally {
-        await rollback(clients.app_user);
-      }
-      await begin(clients.app_user, ctxOf(a));
-      try {
-        await expectPermissionDenied(clients.app_user.query("update users set email = 'x@example.test' where id = $1", [userId]));
+        await expectPermissionDenied(
+          clients.app_user.query('update users set is_platform_admin = true where id = $1', [
+            userId,
+          ]),
+        );
       } finally {
         await rollback(clients.app_user);
       }
       await begin(clients.app_user, ctxOf(a));
       try {
         await expectPermissionDenied(
-          insertRow(clients.app_user, 'users', { ...globalValues.users(), is_platform_admin: true }),
+          clients.app_user.query("update users set email = 'x@example.test' where id = $1", [
+            userId,
+          ]),
+        );
+      } finally {
+        await rollback(clients.app_user);
+      }
+      await begin(clients.app_user, ctxOf(a));
+      try {
+        await expectPermissionDenied(
+          insertRow(clients.app_user, 'users', {
+            ...globalValues.users(),
+            is_platform_admin: true,
+          }),
         );
       } finally {
         await rollback(clients.app_user);
@@ -684,18 +841,32 @@ describe('row level security', () => {
 
   describe('platform admin reads', () => {
     it('shows audit events and llm calls across workspaces to a platform admin only', async () => {
-      const adminId = idOf(await insertRow(admin, 'users', { ...globalValues.users(), is_platform_admin: true }));
+      const adminId = idOf(
+        await insertRow(admin, 'users', { ...globalValues.users(), is_platform_admin: true }),
+      );
       const countAudit = 'select count(*)::int as n from audit_events';
 
-      const asAdmin = await inTx(clients.app_user, { workspaceId: a.workspaceId, userId: adminId }, async () => ({
-        audit: (await clients.app_user.query(countAudit)).rows[0].n as number,
-        global: (await clients.app_user.query('select count(*)::int as n from audit_events where workspace_id is null')).rows[0].n as number,
-        llm: (await clients.app_user.query('select count(*)::int as n from llm_calls')).rows[0].n as number,
-      }));
-      const asOwner = await inTx(clients.app_user, ctxOf(a), async () =>
-        (await clients.app_user.query(countAudit)).rows[0].n as number,
+      const asAdmin = await inTx(
+        clients.app_user,
+        { workspaceId: a.workspaceId, userId: adminId },
+        async () => ({
+          audit: (await clients.app_user.query(countAudit)).rows[0].n as number,
+          global: (
+            await clients.app_user.query(
+              'select count(*)::int as n from audit_events where workspace_id is null',
+            )
+          ).rows[0].n as number,
+          llm: (await clients.app_user.query('select count(*)::int as n from llm_calls')).rows[0]
+            .n as number,
+        }),
       );
-      const total = (await admin.query('select count(*)::int as n from audit_events')).rows[0].n as number;
+      const asOwner = await inTx(
+        clients.app_user,
+        ctxOf(a),
+        async () => (await clients.app_user.query(countAudit)).rows[0].n as number,
+      );
+      const total = (await admin.query('select count(*)::int as n from audit_events')).rows[0]
+        .n as number;
 
       expect(asAdmin.audit).toBe(total);
       expect(asAdmin.global).toBeGreaterThan(0);
@@ -708,9 +879,13 @@ describe('row level security', () => {
     it('lets the worker set an embedding but not other profile fields', async () => {
       await begin(clients.app_worker, ctxOf(a));
       try {
-        const updated = await clients.app_worker.query('update profile_versions set embedding = embedding');
+        const updated = await clients.app_worker.query(
+          'update profile_versions set embedding = embedding',
+        );
         expect(updated.rowCount).toBeGreaterThan(0);
-        await expectPermissionDenied(clients.app_worker.query("update profile_versions set fields = '{}'"));
+        await expectPermissionDenied(
+          clients.app_worker.query("update profile_versions set fields = '{}'"),
+        );
       } finally {
         await rollback(clients.app_worker);
       }
@@ -722,9 +897,14 @@ describe('row level security', () => {
       const db = createTenantClient(urlFor('app_user'));
       try {
         const seen = await db.withWorkspace(ctxOf(a), async (tx) => {
-          const setting = await tx.$queryRaw<{ ws: string }[]>`select current_setting('app.workspace_id') as ws`;
+          const setting = await tx.$queryRaw<
+            { ws: string }[]
+          >`select current_setting('app.workspace_id') as ws`;
           const matches = await tx.match.findMany();
-          return { ws: setting[0]?.ws, matchWorkspaces: [...new Set(matches.map((m) => m.workspaceId))] };
+          return {
+            ws: setting[0]?.ws,
+            matchWorkspaces: [...new Set(matches.map((m) => m.workspaceId))],
+          };
         });
 
         expect(seen).toEqual({ ws: a.workspaceId, matchWorkspaces: [a.workspaceId] });
@@ -741,7 +921,10 @@ describe('row level security', () => {
             const refs = index % 2 === 0 ? a : b;
             return db.withWorkspace(ctxOf(refs), async (tx) => {
               const rows = await tx.pipelineItem.findMany();
-              return { expected: refs.workspaceId, actual: [...new Set(rows.map((r) => r.workspaceId))] };
+              return {
+                expected: refs.workspaceId,
+                actual: [...new Set(rows.map((r) => r.workspaceId))],
+              };
             });
           }),
         );
@@ -770,12 +953,19 @@ describe('row level security', () => {
         await expect(
           db.withWorkspace(ctxOf(a), async (tx) => {
             await tx.comment.create({
-              data: { workspaceId: a.workspaceId, itemId: a.itemId, authorId: a.userId, body: 'temp' },
+              data: {
+                workspaceId: a.workspaceId,
+                itemId: a.itemId,
+                authorId: a.userId,
+                body: 'temp',
+              },
             });
             throw new Error('abort');
           }),
         ).rejects.toThrow('abort');
-        const { rows } = await admin.query("select count(*)::int as n from comments where body = 'temp'");
+        const { rows } = await admin.query(
+          "select count(*)::int as n from comments where body = 'temp'",
+        );
 
         expect(rows[0].n).toBe(0);
       } finally {

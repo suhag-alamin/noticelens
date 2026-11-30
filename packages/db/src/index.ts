@@ -12,3 +12,5 @@ export {
   toVectorLiteral,
 } from './vector';
 export type { ChunkHit, ProfileVersionHit } from './vector';
+export { createAuthClient } from './auth';
+export type { AuthClient } from './auth';
