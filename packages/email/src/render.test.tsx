@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { EmailJob } from '@tenderlens/shared';
 import { renderEmail } from './render';
 
+const EM_DASH = String.fromCodePoint(0x2014);
 const URL_WITH_TOKEN = 'https://app.example.com/verify-email?token=abc123';
 
 const jobs: Record<EmailJob['template'], EmailJob> = {
@@ -75,7 +76,7 @@ describe('renderEmail', () => {
     for (const job of Object.values(jobs)) {
       const rendered = await renderEmail(job);
 
-      expect(rendered.subject + rendered.html + rendered.text).not.toContain('—');
+      expect(rendered.subject + rendered.html + rendered.text).not.toContain(EM_DASH);
     }
   });
 

@@ -4,6 +4,12 @@ import { resolveScreenState, type StateSearchParams } from '@/lib/force-state';
 
 export const metadata: Metadata = { title: 'Reset password' };
 
-export default async function Page({ searchParams }: { searchParams: Promise<StateSearchParams> }) {
-  return <ResetPasswordForm forced={resolveScreenState(await searchParams)} />;
+interface ResetSearchParams extends StateSearchParams {
+  token?: string | string[] | undefined;
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<ResetSearchParams> }) {
+  const params = await searchParams;
+  const token = Array.isArray(params.token) ? params.token[0] : params.token;
+  return <ResetPasswordForm forced={resolveScreenState(params)} token={token} />;
 }

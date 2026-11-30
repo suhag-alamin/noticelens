@@ -6,10 +6,12 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  backupCodeSchema,
   forgotPasswordSchema,
   inviteAcceptSchema,
   resetPasswordSchema,
   twoFactorSchema,
+  type BackupCodeInput,
   type ForgotPasswordInput,
   type InviteAcceptInput,
   type ResetPasswordInput,
@@ -20,13 +22,18 @@ import { Field, fieldAria } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import type { ScreenState } from '@/lib/force-state';
 import { AuthHeading } from './auth-shell';
-import { FormError, PasswordInput, SubmitButton, useForcedFormState, wait } from './auth-parts';
-
-const PASSWORD_HINT = 'At least 10 characters with a letter and a number.';
-const EXPIRED_CODE = '000000';
+import { authApi } from '@/lib/api/auth';
+import {
+  FormError,
+  PASSWORD_HINT,
+  PasswordInput,
+  SubmitButton,
+  useForcedFormState,
+  wait,
+} from './auth-parts';
 
 export function ForgotPasswordForm({ forced }: { forced: ScreenState | null }) {
-  const { isLoading, error, setIsSubmitting, setError } = useForcedFormState(forced);
+  const { isLoading, error, requestId, setIsSubmitting, fail, clear } = useForcedFormState(forced);
   const [sentTo, setSentTo] = React.useState<string | null>(null);
   const {
     register,
@@ -35,11 +42,16 @@ export function ForgotPasswordForm({ forced }: { forced: ScreenState | null }) {
   } = useForm<ForgotPasswordInput>({ resolver: zodResolver(forgotPasswordSchema) });
 
   const onSubmit = async (values: ForgotPasswordInput) => {
-    setError(null);
+    clear();
     setIsSubmitting(true);
-    await wait();
-    setIsSubmitting(false);
-    setSentTo(values.email);
+    try {
+      await authApi.requestPasswordReset(values.email);
+      setSentTo(values.email);
+    } catch (cause) {
+      fail(cause);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (sentTo) {
@@ -47,7 +59,7 @@ export function ForgotPasswordForm({ forced }: { forced: ScreenState | null }) {
       <>
         <AuthHeading
           title="Check your email"
-          description={`If an account exists for ${sentTo}, we sent a reset link. It is valid for 1 hour.`}
+          description={`If an account exists for ${sentTo}, we sent a reset link. It is valid for 30 minutes.`}
         />
         <Link
           href="/login"
@@ -66,7 +78,7 @@ export function ForgotPasswordForm({ forced }: { forced: ScreenState | null }) {
         description="Enter your email and we will send a reset link."
       />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-        {error ? <FormError message={error} /> : null}
+        {error ? <FormError message={error} requestId={requestId} /> : null}
         <Field id="fp-email" label="Email" error={errors.email?.message}>
           <Input
             type="email"
@@ -89,21 +101,36 @@ export function ForgotPasswordForm({ forced }: { forced: ScreenState | null }) {
   );
 }
 
-export function ResetPasswordForm({ forced }: { forced: ScreenState | null }) {
+export function ResetPasswordForm({
+  forced,
+  token,
+}: {
+  forced: ScreenState | null;
+  token: string | undefined;
+}) {
   const router = useRouter();
-  const { isLoading, error, setIsSubmitting, setError } = useForcedFormState(forced);
+  const { isLoading, error, requestId, setIsSubmitting, fail, clear } = useForcedFormState(forced);
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<ResetPasswordInput>({ resolver: zodResolver(resetPasswordSchema) });
 
-  const onSubmit = async () => {
-    setError(null);
+  const onSubmit = async (values: ResetPasswordInput) => {
+    clear();
+    if (!token) {
+      fail(new Error('missing token'));
+      return;
+    }
     setIsSubmitting(true);
-    await wait();
-    setIsSubmitting(false);
-    router.push('/login');
+    try {
+      await authApi.resetPassword({ newPassword: values.password, token });
+      router.push('/login?reset=1');
+    } catch (cause) {
+      fail(cause);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -113,7 +140,10 @@ export function ResetPasswordForm({ forced }: { forced: ScreenState | null }) {
         description="You will be signed out on all other devices."
       />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-        {error ? <FormError message={error} /> : null}
+        {error ? <FormError message={error} requestId={requestId} /> : null}
+        {token ? null : (
+          <FormError message="This reset link is incomplete. Request a new one from the log in page." />
+        )}
         <Field
           id="rp-password"
           label="New password"
@@ -141,59 +171,115 @@ export function ResetPasswordForm({ forced }: { forced: ScreenState | null }) {
   );
 }
 
-export function TwoFactorForm({ forced }: { forced: ScreenState | null }) {
+export function TwoFactorForm({
+  forced,
+  returnTo,
+}: {
+  forced: ScreenState | null;
+  returnTo: string;
+}) {
   const router = useRouter();
-  const { isLoading, error, setIsSubmitting, setError } = useForcedFormState(forced);
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<TwoFactorInput>({ resolver: zodResolver(twoFactorSchema) });
+  const { isLoading, error, requestId, setIsSubmitting, fail, clear } = useForcedFormState(forced);
+  const [useBackupCode, setUseBackupCode] = React.useState(false);
+  const codeForm = useForm<TwoFactorInput>({ resolver: zodResolver(twoFactorSchema) });
+  const backupForm = useForm<BackupCodeInput>({ resolver: zodResolver(backupCodeSchema) });
 
-  const onSubmit = async (values: TwoFactorInput) => {
-    setError(null);
+  const finish = async (verify: () => Promise<unknown>) => {
+    clear();
     setIsSubmitting(true);
-    await wait();
-    setIsSubmitting(false);
-    if (values.code === EXPIRED_CODE) {
-      setError('That code is not valid or has expired. Enter the newest code.');
-      return;
+    try {
+      await verify();
+      router.push(returnTo);
+      router.refresh();
+    } catch (cause) {
+      fail(cause);
+    } finally {
+      setIsSubmitting(false);
     }
-    router.push('/app');
   };
 
   return (
     <>
       <AuthHeading
         title="Two-factor authentication"
-        description="Enter the 6-digit code from your authenticator app."
+        description={
+          useBackupCode
+            ? 'Enter one of your backup codes. Each code works once.'
+            : 'Enter the 6-digit code from your authenticator app.'
+        }
       />
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-        {error ? <FormError message={error} /> : null}
-        <Field id="tf-code" label="Authentication code" error={errors.code?.message}>
-          <Input
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            className="text-center font-mono text-lg tracking-[0.4em]"
-            {...fieldAria('tf-code', errors.code?.message)}
-            {...register('code')}
-          />
-        </Field>
-        <SubmitButton isLoading={isLoading} loadingLabel="Verifying">
-          Verify and continue
-        </SubmitButton>
+      {useBackupCode ? (
+        <form
+          onSubmit={backupForm.handleSubmit((values) =>
+            finish(() => authApi.verifyBackupCode(values.code)),
+          )}
+          noValidate
+          className="flex flex-col gap-4"
+        >
+          {error ? <FormError message={error} requestId={requestId} /> : null}
+          <Field
+            id="tf-backup"
+            label="Backup code"
+            error={backupForm.formState.errors.code?.message}
+          >
+            <Input
+              autoComplete="off"
+              className="font-mono"
+              {...fieldAria('tf-backup', backupForm.formState.errors.code?.message)}
+              {...backupForm.register('code')}
+            />
+          </Field>
+          <SubmitButton isLoading={isLoading} loadingLabel="Verifying">
+            Verify and continue
+          </SubmitButton>
+        </form>
+      ) : (
+        <form
+          onSubmit={codeForm.handleSubmit((values) =>
+            finish(() => authApi.verifyTotp(values.code)),
+          )}
+          noValidate
+          className="flex flex-col gap-4"
+        >
+          {error ? <FormError message={error} requestId={requestId} /> : null}
+          <Field
+            id="tf-code"
+            label="Authentication code"
+            error={codeForm.formState.errors.code?.message}
+          >
+            <Input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              className="text-center font-mono text-lg tracking-[0.4em]"
+              {...fieldAria('tf-code', codeForm.formState.errors.code?.message)}
+              {...codeForm.register('code')}
+            />
+          </Field>
+          <SubmitButton isLoading={isLoading} loadingLabel="Verifying">
+            Verify and continue
+          </SubmitButton>
+        </form>
+      )}
+      <div className="mt-4 flex flex-col gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => setUseBackupCode((current) => !current)}
+        >
+          {useBackupCode ? 'Use an authenticator code' : 'Use a backup code'}
+        </Button>
         <Button type="button" variant="ghost" onClick={() => router.push('/login')}>
           Use a different account
         </Button>
-      </form>
+      </div>
     </>
   );
 }
 
 export function InviteForm({ forced, token }: { forced: ScreenState | null; token: string }) {
   const router = useRouter();
-  const { isLoading, error, setIsSubmitting, setError } = useForcedFormState(forced);
+  const { isLoading, error, requestId, setIsSubmitting, clear } = useForcedFormState(forced);
   const {
     register,
     handleSubmit,
@@ -219,7 +305,7 @@ export function InviteForm({ forced, token }: { forced: ScreenState | null; toke
   }
 
   const onSubmit = async () => {
-    setError(null);
+    clear();
     setIsSubmitting(true);
     await wait();
     setIsSubmitting(false);
@@ -233,7 +319,7 @@ export function InviteForm({ forced, token }: { forced: ScreenState | null; toke
         description="Jonas Weber invited you as a member. Create your account to accept."
       />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-        {error ? <FormError message={error} /> : null}
+        {error ? <FormError message={error} requestId={requestId} /> : null}
         <Field id="iv-name" label="Full name" error={errors.name?.message}>
           <Input
             autoComplete="name"

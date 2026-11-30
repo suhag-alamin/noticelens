@@ -13,13 +13,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ScreenState } from '@/lib/force-state';
 import { AuthHeading } from './auth-shell';
-import { FormError, PasswordInput, SubmitButton, useForcedFormState, wait } from './auth-parts';
-
-const TAKEN_EMAIL = 'taken@example.com';
+import { authApi } from '@/lib/api/auth';
+import {
+  FormError,
+  PASSWORD_HINT,
+  PasswordInput,
+  SubmitButton,
+  useForcedFormState,
+} from './auth-parts';
 
 export function SignupForm({ forced }: { forced: ScreenState | null }) {
   const router = useRouter();
-  const { isLoading, error, setIsSubmitting, setError } = useForcedFormState(forced);
+  const { isLoading, error, requestId, setIsSubmitting, fail, clear } = useForcedFormState(forced);
   const {
     register,
     control,
@@ -31,28 +36,35 @@ export function SignupForm({ forced }: { forced: ScreenState | null }) {
   });
 
   const onSubmit = async (values: SignupInput) => {
-    setError(null);
+    clear();
     setIsSubmitting(true);
-    await wait();
-    setIsSubmitting(false);
-    if (values.email === TAKEN_EMAIL) {
-      setError('An account with this email already exists. Log in instead.');
-      return;
+    try {
+      await authApi.signUp({ name: values.name, email: values.email, password: values.password });
+      router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
+    } catch (cause) {
+      fail(cause);
+    } finally {
+      setIsSubmitting(false);
     }
-    router.push('/verify-email');
+  };
+
+  const signUpWithGoogle = async () => {
+    clear();
+    try {
+      const url = await authApi.signInWithGoogle('/app');
+      if (url?.startsWith('https://')) window.location.assign(url);
+      else throw new Error('Google sign-in is not available.');
+    } catch (cause) {
+      fail(cause);
+    }
   };
 
   return (
     <>
       <AuthHeading title="Create your account" description="Free plan, no card needed." />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-        {error ? <FormError message={error} /> : null}
-        <Button
-          type="button"
-          variant="secondary"
-          size="lg"
-          onClick={() => router.push('/onboarding')}
-        >
+        {error ? <FormError message={error} requestId={requestId} /> : null}
+        <Button type="button" variant="secondary" size="lg" onClick={signUpWithGoogle}>
           Sign up with Google
         </Button>
         <p className="text-center text-sm text-ink-muted">or use your email</p>
@@ -75,7 +87,7 @@ export function SignupForm({ forced }: { forced: ScreenState | null }) {
           id="su-password"
           label="Password"
           error={errors.password?.message}
-          hint="At least 10 characters with a letter and a number."
+          hint={PASSWORD_HINT}
         >
           <PasswordInput
             autoComplete="new-password"

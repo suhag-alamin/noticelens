@@ -25,3 +25,6 @@ test-results/
 
 # generated prisma client
 packages/db/src/generated/
+
+# e2e sessions
+apps/web/e2e/.auth/

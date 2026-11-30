@@ -9,15 +9,21 @@ import { loginSchema, type LoginInput } from '@tenderlens/shared';
 import { Button } from '@/components/ui/button';
 import { Field, fieldAria } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { authApi } from '@/lib/api/auth';
+import { ApiClientError } from '@/lib/api/client';
 import type { ScreenState } from '@/lib/force-state';
 import { AuthHeading } from './auth-shell';
-import { FormError, PasswordInput, SubmitButton, useForcedFormState, wait } from './auth-parts';
+import { FormError, PasswordInput, SubmitButton, useForcedFormState } from './auth-parts';
 
-const WRONG_PASSWORD = 'wrong';
+interface LoginFormProps {
+  forced: ScreenState | null;
+  returnTo: string;
+  notice?: string | undefined;
+}
 
-export function LoginForm({ forced }: { forced: ScreenState | null }) {
+export function LoginForm({ forced, returnTo, notice }: LoginFormProps) {
   const router = useRouter();
-  const { isLoading, error, setIsSubmitting, setError } = useForcedFormState(forced);
+  const { isLoading, error, requestId, setIsSubmitting, fail, clear } = useForcedFormState(forced);
   const {
     register,
     handleSubmit,
@@ -25,23 +31,51 @@ export function LoginForm({ forced }: { forced: ScreenState | null }) {
   } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
 
   const onSubmit = async (values: LoginInput) => {
-    setError(null);
+    clear();
     setIsSubmitting(true);
-    await wait();
-    setIsSubmitting(false);
-    if (values.password === WRONG_PASSWORD) {
-      setError('Email or password is incorrect.');
-      return;
+    try {
+      const result = await authApi.signIn(values);
+      const next = result?.twoFactorRedirect
+        ? `/2fa?returnTo=${encodeURIComponent(returnTo)}`
+        : returnTo;
+      router.push(next);
+      router.refresh();
+    } catch (cause) {
+      if (cause instanceof ApiClientError && cause.code === 'EMAIL_NOT_VERIFIED') {
+        router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
+        return;
+      }
+      fail(cause);
+    } finally {
+      setIsSubmitting(false);
     }
-    router.push(values.email.includes('2fa') ? '/2fa' : '/app');
+  };
+
+  const continueWithGoogle = async () => {
+    clear();
+    try {
+      const url = await authApi.signInWithGoogle(returnTo);
+      if (url?.startsWith('https://')) window.location.assign(url);
+      else throw new Error('Google sign-in is not available.');
+    } catch (cause) {
+      fail(cause);
+    }
   };
 
   return (
     <>
       <AuthHeading title="Log in" description="Welcome back. Pick up where you left off." />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-        {error ? <FormError message={error} /> : null}
-        <Button type="button" variant="secondary" size="lg" onClick={() => router.push('/app')}>
+        {notice ? (
+          <p
+            role="status"
+            className="rounded-lg border border-border bg-surface-raised p-3 text-sm"
+          >
+            {notice}
+          </p>
+        ) : null}
+        {error ? <FormError message={error} requestId={requestId} /> : null}
+        <Button type="button" variant="secondary" size="lg" onClick={continueWithGoogle}>
           Continue with Google
         </Button>
         <p className="text-center text-sm text-ink-muted">or use your email</p>
@@ -74,10 +108,6 @@ export function LoginForm({ forced }: { forced: ScreenState | null }) {
           <Link href="/signup" className="text-accent underline underline-offset-4">
             Start free
           </Link>
-        </p>
-        <p className="text-center text-xs text-ink-muted">
-          Demo tip: use the password &quot;wrong&quot; to see the error state, or an email
-          containing &quot;2fa&quot; for the 2FA step.
         </p>
       </form>
     </>

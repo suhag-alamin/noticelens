@@ -1,19 +1,20 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { resetPasswordSchema } from '@tenderlens/shared';
-import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { PASSWORD_HINT } from '@/components/auth/auth-parts';
+import { Button } from '@/components/ui/button';
 import { Field, fieldAria } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
-import { formatRelative } from '@/lib/format';
-import { SESSIONS } from '@/lib/mock/workspace';
+import { authApi } from '@/lib/api/auth';
+import { describeAuthError } from '@/lib/api/auth-errors';
+import { SessionsCard } from './sessions-card';
 import { SettingsCard } from './settings-screen';
+import { TwoFactorCard } from './two-factor-card';
 
 const changePasswordSchema = z.intersection(
   z.object({ current: z.string().min(1, 'Enter your current password.') }),
@@ -21,10 +22,9 @@ const changePasswordSchema = z.intersection(
 );
 type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
-export function SecuritySettings() {
+function PasswordCard() {
   const { toast } = useToast();
-  const [sessions, setSessions] = React.useState(SESSIONS);
-  const [is2faOn, setIs2faOn] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -32,113 +32,80 @@ export function SecuritySettings() {
     formState: { errors, isSubmitting },
   } = useForm<ChangePasswordInput>({ resolver: zodResolver(changePasswordSchema) });
 
-  const onSubmit = async () => {
-    await new Promise((resolve) => window.setTimeout(resolve, 500));
-    reset();
-    toast({
-      title: 'Password changed',
-      description: 'Other sessions were signed out.',
-      tone: 'success',
-    });
+  const onSubmit = async (values: ChangePasswordInput) => {
+    setError(null);
+    try {
+      await authApi.changePassword({
+        currentPassword: values.current,
+        newPassword: values.password,
+      });
+      reset();
+      toast({
+        title: 'Password changed',
+        description: 'Other sessions were signed out.',
+        tone: 'success',
+      });
+    } catch (cause) {
+      setError(describeAuthError(cause));
+    }
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <SettingsCard title="Password">
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex max-w-md flex-col gap-4">
-          <Field id="sec-current" label="Current password" error={errors.current?.message}>
-            <Input
-              type="password"
-              autoComplete="current-password"
-              {...fieldAria('sec-current', errors.current?.message)}
-              {...register('current')}
-            />
-          </Field>
-          <Field
-            id="sec-new"
-            label="New password"
-            error={errors.password?.message}
-            hint="At least 10 characters with a letter and a number."
-          >
-            <Input
-              type="password"
-              autoComplete="new-password"
-              {...fieldAria('sec-new', errors.password?.message, 'hint')}
-              {...register('password')}
-            />
-          </Field>
-          <Field id="sec-confirm" label="Repeat new password" error={errors.confirm?.message}>
-            <Input
-              type="password"
-              autoComplete="new-password"
-              {...fieldAria('sec-confirm', errors.confirm?.message)}
-              {...register('confirm')}
-            />
-          </Field>
-          <Button type="submit" className="self-start" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving' : 'Change password'}
-          </Button>
-        </form>
-      </SettingsCard>
-      <SettingsCard
-        title="Two-factor authentication"
-        description="Use an authenticator app for a second sign-in step."
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-base">
-            Status:{' '}
-            <Badge variant={is2faOn ? 'success' : 'warning'}>{is2faOn ? 'On' : 'Off'}</Badge>
+    <SettingsCard title="Password">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex max-w-md flex-col gap-4">
+        {error ? (
+          <p role="alert" className="text-sm text-danger">
+            {error}
           </p>
-          {is2faOn ? (
-            <Button variant="secondary" onClick={() => setIs2faOn(false)}>
-              Turn off
-            </Button>
-          ) : (
-            <Link
-              href="/2fa"
-              onClick={() => setIs2faOn(true)}
-              className={buttonVariants({ variant: 'primary' })}
-            >
-              Set up
-            </Link>
-          )}
-        </div>
-      </SettingsCard>
-      <SettingsCard title="Active sessions">
-        <ul className="flex flex-col divide-y divide-border">
-          {sessions.map((session) => (
-            <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div>
-                <p className="text-base">
-                  {session.device}{' '}
-                  {session.isCurrent ? <Badge variant="accent">This device</Badge> : null}
-                </p>
-                <p className="text-sm text-ink-muted">
-                  {session.location}, {formatRelative(session.lastActiveAt)}
-                </p>
-              </div>
-              {session.isCurrent ? null : (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() =>
-                    setSessions((current) => current.filter((entry) => entry.id !== session.id))
-                  }
-                >
-                  Revoke<span className="sr-only"> {session.device}</span>
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-        <Button
-          variant="danger"
-          className="mt-4"
-          onClick={() => setSessions((current) => current.filter((entry) => entry.isCurrent))}
+        ) : null}
+        <Field id="sec-current" label="Current password" error={errors.current?.message}>
+          <Input
+            type="password"
+            autoComplete="current-password"
+            {...fieldAria('sec-current', errors.current?.message)}
+            {...register('current')}
+          />
+        </Field>
+        <Field
+          id="sec-new"
+          label="New password"
+          error={errors.password?.message}
+          hint={PASSWORD_HINT}
         >
-          Sign out everywhere else
+          <Input
+            type="password"
+            autoComplete="new-password"
+            {...fieldAria('sec-new', errors.password?.message, 'hint')}
+            {...register('password')}
+          />
+        </Field>
+        <Field id="sec-confirm" label="Repeat new password" error={errors.confirm?.message}>
+          <Input
+            type="password"
+            autoComplete="new-password"
+            {...fieldAria('sec-confirm', errors.confirm?.message)}
+            {...register('confirm')}
+          />
+        </Field>
+        <Button type="submit" className="self-start" disabled={isSubmitting}>
+          {isSubmitting ? 'Saving' : 'Change password'}
         </Button>
-      </SettingsCard>
+      </form>
+    </SettingsCard>
+  );
+}
+
+export function SecuritySettings({ requireTwoFactor = false }: { requireTwoFactor?: boolean }) {
+  return (
+    <div className="flex flex-col gap-4">
+      {requireTwoFactor ? (
+        <p role="status" className="rounded-lg border border-border bg-surface-raised p-3 text-sm">
+          Platform admins must turn on two-factor authentication before opening admin pages.
+        </p>
+      ) : null}
+      <PasswordCard />
+      <TwoFactorCard />
+      <SessionsCard />
     </div>
   );
 }
