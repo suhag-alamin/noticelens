@@ -5,6 +5,7 @@ import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fa
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { Logger } from 'pino';
 import { AppModule } from './app.module';
+import { AuthHttp } from './auth/auth.module';
 import type { Env } from './config/env';
 import { PinoLoggerService, resolveRequestId } from './logger/logger';
 import { MetricsService } from './metrics/metrics.service';
@@ -53,6 +54,8 @@ export function configureApp(app: NestFastifyApplication, env: Env): void {
       reply.elapsedTime / 1000,
     );
   });
+
+  app.get(AuthHttp).register(fastify);
 
   if (env.NODE_ENV === 'development') {
     const document = SwaggerModule.createDocument(

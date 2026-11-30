@@ -4,6 +4,8 @@ import { ConfigError, loadEnv } from './env';
 const valid = {
   DATABASE_URL: 'postgresql://app_user:pw@localhost:5432/tenderlens',
   REDIS_URL: 'redis://localhost:6379',
+  APP_URL: 'http://localhost:3000',
+  BETTER_AUTH_SECRET: 'x'.repeat(32),
 };
 
 describe('loadEnv', () => {
@@ -47,5 +49,28 @@ describe('loadEnv', () => {
 
   it('rejects an unknown log level', () => {
     expect(() => loadEnv({ ...valid, LOG_LEVEL: 'loud' })).toThrow(ConfigError);
+  });
+
+  it('refuses to start without an app url or auth secret', () => {
+    expect(() => loadEnv({ ...valid, APP_URL: undefined })).toThrow(/APP_URL/);
+    expect(() => loadEnv({ ...valid, BETTER_AUTH_SECRET: undefined })).toThrow(
+      /BETTER_AUTH_SECRET/,
+    );
+  });
+
+  it('rejects a short auth secret', () => {
+    expect(() => loadEnv({ ...valid, BETTER_AUTH_SECRET: 'short' })).toThrow(/BETTER_AUTH_SECRET/);
+  });
+
+  it('requires google credentials as a pair', () => {
+    expect(() => loadEnv({ ...valid, GOOGLE_CLIENT_ID: 'id' })).toThrow(/GOOGLE_CLIENT_SECRET/);
+    expect(loadEnv({ ...valid, GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 's' })).toMatchObject({
+      GOOGLE_CLIENT_ID: 'id',
+    });
+    expect(loadEnv(valid).GOOGLE_CLIENT_ID).toBeUndefined();
+  });
+
+  it('defaults the queue prefix', () => {
+    expect(loadEnv(valid).QUEUE_PREFIX).toBe('tenderlens');
   });
 });

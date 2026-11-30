@@ -3,6 +3,7 @@ import { APP_FILTER } from '@nestjs/core';
 import type { Logger } from 'pino';
 import { ConfigModule } from './config/config.module';
 import type { Env } from './config/env';
+import { AuthModule } from './auth/auth.module';
 import { AllExceptionsFilter } from './errors/all-exceptions.filter';
 import { HealthModule } from './health/health.module';
 import { InfraModule } from './infra/infra.module';
@@ -20,6 +21,7 @@ export class AppModule {
         InfraModule,
         MetricsModule,
         HealthModule,
+        AuthModule,
       ],
       providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
     };

@@ -41,3 +41,23 @@ export const jobKeySchema = z
 
 export const jobPayloadSchema = z.object({ jobKey: jobKeySchema });
 export type JobPayload = z.infer<typeof jobPayloadSchema>;
+
+const KEEP_COMPLETED = { age: 60 * 60, count: 1_000 } as const;
+const KEEP_FAILED = { age: 7 * 24 * 60 * 60 } as const;
+
+export interface DefaultJobOptions {
+  attempts: number;
+  backoff?: { type: 'exponential'; delay: number };
+  removeOnComplete: { age: number; count: number };
+  removeOnFail: { age: number };
+}
+
+export function defaultJobOptions(name: QueueName): DefaultJobOptions {
+  const { attempts, backoffDelayMs } = QUEUE_CONFIG[name];
+  return {
+    attempts,
+    ...(attempts > 1 ? { backoff: { type: 'exponential' as const, delay: backoffDelayMs } } : {}),
+    removeOnComplete: { ...KEEP_COMPLETED },
+    removeOnFail: { ...KEEP_FAILED },
+  };
+}

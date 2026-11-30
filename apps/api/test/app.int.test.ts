@@ -41,6 +41,8 @@ async function boot(overrides: Record<string, string> = {}): Promise<Booted> {
     NODE_ENV: 'test',
     DATABASE_URL: database.url,
     REDIS_URL: infra.redisUrl,
+    APP_URL: 'http://localhost:3000',
+    BETTER_AUTH_SECRET: 'integration-test-secret-integration-test-secret',
     METRICS_PORT: '0',
     LOG_LEVEL: 'silent',
     ...overrides,
