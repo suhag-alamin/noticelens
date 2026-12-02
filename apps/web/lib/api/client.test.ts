@@ -173,4 +173,16 @@ describe('api client', () => {
 
     expect(await client.post('/api/auth/sign-out')).toBeNull();
   });
+  it.each([
+    ['patch', 'PATCH'],
+    ['delete', 'DELETE'],
+  ] as const)('sends %s with a csrf header', async (method, verb) => {
+    const { client, calls } = clientWith([{ status: 204 }], 'token-1');
+
+    const result = await client[method]('/api/v1/w/1');
+
+    expect(result).toBeNull();
+    expect(calls[0]?.init.method).toBe(verb);
+    expect(new Headers(calls[0]?.init.headers).get('x-csrf-token')).toBe('token-1');
+  });
 });

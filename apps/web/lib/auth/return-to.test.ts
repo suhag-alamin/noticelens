@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_RETURN_TO, buildLoginUrl, safeReturnTo } from './return-to';
 
 describe('safeReturnTo', () => {
-  it.each(['/app', '/app/tenders?x=1', '/admin/users', '/app/settings/security#top'])(
+  it.each([
+    '/app',
+    '/app/tenders?x=1',
+    '/admin/users',
+    '/app/settings/security#top',
+    '/invite/abc-DEF_123',
+  ])(
     'keeps %s',
     (value) => {
       expect(safeReturnTo(value)).toBe(value);
@@ -20,6 +26,8 @@ describe('safeReturnTo', () => {
     '',
     'app',
     '/appx',
+    '/invitex',
+    '/invite/../app',
     '/app\n/x',
     '/app%0d%0aSet-Cookie:x=1',
   ])('rejects %j', (value) => {

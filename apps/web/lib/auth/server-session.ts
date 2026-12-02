@@ -2,7 +2,11 @@ import { cookies, headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import type { SessionUser } from '@/lib/api/auth';
 import { buildLoginUrl, safeReturnTo } from './return-to';
-import { type SessionStatus, classifySessionResponse } from './session-status';
+import {
+  type SessionMembership,
+  type SessionStatus,
+  classifySessionResponse,
+} from './session-status';
 
 const API_URL = process.env['API_URL'] ?? 'http://localhost:4000';
 const SESSION_TIMEOUT_MS = 5_000;
@@ -53,8 +57,23 @@ async function resolveUser(
   }
 }
 
+export interface RequiredSession {
+  user: SessionUser;
+  memberships: SessionMembership[];
+}
+
+export async function requireSession(): Promise<RequiredSession> {
+  const result = await fetchSession('/api/v1/me');
+  const user = await resolveUser(result, { twoFactorSetupRedirect: false });
+  return { user, memberships: result.status === 'ok' ? result.memberships : [] };
+}
+
 export async function requireUser(): Promise<SessionUser> {
-  return resolveUser(await fetchSession('/api/v1/me'), { twoFactorSetupRedirect: false });
+  return (await requireSession()).user;
+}
+
+export async function fetchOptionalSession(): Promise<SessionStatus> {
+  return fetchSession('/api/v1/me');
 }
 
 export async function requirePlatformAdmin(): Promise<SessionUser> {

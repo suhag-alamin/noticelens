@@ -1,6 +1,6 @@
 export const DEFAULT_RETURN_TO = '/app';
 
-const ALLOWED_ROOTS = ['/app', '/admin'];
+const ALLOWED_ROOTS = ['/app', '/admin', '/invite'];
 const MAX_CONTROL_CODE = 0x1f;
 const DELETE_CODE = 0x7f;
 

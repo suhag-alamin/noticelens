@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Check, ChevronsUpDown, Plus } from 'lucide-react';
 import {
   DropdownMenu,
@@ -11,38 +11,52 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { WORKSPACES } from '@/lib/mock/workspace';
+import { useWorkspace } from '@/components/app/workspace-context';
+import { selectWorkspace } from '@/lib/workspace/actions';
+import { CreateWorkspaceDialog } from './create-workspace-dialog';
 
 export function WorkspaceSwitcher() {
-  const [activeId, setActiveId] = React.useState('w1');
-  const active = WORKSPACES.find((workspace) => workspace.id === activeId) ?? WORKSPACES[0];
+  const router = useRouter();
+  const { current, memberships } = useWorkspace();
+  const [isCreating, setIsCreating] = React.useState(false);
+
+  const choose = async (workspaceId: string) => {
+    if (workspaceId === current.workspaceId) return;
+    await selectWorkspace(workspaceId);
+    router.refresh();
+  };
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className="flex h-11 w-full items-center justify-between gap-2 rounded border border-border-strong bg-surface-raised px-3 text-left text-sm font-semibold">
-        <span className="truncate">
-          <span className="sr-only">Workspace: </span>
-          {active?.name}
-        </span>
-        <ChevronsUpDown className="size-4 shrink-0 text-ink-muted" aria-hidden />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-60">
-        <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
-        {WORKSPACES.map((workspace) => (
-          <DropdownMenuItem key={workspace.id} onSelect={() => setActiveId(workspace.id)}>
-            <span className="flex-1 truncate">{workspace.name}</span>
-            <span className="text-xs text-ink-muted capitalize">{workspace.plan}</span>
-            {workspace.id === activeId ? (
-              <Check className="size-4 text-accent" aria-hidden />
-            ) : null}
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/onboarding">
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger className="flex h-11 w-full items-center justify-between gap-2 rounded border border-border-strong bg-surface-raised px-3 text-left text-sm font-semibold">
+          <span className="truncate">
+            <span className="sr-only">Workspace: </span>
+            {current.workspace.name}
+          </span>
+          <ChevronsUpDown className="size-4 shrink-0 text-ink-muted" aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-60">
+          <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
+          {memberships.map((membership) => (
+            <DropdownMenuItem
+              key={membership.workspaceId}
+              onSelect={() => void choose(membership.workspaceId)}
+            >
+              <span className="flex-1 truncate">{membership.workspace.name}</span>
+              <span className="text-xs text-ink-muted capitalize">{membership.role}</span>
+              {membership.workspaceId === current.workspaceId ? (
+                <Check className="size-4 text-accent" aria-hidden />
+              ) : null}
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => setIsCreating(true)}>
             <Plus className="size-4" aria-hidden /> Create workspace
-          </Link>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <CreateWorkspaceDialog open={isCreating} onOpenChange={setIsCreating} />
+    </>
   );
 }

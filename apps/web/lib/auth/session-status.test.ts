@@ -12,7 +12,30 @@ const user = {
 
 describe('classifySessionResponse', () => {
   it('returns the user for a successful response', () => {
-    expect(classifySessionResponse(200, { user })).toEqual({ status: 'ok', user });
+    expect(classifySessionResponse(200, { user })).toEqual({
+      status: 'ok',
+      user,
+      memberships: [],
+    });
+  });
+
+  it('parses memberships and drops malformed entries', () => {
+    const body = {
+      user,
+      memberships: [
+        { workspaceId: 'w1', role: 'owner', workspace: { name: 'Nordlicht', slug: 'nordlicht' } },
+        { workspaceId: 'w2', role: 'root', workspace: { name: 'Bad', slug: 'bad' } },
+        { role: 'member' },
+      ],
+    };
+
+    expect(classifySessionResponse(200, body)).toEqual({
+      status: 'ok',
+      user,
+      memberships: [
+        { workspaceId: 'w1', role: 'owner', workspace: { name: 'Nordlicht', slug: 'nordlicht' } },
+      ],
+    });
   });
 
   it('maps a 401 to unauthenticated', () => {

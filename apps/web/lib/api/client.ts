@@ -101,6 +101,8 @@ export function createApiClient(options: ApiClientOptions = {}) {
   return {
     get: <T = unknown>(path: string) => request<T>('GET', path),
     post: <T = unknown>(path: string, body?: unknown) => request<T>('POST', path, body),
+    patch: <T = unknown>(path: string, body?: unknown) => request<T>('PATCH', path, body),
+    delete: <T = unknown>(path: string) => request<T>('DELETE', path),
   };
 }
 

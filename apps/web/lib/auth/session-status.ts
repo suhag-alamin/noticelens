@@ -1,7 +1,14 @@
+import { memberRoleSchema, type MemberRole } from '@tenderlens/shared';
 import type { SessionUser } from '@/lib/api/auth';
 
+export interface SessionMembership {
+  workspaceId: string;
+  role: MemberRole;
+  workspace: { name: string; slug: string };
+}
+
 export type SessionStatus =
-  | { status: 'ok'; user: SessionUser }
+  | { status: 'ok'; user: SessionUser; memberships: SessionMembership[] }
   | { status: 'unauthenticated' }
   | { status: 'unverified' }
   | { status: 'two-factor-required' }
@@ -17,10 +24,23 @@ function errorCode(body: unknown): string | undefined {
   return typeof code === 'string' ? code : undefined;
 }
 
+function parseMemberships(value: unknown): SessionMembership[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry: unknown): SessionMembership[] => {
+    const item = entry as Partial<SessionMembership> | null;
+    const role = memberRoleSchema.safeParse(item?.role);
+    const { name, slug } = item?.workspace ?? {};
+    if (typeof item?.workspaceId !== 'string' || !role.success) return [];
+    if (typeof name !== 'string' || typeof slug !== 'string') return [];
+    return [{ workspaceId: item.workspaceId, role: role.data, workspace: { name, slug } }];
+  });
+}
+
 export function classifySessionResponse(status: number, body: unknown): SessionStatus {
   if (status === HTTP_OK) {
-    const user = (body as { user?: SessionUser } | null)?.user;
-    return user ? { status: 'ok', user } : { status: 'error' };
+    const parsed = body as { user?: SessionUser; memberships?: unknown } | null;
+    if (!parsed?.user) return { status: 'error' };
+    return { status: 'ok', user: parsed.user, memberships: parseMemberships(parsed.memberships) };
   }
   if (status === HTTP_UNAUTHORIZED) return { status: 'unauthenticated' };
   if (status !== HTTP_FORBIDDEN) return { status: 'error' };
