@@ -69,7 +69,7 @@ export class MeController {
       const { rows } = await client.query<MembershipRow>(
         `select m.workspace_id, m.role, w.name, w.slug
          from memberships m join workspaces w on w.id = m.workspace_id
-         where m.user_id = $1 order by m.created_at`,
+         where m.user_id = $1 and w.deleted_at is null order by m.created_at`,
         [userId],
       );
       await client.query('commit');

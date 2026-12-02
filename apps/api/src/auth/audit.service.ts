@@ -1,4 +1,5 @@
 import { isIP } from 'node:net';
+import type { TenantTx } from '@tenderlens/db';
 import type { AuditAction } from '@tenderlens/shared';
 import type pg from 'pg';
 import type { Logger } from 'pino';
@@ -15,11 +16,48 @@ export interface AuditInput {
   metadata?: Record<string, string | number | boolean | null> | undefined;
 }
 
+export interface AuditScope {
+  workspaceId: string;
+  userId: string;
+  ip: string | null;
+  userAgent: string | null;
+}
+
+export interface AuditTarget {
+  type: string;
+  id: string;
+}
+
+export type AuditMetadata = Record<string, string | number | boolean | null>;
+
 export class AuditService {
   constructor(
     private readonly pool: pg.Pool,
     private readonly logger: Logger,
   ) {}
+
+  async recordIn(
+    tx: TenantTx,
+    scope: AuditScope,
+    action: AuditAction,
+    target: AuditTarget,
+    metadata: AuditMetadata = {},
+  ): Promise<void> {
+    await tx.auditEvent.createMany({
+      data: [
+        {
+          workspaceId: scope.workspaceId,
+          actorId: scope.userId,
+          action,
+          targetType: target.type,
+          targetId: target.id,
+          ip: scope.ip && isIP(scope.ip) ? scope.ip : null,
+          userAgent: scope.userAgent ? scope.userAgent.slice(0, MAX_USER_AGENT_LENGTH) : null,
+          metadata,
+        },
+      ],
+    });
+  }
 
   async record(input: AuditInput): Promise<void> {
     try {

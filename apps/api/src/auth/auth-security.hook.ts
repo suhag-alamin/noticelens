@@ -9,6 +9,9 @@ const API_PREFIX = '/api/';
 const AUTH_RATE_WINDOW_SECONDS = 60;
 const AUTH_RATE_SCOPE = 'auth';
 const AUTH_PREFIX = '/api/auth/';
+const INVITE_PREVIEW_PREFIX = '/api/v1/invites/';
+const INVITE_PREVIEW_SCOPE = 'invite-preview';
+const INVITE_PREVIEW_LIMIT = 120;
 const RATE_LIMITED_READ_PREFIXES = ['/api/auth/reset-password', '/api/auth/verify-email'];
 
 export interface AuthSecurityDeps {
@@ -31,6 +34,7 @@ function isSameSite(headers: IncomingHttpHeaders, appOrigin: string): boolean {
 }
 
 function isRateLimited(method: string, path: string): boolean {
+  if (method === 'GET' && path.startsWith(INVITE_PREVIEW_PREFIX)) return true;
   if (!path.startsWith(AUTH_PREFIX)) return false;
   if (method !== 'GET') return true;
   return RATE_LIMITED_READ_PREFIXES.some((prefix) => path.startsWith(prefix));
@@ -61,11 +65,12 @@ export function registerAuthSecurity(fastify: FastifyInstance, deps: AuthSecurit
     }
 
     if (!isRateLimited(request.method, path)) return;
+    const isPreview = path.startsWith(INVITE_PREVIEW_PREFIX);
     try {
       const result = await deps.rateLimiter.consume(
         request.ip,
-        AUTH_RATE_SCOPE,
-        deps.ipLimit,
+        isPreview ? INVITE_PREVIEW_SCOPE : AUTH_RATE_SCOPE,
+        isPreview ? INVITE_PREVIEW_LIMIT : deps.ipLimit,
         AUTH_RATE_WINDOW_SECONDS,
       );
       if (!result.allowed) {

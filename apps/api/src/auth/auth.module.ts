@@ -146,7 +146,16 @@ const redisPrefix = (env: Env): string => `${env.QUEUE_PREFIX}:auth`;
     AuthGuard,
     PlatformAdminGuard,
   ],
-  exports: [AUTH, AuthHttp, AuthGuard, PlatformAdminGuard],
+  exports: [
+    AUTH,
+    AUTH_CLIENT,
+    TENANT_CLIENT,
+    AUDIT_SERVICE,
+    EMAIL_QUEUE,
+    AuthHttp,
+    AuthGuard,
+    PlatformAdminGuard,
+  ],
 })
 export class AuthModule implements OnApplicationShutdown {
   constructor(
