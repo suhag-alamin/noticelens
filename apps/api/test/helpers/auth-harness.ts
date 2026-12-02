@@ -65,7 +65,7 @@ export class TestClient {
   }
 
   async send(
-    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     url: string,
     options: { body?: unknown; csrf?: boolean; headers?: Record<string, string> } = {},
   ): Promise<TestResponse> {
