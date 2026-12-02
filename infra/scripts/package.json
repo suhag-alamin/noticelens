@@ -1,0 +1,23 @@
+{
+  "name": "@tenderlens/infra-scripts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "stripe:setup": "tsx --env-file-if-exists=../../.env stripe-setup.ts"
+  },
+  "devDependencies": {
+    "@tenderlens/config": "workspace:*",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.15",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "pg": "8.23.1",
+    "stripe": "23.2.0"
+  }
+}

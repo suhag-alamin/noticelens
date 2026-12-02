@@ -20,10 +20,10 @@
     "@nestjs/testing": "12.6.3",
     "@swc/core": "1.16.22",
     "@tenderlens/config": "workspace:*",
-    "@tenderlens/db": "workspace:*",
     "@tenderlens/email": "workspace:*",
     "@tenderlens/shared": "workspace:*",
     "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.3",
     "unplugin-swc": "2.0.0",
     "vitest": "5.1.2"
@@ -31,18 +31,23 @@
   "dependencies": {
     "@nestjs/common": "12.6.3",
     "@nestjs/core": "12.6.3",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@prometheus-io/client": "0.16.1",
     "@react-email/components": "1.0.12",
     "@react-email/render": "2.3.1",
+    "@tenderlens/db": "workspace:*",
     "bullmq": "6.7.10",
     "ioredis": "6.1.0",
     "nodemailer": "10.6.1",
+    "pg": "8.23.1",
     "pino": "10.4.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "reflect-metadata": "0.2.2",
     "resend": "6.41.0",
     "rxjs": "7.8.2",
+    "stripe": "23.2.0",
     "zod": "4.6.7"
   }
 }

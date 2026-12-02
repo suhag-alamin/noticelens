@@ -19,7 +19,9 @@
     "dev:apps": "turbo run dev",
     "db:migrate": "pnpm --filter @tenderlens/db db:migrate",
     "db:seed": "pnpm --filter @tenderlens/db db:seed",
-    "db:reset": "pnpm --filter @tenderlens/db db:reset"
+    "db:reset": "pnpm --filter @tenderlens/db db:reset",
+    "stripe:setup": "pnpm --filter @tenderlens/infra-scripts stripe:setup",
+    "stripe:trigger": "sh infra/scripts/stripe-trigger.sh"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

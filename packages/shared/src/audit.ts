@@ -18,6 +18,8 @@ export const AUDIT_ACTIONS = {
   inviteCreated: 'invite.created',
   inviteRevoked: 'invite.revoked',
   inviteAccepted: 'invite.accepted',
+  billingCheckoutStarted: 'billing.checkout_started',
+  billingPlanChanged: 'billing.plan_changed',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

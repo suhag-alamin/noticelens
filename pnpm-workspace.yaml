@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - infra/scripts
 allowBuilds:
   '@scarf/scarf': false
   '@prisma/engines': true
