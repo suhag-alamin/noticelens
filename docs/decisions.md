@@ -164,3 +164,8 @@ Status: Accepted, 27 Nov 2026, unless noted.
 - **Alternatives:** Token bound to the session (more state, no extra protection given the origin check); relying on Better Auth's origin check (it did not fire for our requests).
 - **Consequences:** Non-browser clients must fetch a token first. The web client does this and retries once on a rejected token.
 
+### ADR-027: The current workspace is a cookie, and invite previews are public
+- **Context:** The web routes (`/app/...`) have no workspace segment, the API puts the workspace in the path, and the invite page must show who invited the visitor before they log in.
+- **Decision:** The web keeps the selected workspace in an httpOnly `tl_ws` cookie set by a server action. The `(app)` layout reads it, validates it against the memberships from `/me` and falls back to the first membership, so a stale or forged value never grants anything (the API guard re-checks membership on every call). `GET /invites/:token` is public and rate limited per IP, resolves the token hash through `app.find_invite` and returns only the workspace name, inviter name, invited email and role. Revoking an invite deletes its row, so no schema change was needed. Seat limits are a no-op `SeatPolicy` until billing.
+- **Alternatives:** A `/app/w/[id]` URL segment (touches every route and test); no preview endpoint (invitee sees nothing before login).
+- **Consequences:** Links are not workspace specific, so a shared link opens in the viewer's last selected workspace. The preview reveals the invited email to anyone holding the token, which is already in that person's inbox.

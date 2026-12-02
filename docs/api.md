@@ -25,14 +25,27 @@ Sign up, sign in (email, Google), sign out, verify email, forgot and reset passw
 Better Auth answers with its own body (`{ code, message }`) under `/api/auth/*`. Notable codes: `INVALID_EMAIL_OR_PASSWORD` (401), `ACCOUNT_LOCKED` (429 with `Retry-After`), `PASSWORD_BREACHED` (400), `SESSION_EXPIRED` (401), `SERVICE_UNAVAILABLE` (503 when Redis is down: sign in fails closed). Requests blocked by CSRF or the per-IP limit use the API envelope (`FORBIDDEN`, `RATE_LIMITED`). Sessions: `GET /api/auth/list-sessions`, `POST /api/auth/revoke-session`, `POST /api/auth/revoke-sessions` (sign out everywhere). A step-up uses `POST /api/auth/two-factor/verify-totp` with an existing session.
 
 ## Workspaces and members
-| Method | Path | Role |
-|---|---|---|
-| POST | `/workspaces` | any user |
-| GET, PATCH, DELETE | `/w/:id` | read member, write admin, delete owner |
-| GET | `/w/:id/members` | member |
-| PATCH, DELETE | `/w/:id/members/:userId` | admin (owner cannot be removed) |
-| POST | `/w/:id/invites` | admin, seat limit checked |
-| POST | `/invites/:token/accept` | invited email only |
+All `/w/:workspaceId/...` routes pass through `WorkspaceGuard`: a caller who is not a member of the workspace, a malformed id and a soft deleted workspace all return `404 NOT_FOUND` with the same message, so existence is not leaked. A member below the route's minimum role gets `403 FORBIDDEN`. The workspace always comes from the path, never from a request body. Lists use `?cursor=&limit=` (default 20, max 100) and return `{ items, nextCursor }`.
+
+| Method | Path | Role | Notes |
+|---|---|---|---|
+| POST | `/workspaces` | any verified user | Body `{ name, country, teamSize }`. Creates the workspace, an owner membership and a free subscription. 201. |
+| GET | `/w/:id` | viewer | `{ id, name, slug, country, teamSize, plan, role, createdAt }` |
+| PATCH | `/w/:id` | admin | Partial `{ name, country, teamSize }` |
+| DELETE | `/w/:id` | owner | Soft delete (`deleted_at`). 204. |
+| GET | `/w/:id/members` | viewer | Active members only. |
+| PATCH | `/w/:id/members/:userId` | admin | Body `{ role }`. Only an owner may grant or change `owner`. The last owner cannot be demoted (409). 204. |
+| DELETE | `/w/:id/members/:userId` | admin, or any member for themselves | An owner cannot be removed by someone else (403). The last owner cannot leave (409). 204. |
+| GET | `/w/:id/invites` | admin | Pending invites. |
+| POST | `/w/:id/invites` | admin | Body `{ email, role }` with role `admin`, `member` or `viewer`. Replaces an earlier pending invite for the same email. Seat limit check is a placeholder until billing. 409 if already a member. |
+| DELETE | `/w/:id/invites/:inviteId` | admin | Revokes by deleting the row. 204. |
+| GET | `/invites/:token` | public, IP rate limited | `{ workspaceName, inviterName, email, role, expiresAt }` or `400 INVITE_INVALID`. |
+| POST | `/invites/:token/accept` | signed in, invited email only | Returns the workspace. A used, expired, revoked or wrong-email token is `400 INVITE_INVALID`. |
+| GET | `/admin/audit?actor=&action=&from=&to=&cursor=&limit=` | platform admin plus 2FA | `{ items: [{ id, at, actor, action, target, ip }], nextCursor }`, newest first. `actor` matches a user id or email. |
+
+Invite tokens are 32 random bytes (base64url), stored as a sha256 hex hash, valid for 7 days and single use. The email contains `APP_URL/invite/<token>`.
+
+Audit actions written by these routes: `workspace.created|updated|deleted`, `member.role_changed|removed|left`, `invite.created|revoked|accepted`.
 
 ## Billing
 | POST | `/w/:id/billing/checkout` | owner. Body `{ planCode }`. Returns Stripe URL. |
