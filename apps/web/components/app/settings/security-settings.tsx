@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { resetPasswordSchema } from '@tenderlens/shared';
+import { resetPasswordSchema } from '@noticelens/shared';
 import { PASSWORD_HINT } from '@/components/auth/auth-parts';
 import { Button } from '@/components/ui/button';
 import { Field, fieldAria } from '@/components/ui/field';

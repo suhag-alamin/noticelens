@@ -1,5 +1,5 @@
 import { SetMetadata } from '@nestjs/common';
-import type { MemberRole } from '@tenderlens/shared';
+import type { MemberRole } from '@noticelens/shared';
 
 export const ROLES_KEY = 'workspace:minRole';
 

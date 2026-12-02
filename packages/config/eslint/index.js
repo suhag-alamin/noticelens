@@ -34,10 +34,10 @@ export default tseslint.config(
                 '@prisma/*',
                 '**/generated/client',
                 '**/generated/client/*',
-                '@tenderlens/db/src/*',
+                '@noticelens/db/src/*',
               ],
               message:
-                'Use the clients exported by @tenderlens/db. Tenant tables are only reachable through withWorkspace.',
+                'Use the clients exported by @noticelens/db. Tenant tables are only reachable through withWorkspace.',
             },
           ],
         },

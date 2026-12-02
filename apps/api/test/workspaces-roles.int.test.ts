@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { MEMBER_ROLES, type MemberRole } from '@tenderlens/shared';
+import { MEMBER_ROLES, type MemberRole } from '@noticelens/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hasMinRole } from '../src/workspaces/roles';
 import {

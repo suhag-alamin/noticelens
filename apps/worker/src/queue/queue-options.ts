@@ -1,1 +1,1 @@
-export { defaultJobOptions } from '@tenderlens/shared';
+export { defaultJobOptions } from '@noticelens/shared';

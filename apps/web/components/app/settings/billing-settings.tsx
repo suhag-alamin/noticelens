@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import type { BillingSummaryDto, PaidPlanCode } from '@tenderlens/shared';
+import type { BillingSummaryDto, PaidPlanCode } from '@noticelens/shared';
 import { useWorkspace } from '@/components/app/workspace-context';
 import { ErrorState } from '@/components/app/state/state-boundary';
 import { Badge } from '@/components/ui/badge';

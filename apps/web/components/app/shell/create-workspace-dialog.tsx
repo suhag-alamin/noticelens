@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { TEAM_SIZES, workspaceStepSchema, type WorkspaceStepInput } from '@tenderlens/shared';
+import { TEAM_SIZES, workspaceStepSchema, type WorkspaceStepInput } from '@noticelens/shared';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,

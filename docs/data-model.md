@@ -1,4 +1,4 @@
-# TenderLens: data model
+# NoticeLens: data model
 
 Reference SQL: `db/schema.sql`. The Prisma schema is derived from it, and vector columns use `Unsupported("vector(384)")` with raw SQL queries.
 Better Auth creates its own tables (`user`, `session`, `account`, `verification`, `two_factor`). Our `users` table extends its `user` table with a 1:1 `users.id = user.id`.

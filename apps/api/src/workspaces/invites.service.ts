@@ -5,7 +5,7 @@ import {
   type InviteDto,
   type Page,
   type PageQuery,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import type { AuditService } from '../auth/audit.service';
 import type { EmailQueueProducer } from '../auth/email-queue.producer';
 import { requireWorkspaceContext } from '../common/workspace-context';

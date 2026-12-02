@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ConfigError, loadEnv } from './env';
 
 const valid = {
-  DATABASE_URL: 'postgresql://app_user:pw@localhost:5432/tenderlens',
+  DATABASE_URL: 'postgresql://app_user:pw@localhost:5432/noticelens',
   REDIS_URL: 'redis://localhost:6379',
   APP_URL: 'http://localhost:3000',
   BETTER_AUTH_SECRET: 'x'.repeat(32),
@@ -71,7 +71,7 @@ describe('loadEnv', () => {
   });
 
   it('defaults the queue prefix', () => {
-    expect(loadEnv(valid).QUEUE_PREFIX).toBe('tenderlens');
+    expect(loadEnv(valid).QUEUE_PREFIX).toBe('noticelens');
   });
 
   it('defaults the per ip auth limit to 20 a minute and accepts an override', () => {

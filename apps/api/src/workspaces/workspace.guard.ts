@@ -1,7 +1,7 @@
 import { type CanActivate, type ExecutionContext, Inject, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { TenantClient } from '@tenderlens/db';
-import type { MemberRole } from '@tenderlens/shared';
+import type { TenantClient } from '@noticelens/db';
+import type { MemberRole } from '@noticelens/shared';
 import { z } from 'zod';
 import type { AuthenticatedRequest } from '../auth/auth.types';
 import type { WorkspaceContext } from '../common/workspace-context';

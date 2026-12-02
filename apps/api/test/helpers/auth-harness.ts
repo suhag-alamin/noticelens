@@ -1,8 +1,8 @@
 import type { ModuleMetadata } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { createIsolatedDatabase, getTestInfra, uniqueRedisPrefix } from '@tenderlens/db/test';
-import type { EmailJob } from '@tenderlens/shared';
+import { createIsolatedDatabase, getTestInfra, uniqueRedisPrefix } from '@noticelens/db/test';
+import type { EmailJob } from '@noticelens/shared';
 import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 import pg from 'pg';

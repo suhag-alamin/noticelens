@@ -1,7 +1,7 @@
-# TenderLens: product
+# NoticeLens: product
 
 ### One line
-TenderLens finds the EU public contracts your company can actually win, explains them in plain English, and helps your team decide to bid.
+NoticeLens finds the EU public contracts your company can actually win, explains them in plain English, and helps your team decide to bid.
 
 ### Problem
 - EU public buyers publish thousands of notices a week on TED (Tenders Electronic Daily), in 24 languages.
@@ -27,7 +27,7 @@ TenderLens finds the EU public contracts your company can actually win, explains
 3. Pricing: Free / Pro / Team plans, comparison table, "Demo billing, Stripe test mode" notice, FAQ.
 4. Quality page (public): latest eval run metrics, dataset description, labeling rubric, methodology, history chart, link to the dataset in the repo.
 5. Explore (public, no login): browse the 20 newest tenders in IT services with AI summaries. Lets a recruiter see the product without signing up.
-6. About, Blog (MDX, 2 launch posts: "How TenderLens works" and "Evaluating tender matching with 200 hand-labeled notices"), Docs (getting started, matching explained, FAQ), Contact form.
+6. About, Blog (MDX, 2 launch posts: "How NoticeLens works" and "Evaluating tender matching with 200 hand-labeled notices"), Docs (getting started, matching explained, FAQ), Contact form.
 7. Legal: Privacy, Terms, Imprint (Impressum), Cookie notice.
 
 #### Auth and onboarding

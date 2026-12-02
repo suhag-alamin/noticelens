@@ -5,7 +5,7 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata(
   'About',
-  'Why TenderLens exists, what it does with EU procurement data, and the principles behind it.',
+  'Why NoticeLens exists, what it does with EU procurement data, and the principles behind it.',
   '/about',
 );
 
@@ -13,7 +13,7 @@ export default function AboutPage() {
   return (
     <>
       <PageHeader
-        title="About TenderLens"
+        title="About NoticeLens"
         intro="A tool for people who read contracts, built to make the first read faster and the decision better."
       />
       <Prose>
@@ -24,7 +24,7 @@ export default function AboutPage() {
           minutes, and deciding whether to bid takes longer.
         </p>
         <p>
-          TenderLens does the first read. It translates, summarizes, scores each notice against your
+          NoticeLens does the first read. It translates, summarizes, scores each notice against your
           company, and shows the sentences behind every claim, so a person can check the work
           quickly.
         </p>

@@ -60,7 +60,7 @@ export function configureApp(app: NestFastifyApplication, env: Env): void {
   if (env.NODE_ENV === 'development') {
     const document = SwaggerModule.createDocument(
       app,
-      new DocumentBuilder().setTitle('TenderLens API').setVersion('1').build(),
+      new DocumentBuilder().setTitle('NoticeLens API').setVersion('1').build(),
     );
     SwaggerModule.setup(DOCS_PATH, app, document);
   }

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { TenantClient, TenantTx } from '@tenderlens/db';
+import type { TenantClient, TenantTx } from '@noticelens/db';
 import { requireWorkspaceContext } from '../common/workspace-context';
 import { TENANT_CLIENT } from '../tokens';
 

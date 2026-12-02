@@ -16,7 +16,7 @@ import {
   type InviteAcceptInput,
   type ResetPasswordInput,
   type TwoFactorInput,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, fieldAria } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';

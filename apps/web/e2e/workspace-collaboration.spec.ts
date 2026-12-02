@@ -47,7 +47,7 @@ test('two users in separate browsers invite, accept and collaborate', async ({
       'Invited',
     );
 
-    const inviteLink = await waitForLink(inviteeEmail, 'invited you to TenderLens', '/invite/');
+    const inviteLink = await waitForLink(inviteeEmail, 'invited you to NoticeLens', '/invite/');
     const invitePath = new URL(inviteLink).pathname;
 
     await inviteePage.goto(invitePath);
@@ -103,7 +103,7 @@ test('a signed-in user with a different email cannot accept an invite', async ({
     await ownerPage.getByRole('button', { name: 'Send invitation' }).click();
     await expect(ownerPage.getByText('Invitation sent', { exact: true })).toBeVisible();
     const invitePath = new URL(
-      await waitForLink(intendedEmail, 'invited you to TenderLens', '/invite/'),
+      await waitForLink(intendedEmail, 'invited you to NoticeLens', '/invite/'),
     ).pathname;
 
     await logIn(strangerPage, strangerEmail, invitePath);

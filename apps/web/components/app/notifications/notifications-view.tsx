@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { AtSign, CalendarClock, Sparkles, UserCheck, type LucideIcon } from 'lucide-react';
-import type { NotificationDto } from '@tenderlens/shared';
+import type { NotificationDto } from '@noticelens/shared';
 import { Button } from '@/components/ui/button';
 import { BlockSkeleton, PageHeader } from '@/components/app/page-header';
 import { useAppStore } from '@/components/app/app-store';

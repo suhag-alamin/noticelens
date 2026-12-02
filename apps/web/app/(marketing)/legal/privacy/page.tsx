@@ -4,7 +4,7 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata(
   'Privacy policy',
-  'What data TenderLens stores, where it is stored, what is sent to AI providers, and how to export or delete it.',
+  'What data NoticeLens stores, where it is stored, what is sent to AI providers, and how to export or delete it.',
   '/legal/privacy',
 );
 
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
 
         <h2>What is sent to AI providers</h2>
         <p>
-          To translate notices, summarize them and answer questions, TenderLens sends text to the
+          To translate notices, summarize them and answer questions, NoticeLens sends text to the
           language model providers Google (Gemini) and Groq. This can include text from your company
           profile and your questions. On free tiers, providers may use submitted content to improve
           their products, so do not upload personal data of people other than yourself or your

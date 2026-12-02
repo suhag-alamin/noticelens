@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import type { InvitePreviewDto } from '@tenderlens/shared';
+import type { InvitePreviewDto } from '@noticelens/shared';
 import { InviteForm } from '@/components/auth/recovery-forms';
 import { InviteAccept, InviteInvalid } from '@/components/auth/invite-accept';
 import { fetchOptionalSession } from '@/lib/auth/server-session';

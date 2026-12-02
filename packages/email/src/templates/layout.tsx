@@ -42,10 +42,10 @@ export function Layout({ preview, children }: LayoutProps) {
       <Preview>{preview}</Preview>
       <Body style={body}>
         <Container style={card}>
-          <Text style={brand}>TENDERLENS</Text>
+          <Text style={brand}>NOTICELENS</Text>
           <Section>{children}</Section>
           <Text style={footer}>
-            You received this email because of activity on your TenderLens account. If this was not
+            You received this email because of activity on your NoticeLens account. If this was not
             you, you can ignore it.
           </Text>
         </Container>

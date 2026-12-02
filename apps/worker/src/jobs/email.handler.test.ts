@@ -1,4 +1,4 @@
-import type { EmailTransport, OutgoingEmail } from '@tenderlens/email';
+import type { EmailTransport, OutgoingEmail } from '@noticelens/email';
 import { describe, expect, it, vi } from 'vitest';
 import { MetricsService } from '../metrics/metrics.service';
 import { EmailSendHandler } from './email.handler';

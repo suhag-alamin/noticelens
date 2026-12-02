@@ -2,7 +2,7 @@ import { request as httpRequest } from 'node:http';
 import { Controller, Get } from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
-import { createIsolatedDatabase, getTestInfra } from '@tenderlens/db/test';
+import { createIsolatedDatabase, getTestInfra } from '@noticelens/db/test';
 import pg from 'pg';
 import { afterEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';

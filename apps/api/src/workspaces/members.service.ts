@@ -1,12 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { TenantTx } from '@tenderlens/db';
+import type { TenantTx } from '@noticelens/db';
 import {
   AUDIT_ACTIONS,
   type MemberDto,
   type MemberRole,
   type Page,
   type PageQuery,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import type { AuditService } from '../auth/audit.service';
 import { requireWorkspaceContext } from '../common/workspace-context';
 import { ApiError } from '../errors/api-error';

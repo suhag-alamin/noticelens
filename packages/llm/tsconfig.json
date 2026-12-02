@@ -1,4 +1,4 @@
 {
-  "extends": "@tenderlens/config/tsconfig/base.json",
+  "extends": "@noticelens/config/tsconfig/base.json",
   "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

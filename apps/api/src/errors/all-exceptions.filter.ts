@@ -5,7 +5,7 @@ import {
   HttpException,
   Inject,
 } from '@nestjs/common';
-import type { ApiErrorBody, ApiErrorCode } from '@tenderlens/shared';
+import type { ApiErrorBody, ApiErrorCode } from '@noticelens/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { Logger } from 'pino';
 import { ZodError } from 'zod';

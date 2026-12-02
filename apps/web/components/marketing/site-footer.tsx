@@ -38,7 +38,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-border">
         <p className="mx-auto max-w-[1200px] px-4 py-5 text-sm text-ink-muted sm:px-6">
-          TenderLens. Data source: TED, Publications Office of the EU.
+          NoticeLens. Data source: TED, Publications Office of the EU.
         </p>
       </div>
     </footer>

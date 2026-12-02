@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { TenantTx } from '@tenderlens/db';
+import type { TenantTx } from '@noticelens/db';
 import {
   AUDIT_ACTIONS,
   type BillingSummaryDto,
@@ -12,7 +12,7 @@ import {
   limitFor,
   periodStartFor,
   planLimitsSchema,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import type { AuditService } from '../auth/audit.service';
 import type { CurrentUserData } from '../auth/auth.types';
 import { requireWorkspaceContext } from '../common/workspace-context';

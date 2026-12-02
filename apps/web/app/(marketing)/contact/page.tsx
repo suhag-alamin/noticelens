@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 
 export const metadata = pageMetadata(
   'Contact',
-  'Questions about TenderLens, pricing or a problem with a match? Send a message.',
+  'Questions about NoticeLens, pricing or a problem with a match? Send a message.',
   '/contact',
 );
 

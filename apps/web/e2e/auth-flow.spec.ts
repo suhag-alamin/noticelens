@@ -40,7 +40,7 @@ test('a visitor signs up, verifies by email, logs in and turns on two-factor', a
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page).toHaveURL(/\/verify-email/);
 
-  const link = await waitForLink(email, 'Verify your TenderLens email', '/api/auth/verify-email');
+  const link = await waitForLink(email, 'Verify your NoticeLens email', '/api/auth/verify-email');
   await page.goto(link);
   await expect(page).toHaveURL(/\/login\?verified=1/);
   await expect(page.getByRole('status')).toContainText('Email verified');

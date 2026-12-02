@@ -1,5 +1,5 @@
-import type { TenantTx } from '@tenderlens/db';
-import { type PlanLimits, planLimitsSchema } from '@tenderlens/shared';
+import type { TenantTx } from '@noticelens/db';
+import { type PlanLimits, planLimitsSchema } from '@noticelens/shared';
 import { ApiError } from '../errors/api-error';
 
 export async function loadPlanLimits(tx: TenantTx, workspaceId: string): Promise<PlanLimits> {

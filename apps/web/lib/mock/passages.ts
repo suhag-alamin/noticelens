@@ -1,4 +1,4 @@
-import type { Passage, TenderLanguage } from '@tenderlens/shared';
+import type { Passage, TenderLanguage } from '@noticelens/shared';
 
 interface PassageTemplate {
   section: string;

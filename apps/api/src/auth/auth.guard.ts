@@ -1,5 +1,5 @@
 import { type CanActivate, type ExecutionContext, Inject, Injectable } from '@nestjs/common';
-import type { AuthClient } from '@tenderlens/db';
+import type { AuthClient } from '@noticelens/db';
 import type { FastifyReply } from 'fastify';
 import type pg from 'pg';
 import { ApiError } from '../errors/api-error';

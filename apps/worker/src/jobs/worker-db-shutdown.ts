@@ -1,5 +1,5 @@
 import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
-import type { WorkerClient } from '@tenderlens/db';
+import type { WorkerClient } from '@noticelens/db';
 import { WORKER_DB } from '../tokens';
 
 @Injectable()

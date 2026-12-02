@@ -5,7 +5,7 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata(
   'Docs: getting started',
-  'Create a workspace, describe your company, and read your first matches in TenderLens.',
+  'Create a workspace, describe your company, and read your first matches in NoticeLens.',
   '/docs',
 );
 
@@ -25,7 +25,7 @@ export default function DocsPage() {
 
         <h2>2. Describe your company</h2>
         <p>
-          Upload a capability statement as PDF or DOCX, or paste a description. TenderLens extracts
+          Upload a capability statement as PDF or DOCX, or paste a description. NoticeLens extracts
           your services, sectors, technologies, certifications, past clients, typical contract size
           and preferred countries. Review the result and edit anything that is wrong. Nothing is
           saved until you confirm.
@@ -55,7 +55,7 @@ export default function DocsPage() {
         <h2>Next</h2>
         <ul>
           <li>
-            Read <Link href="/blog/how-tenderlens-works">how TenderLens works</Link> for the full
+            Read <Link href="/blog/how-noticelens-works">how NoticeLens works</Link> for the full
             path from notice to score.
           </li>
           <li>

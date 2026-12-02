@@ -1,4 +1,4 @@
-import { getTestInfra, uniqueRedisPrefix } from '@tenderlens/db/test';
+import { getTestInfra, uniqueRedisPrefix } from '@noticelens/db/test';
 import { Redis } from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ApiError } from '../src/errors/api-error';

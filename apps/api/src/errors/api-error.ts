@@ -1,4 +1,4 @@
-import { type ApiErrorCode, ERROR_HTTP_STATUS } from '@tenderlens/shared';
+import { type ApiErrorCode, ERROR_HTTP_STATUS } from '@noticelens/shared';
 
 export class ApiError extends Error {
   constructor(

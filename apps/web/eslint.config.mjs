@@ -1,4 +1,4 @@
-import base from '@tenderlens/config/eslint';
+import base from '@noticelens/config/eslint';
 import nextPlugin from '@next/eslint-plugin-next';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import reactHooks from 'eslint-plugin-react-hooks';

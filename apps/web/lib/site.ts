@@ -1,9 +1,9 @@
 export const SITE_URL = process.env['NEXT_PUBLIC_SITE_URL'] ?? 'http://localhost:3000';
 
-export const SITE_NAME = 'TenderLens';
+export const SITE_NAME = 'NoticeLens';
 
 export const SITE_DESCRIPTION =
-  'TenderLens finds the EU public contracts your company can actually win, explains them in plain English, and helps your team decide whether to bid.';
+  'NoticeLens finds the EU public contracts your company can actually win, explains them in plain English, and helps your team decide whether to bid.';
 
 export interface NavItem {
   href: string;

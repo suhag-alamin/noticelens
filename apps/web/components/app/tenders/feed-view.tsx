@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, SlidersHorizontal } from 'lucide-react';
-import type { MatchStatus } from '@tenderlens/shared';
+import type { MatchStatus } from '@noticelens/shared';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';

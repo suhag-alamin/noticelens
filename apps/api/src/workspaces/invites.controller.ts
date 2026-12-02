@@ -1,5 +1,5 @@
 import { Controller, Get, HttpCode, Inject, Param, Post, Req, UseGuards } from '@nestjs/common';
-import type { InvitePreviewDto, WorkspaceDetailDto } from '@tenderlens/shared';
+import type { InvitePreviewDto, WorkspaceDetailDto } from '@noticelens/shared';
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { AuthGuard } from '../auth/auth.guard';

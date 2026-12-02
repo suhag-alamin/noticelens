@@ -11,7 +11,7 @@ const WEB_PORT = 3100;
 const API_PORT = 4100;
 const API_METRICS_PORT = 9564;
 const WORKER_METRICS_PORT = 9565;
-const QUEUE_PREFIX = 'tenderlens-e2e';
+const QUEUE_PREFIX = 'noticelens-e2e';
 const WEB_URL = `http://localhost:${WEB_PORT}`;
 const API_URL = `http://localhost:${API_PORT}`;
 
@@ -61,7 +61,7 @@ export default defineConfig({
   webServer: [
     {
       command:
-        'pnpm --filter @tenderlens/api build && node --env-file-if-exists=../../.env dist/main.js',
+        'pnpm --filter @noticelens/api build && node --env-file-if-exists=../../.env dist/main.js',
       cwd: '../api',
       env: apiEnv,
       url: `${API_URL}/api/v1/health/live`,
@@ -70,7 +70,7 @@ export default defineConfig({
     },
     {
       command:
-        'pnpm --filter @tenderlens/worker build && node --env-file-if-exists=../../.env dist/main.js',
+        'pnpm --filter @noticelens/worker build && node --env-file-if-exists=../../.env dist/main.js',
       cwd: '../worker',
       env: workerEnv,
       url: `http://127.0.0.1:${WORKER_METRICS_PORT}/metrics`,

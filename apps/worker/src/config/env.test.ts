@@ -11,7 +11,7 @@ describe('loadEnv', () => {
       METRICS_HOST: '127.0.0.1',
       METRICS_PORT: 9465,
       WORKER_DRAIN_TIMEOUT_MS: 60_000,
-      QUEUE_PREFIX: 'tenderlens',
+      QUEUE_PREFIX: 'noticelens',
       ENABLE_SAMPLE_JOB: false,
     });
   });
@@ -45,7 +45,7 @@ describe('loadEnv', () => {
         ...valid,
         MAIL_TRANSPORT: 'resend',
         RESEND_API_KEY: 're_x',
-        EMAIL_FROM: 'TenderLens <a@b.co>',
+        EMAIL_FROM: 'NoticeLens <a@b.co>',
       }).MAIL_TRANSPORT,
     ).toBe('resend');
   });

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { InvitePreviewDto } from '@tenderlens/shared';
+import type { InvitePreviewDto } from '@noticelens/shared';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { describeWorkspaceError } from '@/lib/api/workspace-errors';
 import { workspacesApi } from '@/lib/api/workspaces';

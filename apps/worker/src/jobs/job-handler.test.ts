@@ -1,4 +1,4 @@
-import { jobPayloadSchema } from '@tenderlens/shared';
+import { jobPayloadSchema } from '@noticelens/shared';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { MetricsService } from '../metrics/metrics.service';

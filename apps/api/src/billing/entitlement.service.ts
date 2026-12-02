@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Prisma, type TenantClient } from '@tenderlens/db';
+import { Prisma, type TenantClient } from '@noticelens/db';
 import {
   ENTITLEMENT_CACHE_TTL_SECONDS,
   type EntitlementMetric,
@@ -8,7 +8,7 @@ import {
   limitFor,
   periodStartFor,
   planLimitsSchema,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
 import type { Env } from '../config/env';

@@ -8,7 +8,7 @@ import {
   applyDecorators,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { EntitlementMetric } from '@tenderlens/shared';
+import type { EntitlementMetric } from '@noticelens/shared';
 import { ApiError } from '../errors/api-error';
 import type { WorkspaceRequest } from '../workspaces/workspace.guard';
 import { EntitlementService } from './entitlement.service';

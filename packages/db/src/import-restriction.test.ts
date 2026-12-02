@@ -18,13 +18,13 @@ describe('raw prisma client import restriction', () => {
   });
 
   it('rejects reaching into the generated client', async () => {
-    const rules = await lint("import { Prisma } from '@tenderlens/db/src/generated/client';\nexport const p = Prisma;\n", 'apps/worker/src/x.ts');
+    const rules = await lint("import { Prisma } from '@noticelens/db/src/generated/client';\nexport const p = Prisma;\n", 'apps/worker/src/x.ts');
 
     expect(rules).toContain('no-restricted-imports');
   });
 
   it('allows the public package entry point', async () => {
-    const rules = await lint("import { createTenantClient } from '@tenderlens/db';\nexport const c = createTenantClient;\n", 'apps/api/src/x.ts');
+    const rules = await lint("import { createTenantClient } from '@noticelens/db';\nexport const c = createTenantClient;\n", 'apps/api/src/x.ts');
 
     expect(rules).not.toContain('no-restricted-imports');
   });

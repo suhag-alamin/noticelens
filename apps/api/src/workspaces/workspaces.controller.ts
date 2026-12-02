@@ -25,7 +25,7 @@ import {
   pageQuerySchema,
   uuidPageQuerySchema,
   updateWorkspaceSchema,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { AuthGuard } from '../auth/auth.guard';

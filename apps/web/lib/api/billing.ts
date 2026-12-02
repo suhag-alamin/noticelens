@@ -1,4 +1,4 @@
-import type { BillingSummaryDto, PaidPlanCode, RedirectDto } from '@tenderlens/shared';
+import type { BillingSummaryDto, PaidPlanCode, RedirectDto } from '@noticelens/shared';
 import { apiClient } from './client';
 
 const BASE = '/api/v1';

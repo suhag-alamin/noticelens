@@ -37,7 +37,7 @@ export function MobileNav({
       <SheetContent side="bottom">
         <SheetHeader>
           <SheetTitle>Menu</SheetTitle>
-          <SheetDescription className="sr-only">Navigate TenderLens</SheetDescription>
+          <SheetDescription className="sr-only">Navigate NoticeLens</SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-4 overflow-y-auto">
           {isAdmin ? null : (

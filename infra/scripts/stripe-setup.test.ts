@@ -28,7 +28,7 @@ describe('ensurePrices', () => {
   });
 
   it('reuses prices found by lookup key', async () => {
-    const client = fakeClient([{ id: 'price_pro', lookup_key: 'tenderlens_pro_monthly' }]);
+    const client = fakeClient([{ id: 'price_pro', lookup_key: 'noticelens_pro_monthly' }]);
 
     const result = await ensurePrices(client, PRICE_SPECS);
 
@@ -38,8 +38,8 @@ describe('ensurePrices', () => {
 
   it('creates nothing on a second run', async () => {
     const client = fakeClient([
-      { id: 'price_pro', lookup_key: 'tenderlens_pro_monthly' },
-      { id: 'price_team', lookup_key: 'tenderlens_team_monthly' },
+      { id: 'price_pro', lookup_key: 'noticelens_pro_monthly' },
+      { id: 'price_team', lookup_key: 'noticelens_team_monthly' },
     ]);
 
     await ensurePrices(client, PRICE_SPECS);

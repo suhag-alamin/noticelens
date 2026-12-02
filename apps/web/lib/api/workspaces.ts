@@ -8,7 +8,7 @@ import type {
   UpdateWorkspaceInput,
   CreateWorkspaceInput,
   WorkspaceDetailDto,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import { apiClient } from './client';
 
 const BASE = '/api/v1';

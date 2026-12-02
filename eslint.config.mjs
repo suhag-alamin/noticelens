@@ -1,3 +1,3 @@
-import base from '@tenderlens/config/eslint';
+import base from '@noticelens/config/eslint';
 
 export default base;

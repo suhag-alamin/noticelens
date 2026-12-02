@@ -1,6 +1,6 @@
 import { Inject, Injectable, type INestApplicationContext, type Provider } from '@nestjs/common';
-import { getTestInfra, uniqueRedisPrefix } from '@tenderlens/db/test';
-import { jobPayloadSchema } from '@tenderlens/shared';
+import { getTestInfra, uniqueRedisPrefix } from '@noticelens/db/test';
+import { jobPayloadSchema } from '@noticelens/shared';
 import { request } from 'node:http';
 import { z } from 'zod';
 import { createWorkerApp } from '../src/app';

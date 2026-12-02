@@ -1,5 +1,5 @@
 {
-  "name": "tenderlens",
+  "name": "noticelens",
   "private": true,
   "packageManager": "pnpm@12.23.0",
   "engines": {
@@ -17,15 +17,15 @@
     "dev:stripe": "docker compose --env-file .env -f infra/compose/compose.dev.yml --profile stripe up -d --wait && turbo run dev",
     "dev:down": "docker compose --env-file .env.example -f infra/compose/compose.dev.yml --profile stripe down",
     "dev:apps": "turbo run dev",
-    "db:migrate": "pnpm --filter @tenderlens/db db:migrate",
-    "db:seed": "pnpm --filter @tenderlens/db db:seed",
-    "db:reset": "pnpm --filter @tenderlens/db db:reset",
-    "stripe:setup": "pnpm --filter @tenderlens/infra-scripts stripe:setup",
+    "db:migrate": "pnpm --filter @noticelens/db db:migrate",
+    "db:seed": "pnpm --filter @noticelens/db db:seed",
+    "db:reset": "pnpm --filter @noticelens/db db:reset",
+    "stripe:setup": "pnpm --filter @noticelens/infra-scripts stripe:setup",
     "stripe:trigger": "sh infra/scripts/stripe-trigger.sh"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@tenderlens/config": "workspace:*",
+    "@noticelens/config": "workspace:*",
     "@types/node": "26.6.11",
     "eslint": "10.16.0",
     "prettier": "3.10.1",

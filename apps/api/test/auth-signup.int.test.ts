@@ -159,22 +159,22 @@ describe('sign up, verification and login', () => {
   });
 
   it('marks the session cookie Secure when the app is served over https', async () => {
-    const secure = await bootAuthApp({ APP_URL: 'https://tenderlens.example.com' });
+    const secure = await bootAuthApp({ APP_URL: 'https://noticelens.example.com' });
     try {
       const email = uniqueEmail('secure');
       const client = secure.client();
       await client.send('POST', '/api/auth/sign-up/email', {
         body: { email, password: STRONG_PASSWORD, name: 'Sec User' },
-        headers: { origin: 'https://tenderlens.example.com' },
+        headers: { origin: 'https://noticelens.example.com' },
       });
       const mail = await secure.waitForEmail('verify-email', email);
       if (mail.template !== 'verify-email') throw new Error('unexpected template');
       await client.send('GET', new URL(mail.props.url).pathname + new URL(mail.props.url).search, {
-        headers: { origin: 'https://tenderlens.example.com' },
+        headers: { origin: 'https://noticelens.example.com' },
       });
       const res = await client.send('POST', '/api/auth/sign-in/email', {
         body: { email, password: STRONG_PASSWORD },
-        headers: { origin: 'https://tenderlens.example.com' },
+        headers: { origin: 'https://noticelens.example.com' },
       });
       const session = res.setCookies.find((c) => c.includes('session_token')) ?? '';
 

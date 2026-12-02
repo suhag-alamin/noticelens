@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { context } from 'esbuild';
 import swc from 'unplugin-swc';
 
-const WORKSPACE_SCOPE = '@tenderlens/';
+const WORKSPACE_SCOPE = '@noticelens/';
 
 function externalsFor(cwd) {
   const pkg = JSON.parse(readFileSync(resolve(cwd, 'package.json'), 'utf8'));

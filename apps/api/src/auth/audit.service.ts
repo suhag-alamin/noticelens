@@ -1,6 +1,6 @@
 import { isIP } from 'node:net';
-import type { TenantTx } from '@tenderlens/db';
-import type { AuditAction } from '@tenderlens/shared';
+import type { TenantTx } from '@noticelens/db';
+import type { AuditAction } from '@noticelens/shared';
 import type pg from 'pg';
 import type { Logger } from 'pino';
 

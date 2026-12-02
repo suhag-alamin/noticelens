@@ -1,4 +1,4 @@
-import type { InsightsDto } from '@tenderlens/shared';
+import type { InsightsDto } from '@noticelens/shared';
 
 const WEEKS = ['W41', 'W42', 'W43', 'W44', 'W45', 'W46', 'W47', 'W48'] as const;
 const NOTICES = [212, 238, 225, 261, 249, 283, 270, 296] as const;

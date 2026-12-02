@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, BookmarkCheck, Bookmark, ExternalLink } from 'lucide-react';
-import { PIPELINE_STAGES, type PipelineStage } from '@tenderlens/shared';
+import { PIPELINE_STAGES, type PipelineStage } from '@noticelens/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {

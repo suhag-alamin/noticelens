@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import type { TenantClient } from '@tenderlens/db';
+import type { TenantClient } from '@noticelens/db';
 import { uuidv7 } from '../common/uuid';
 
 const MAX_ATTEMPTS = 4;

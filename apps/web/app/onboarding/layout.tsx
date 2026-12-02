@@ -13,7 +13,7 @@ export default function OnboardingLayout({ children }: { children: React.ReactNo
     <AppStoreProvider>
       <header className="border-b border-border bg-surface-raised">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" aria-label="TenderLens home" className="rounded-sm">
+          <Link href="/" aria-label="NoticeLens home" className="rounded-sm">
             <Logo variant="lockup" size={28} />
           </Link>
         </div>

@@ -19,7 +19,7 @@ const envSchema = z
     BETTER_AUTH_SECRET: z.string().min(MIN_AUTH_SECRET_LENGTH),
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
-    QUEUE_PREFIX: z.string().min(1).default('tenderlens'),
+    QUEUE_PREFIX: z.string().min(1).default('noticelens'),
     AUTH_IP_RATE_LIMIT: z.coerce.number().int().positive().default(20),
     STRIPE_SECRET_KEY: z.string().min(1).optional(),
     STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),

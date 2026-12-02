@@ -1,7 +1,7 @@
 import { type DynamicModule, Module, type Provider } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
-import { createWorkerClient, type WorkerClient } from '@tenderlens/db';
-import { createEmailTransport } from '@tenderlens/email';
+import { createWorkerClient, type WorkerClient } from '@noticelens/db';
+import { createEmailTransport } from '@noticelens/email';
 import type { Logger } from 'pino';
 import { ConfigModule } from './config/config.module';
 import type { Env } from './config/env';

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { AuditEntryDto, AuditQuery, Page } from '@tenderlens/shared';
+import type { AuditEntryDto, AuditQuery, Page } from '@noticelens/shared';
 import type pg from 'pg';
 import { PG_POOL } from '../tokens';
 

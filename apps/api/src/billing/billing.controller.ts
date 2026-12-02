@@ -4,7 +4,7 @@ import {
   type CheckoutInput,
   type RedirectDto,
   checkoutSchema,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import type { CurrentUserData } from '../auth/auth.types';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';

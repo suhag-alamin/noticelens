@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { PIPELINE_STAGES } from '@tenderlens/shared';
+import { PIPELINE_STAGES } from '@noticelens/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { StatTile } from '@/components/tl';

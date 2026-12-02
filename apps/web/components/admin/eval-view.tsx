@@ -25,7 +25,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/toast';
 import { formatDate } from '@/lib/format';
 import { EVAL_QUEUE, EVAL_RUNS } from '@/lib/mock/admin';
-import type { EvalLabel, EvalMetricsDto } from '@tenderlens/shared';
+import type { EvalLabel, EvalMetricsDto } from '@noticelens/shared';
 import { cn } from '@/lib/utils';
 
 const TOTAL_TO_LABEL = 600;

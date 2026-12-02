@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { loginSchema, type LoginInput } from '@tenderlens/shared';
+import { loginSchema, type LoginInput } from '@noticelens/shared';
 import { Button } from '@/components/ui/button';
 import { Field, fieldAria } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -104,7 +104,7 @@ export function LoginForm({ forced, returnTo, notice }: LoginFormProps) {
           Log in
         </SubmitButton>
         <p className="text-center text-sm text-ink-muted">
-          New to TenderLens?{' '}
+          New to NoticeLens?{' '}
           <Link href="/signup" className="text-accent underline underline-offset-4">
             Start free
           </Link>

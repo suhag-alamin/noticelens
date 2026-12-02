@@ -1,5 +1,5 @@
-import type { AuthClient } from '@tenderlens/db';
-import { AUDIT_ACTIONS } from '@tenderlens/shared';
+import type { AuthClient } from '@noticelens/db';
+import { AUDIT_ACTIONS } from '@noticelens/shared';
 import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from 'better-auth/api';
 import { setSessionCookie } from 'better-auth/cookies';
 import type { Logger } from 'pino';

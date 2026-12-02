@@ -3,7 +3,7 @@ import type {
   CommentDto,
   PipelineItemDto,
   UserSummary,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import { addDays, MOCK_NOW } from './util';
 
 export const USERS: readonly UserSummary[] = [

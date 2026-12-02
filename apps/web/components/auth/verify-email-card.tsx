@@ -4,7 +4,7 @@ import * as React from 'react';
 import { MailCheck } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { forgotPasswordSchema, type ForgotPasswordInput } from '@tenderlens/shared';
+import { forgotPasswordSchema, type ForgotPasswordInput } from '@noticelens/shared';
 import { Button } from '@/components/ui/button';
 import { Field, fieldAria } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';

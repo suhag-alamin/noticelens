@@ -1,4 +1,4 @@
-# TenderLens: AI and evaluation
+# NoticeLens: AI and evaluation
 
 ## LLM gateway
 

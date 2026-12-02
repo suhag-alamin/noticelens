@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EmailJob } from '@tenderlens/shared';
+import type { EmailJob } from '@noticelens/shared';
 import { renderEmail } from './render';
 
 const EM_DASH = String.fromCodePoint(0x2014);

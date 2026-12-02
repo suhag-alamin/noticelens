@@ -8,8 +8,8 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm fetch
 COPY . .
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
-    pnpm install --offline --frozen-lockfile --filter @tenderlens/web...
-RUN pnpm --filter @tenderlens/web build
+    pnpm install --offline --frozen-lockfile --filter @noticelens/web...
+RUN pnpm --filter @noticelens/web build
 
 FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production \

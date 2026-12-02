@@ -125,7 +125,7 @@ export default function HomePage() {
               Find the EU contracts you can actually win.
             </h1>
             <p className="max-w-xl text-md text-ink-muted">
-              TenderLens reads every new public tender across Europe, in every language, and shows
+              NoticeLens reads every new public tender across Europe, in every language, and shows
               your team the ones that fit. Plain English summaries, a requirements checklist, and a
               bid or no-bid suggestion with sources.
             </p>

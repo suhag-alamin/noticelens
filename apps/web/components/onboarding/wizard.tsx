@@ -9,7 +9,7 @@ import {
   profileFormSchema,
   type AlertsStepInput,
   type WorkspaceStepInput,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import { Stepper } from '@/components/ui/stepper';
 import { PlanLimitBanner } from '@/components/app/state/state-boundary';
 import type { ProfileFormValues } from '@/components/app/profile/profile-fields';

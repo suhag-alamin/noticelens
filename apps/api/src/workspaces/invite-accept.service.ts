@@ -1,11 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Prisma, type TenantClient } from '@tenderlens/db';
+import { Prisma, type TenantClient } from '@noticelens/db';
 import {
   AUDIT_ACTIONS,
   type InvitePreviewDto,
   type MemberRole,
   type WorkspaceDetailDto,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import type pg from 'pg';
 import type { AuditService } from '../auth/audit.service';
 import type { CurrentUserData } from '../auth/auth.types';

@@ -7,7 +7,7 @@ import type {
   RequirementDto,
   RequirementState,
   TenderDto,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import { buildPassages } from './passages';
 import { getTender, TENDERS } from './tenders';
 import { clamp, daysUntil, must } from './util';

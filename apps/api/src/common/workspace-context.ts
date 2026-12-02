@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { MemberRole } from '@tenderlens/shared';
+import type { MemberRole } from '@noticelens/shared';
 import { ApiError } from '../errors/api-error';
 
 export interface WorkspaceContext {

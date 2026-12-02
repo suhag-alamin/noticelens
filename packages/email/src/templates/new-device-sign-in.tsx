@@ -8,7 +8,7 @@ export interface NewDeviceSignInProps {
   time: string;
 }
 
-export const NEW_DEVICE_SUBJECT = 'New sign-in to your TenderLens account';
+export const NEW_DEVICE_SUBJECT = 'New sign-in to your NoticeLens account';
 
 export function NewDeviceSignIn({ name, device, ip, time }: NewDeviceSignInProps) {
   return (

@@ -8,8 +8,8 @@ export interface PostMeta {
 
 export const POSTS: readonly PostMeta[] = [
   {
-    slug: 'how-tenderlens-works',
-    title: 'How TenderLens works',
+    slug: 'how-noticelens-works',
+    title: 'How NoticeLens works',
     description:
       'From a TED notice to a score you can check: ingestion, translation, matching and the sources behind every claim.',
     date: '2026-11-27',

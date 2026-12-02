@@ -1,4 +1,4 @@
-import { memberRoleSchema, type MemberRole } from '@tenderlens/shared';
+import { memberRoleSchema, type MemberRole } from '@noticelens/shared';
 import type { SessionUser } from '@/lib/api/auth';
 
 export interface SessionMembership {

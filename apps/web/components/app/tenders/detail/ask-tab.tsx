@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { Send, Square } from 'lucide-react';
-import type { ChatMessageDto, Passage, TenderDto } from '@tenderlens/shared';
+import type { ChatMessageDto, Passage, TenderDto } from '@noticelens/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AIBadge } from '@/components/tl';

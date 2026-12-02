@@ -1,11 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { TenantClient, TenantTx } from '@tenderlens/db';
+import type { TenantClient, TenantTx } from '@noticelens/db';
 import {
   AUDIT_ACTIONS,
   type CreateWorkspaceInput,
   type UpdateWorkspaceInput,
   type WorkspaceDetailDto,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import { personalWorkspaceSlug } from '../auth/signup-bootstrap';
 import type { AuditService } from '../auth/audit.service';
 import type { CurrentUserData } from '../auth/auth.types';
@@ -14,7 +14,7 @@ import { uuidv7 } from '../common/uuid';
 import { ApiError } from '../errors/api-error';
 import { AUDIT_SERVICE, TENANT_CLIENT } from '../tokens';
 import { TenantPrismaService } from './tenant-prisma.service';
-import type { MemberRole } from '@tenderlens/shared';
+import type { MemberRole } from '@noticelens/shared';
 
 const FREE_PLAN = 'free';
 const MAX_CREATE_ATTEMPTS = 3;

@@ -9,7 +9,7 @@ import {
   workspaceStepSchema,
   type WorkspaceDetailDto,
   type WorkspaceStepInput,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import { useWorkspace } from '@/components/app/workspace-context';
 import { ErrorState } from '@/components/app/state/state-boundary';
 import { Button } from '@/components/ui/button';

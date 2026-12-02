@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { WorkerClient } from '@tenderlens/db';
-import { AUDIT_ACTIONS, billingEventJobSchema, entitlementCacheKey } from '@tenderlens/shared';
+import type { WorkerClient } from '@noticelens/db';
+import { AUDIT_ACTIONS, billingEventJobSchema, entitlementCacheKey } from '@noticelens/shared';
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
 import { z } from 'zod';

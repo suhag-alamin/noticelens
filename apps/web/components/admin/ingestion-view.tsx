@@ -17,7 +17,7 @@ import {
 import { useToast } from '@/components/ui/toast';
 import { formatDateTime } from '@/lib/format';
 import { INGEST_FAILURES, INGEST_RUNS } from '@/lib/mock/admin';
-import type { IngestRunDto } from '@tenderlens/shared';
+import type { IngestRunDto } from '@noticelens/shared';
 
 const STATUS_VARIANT: Record<IngestRunDto['status'], 'success' | 'warning' | 'danger' | 'accent'> =
   {

@@ -1,4 +1,4 @@
-import { type JobPayload, type QueueName, jobPayloadSchema } from '@tenderlens/shared';
+import { type JobPayload, type QueueName, jobPayloadSchema } from '@noticelens/shared';
 import { UnrecoverableError } from 'bullmq';
 import type { z } from 'zod';
 import type { JobRuntime } from './job-runtime';

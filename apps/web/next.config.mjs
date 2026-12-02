@@ -9,7 +9,7 @@ const nextConfig = {
   pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
   poweredByHeader: false,
   reactStrictMode: true,
-  transpilePackages: ['@tenderlens/shared'],
+  transpilePackages: ['@noticelens/shared'],
   async rewrites() {
     return [{ source: '/api/:path*', destination: `${API_URL}/api/:path*` }];
   },

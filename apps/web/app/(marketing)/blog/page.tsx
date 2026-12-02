@@ -6,14 +6,14 @@ import { cn } from '@/lib/utils';
 
 export const metadata = pageMetadata(
   'Blog',
-  'Notes on how TenderLens reads EU tenders, matches them to companies, and measures its own quality.',
+  'Notes on how NoticeLens reads EU tenders, matches them to companies, and measures its own quality.',
   '/blog',
 );
 
 export default function BlogIndexPage() {
   return (
     <>
-      <PageHeader title="Blog" intro="How TenderLens works, and how we check that it does." />
+      <PageHeader title="Blog" intro="How NoticeLens works, and how we check that it does." />
       <section aria-label="Posts" className={cn(SECTION_WIDTH, 'pb-16 md:pb-24')}>
         <ul className="flex max-w-3xl flex-col gap-4">
           {POSTS.map((post) => (

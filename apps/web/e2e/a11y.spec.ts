@@ -9,7 +9,7 @@ const PUBLIC_PATHS = [
   '/explore',
   '/about',
   '/blog',
-  '/blog/how-tenderlens-works',
+  '/blog/how-noticelens-works',
   '/docs',
   '/contact',
   '/legal/privacy',

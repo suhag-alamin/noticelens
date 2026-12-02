@@ -1,5 +1,5 @@
 {
-  "name": "@tenderlens/api",
+  "name": "@noticelens/api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -18,9 +18,9 @@
   "devDependencies": {
     "@nestjs/testing": "12.6.3",
     "@swc/core": "1.16.22",
-    "@tenderlens/config": "workspace:*",
-    "@tenderlens/db": "workspace:*",
-    "@tenderlens/shared": "workspace:*",
+    "@noticelens/config": "workspace:*",
+    "@noticelens/db": "workspace:*",
+    "@noticelens/shared": "workspace:*",
     "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
     "otplib": "13.6.0",

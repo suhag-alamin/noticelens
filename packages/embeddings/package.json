@@ -1,5 +1,5 @@
 {
-  "name": "@tenderlens/embeddings",
+  "name": "@noticelens/embeddings",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,6 +12,6 @@
     "test": "vitest run --passWithNoTests"
   },
   "devDependencies": {
-    "@tenderlens/config": "workspace:*"
+    "@noticelens/config": "workspace:*"
   }
 }

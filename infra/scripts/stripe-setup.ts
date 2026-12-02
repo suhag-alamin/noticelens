@@ -13,16 +13,16 @@ export interface PriceSpec {
 export const PRICE_SPECS: readonly PriceSpec[] = [
   {
     planCode: 'pro',
-    name: 'TenderLens Pro',
+    name: 'NoticeLens Pro',
     unitAmount: 2900,
-    lookupKey: 'tenderlens_pro_monthly',
+    lookupKey: 'noticelens_pro_monthly',
     envKey: 'STRIPE_PRICE_PRO',
   },
   {
     planCode: 'team',
-    name: 'TenderLens Team',
+    name: 'NoticeLens Team',
     unitAmount: 7900,
-    lookupKey: 'tenderlens_team_monthly',
+    lookupKey: 'noticelens_team_monthly',
     envKey: 'STRIPE_PRICE_TEAM',
   },
 ];

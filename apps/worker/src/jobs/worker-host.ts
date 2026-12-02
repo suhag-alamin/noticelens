@@ -5,7 +5,7 @@ import {
   type OnApplicationBootstrap,
 } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
-import { QUEUE_CONFIG, type QueueName } from '@tenderlens/shared';
+import { QUEUE_CONFIG, type QueueName } from '@noticelens/shared';
 import { UnrecoverableError, Worker } from 'bullmq';
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';

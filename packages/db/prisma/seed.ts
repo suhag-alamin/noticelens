@@ -23,7 +23,7 @@ async function seedPlans(db: pg.Client): Promise<void> {
 
 async function seedDemoWorkspace(db: pg.Client): Promise<void> {
   await db.query(
-    `insert into users (id, email, name) values ($1, 'demo@tenderlens.test', 'Demo User') on conflict (id) do nothing`,
+    `insert into users (id, email, name) values ($1, 'demo@noticelens.test', 'Demo User') on conflict (id) do nothing`,
     [DEMO_USER_ID],
   );
   await db.query('begin');

@@ -52,7 +52,7 @@ export async function registerVerified(
     password: E2E_PASSWORD,
     name,
   });
-  const link = await waitForLink(email, 'Verify your TenderLens email', '/api/auth/verify-email');
+  const link = await waitForLink(email, 'Verify your NoticeLens email', '/api/auth/verify-email');
   const { pathname, search } = new URL(link);
   await request.get(`${pathname}${search}`, { headers: { origin }, maxRedirects: 0 });
 }

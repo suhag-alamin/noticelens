@@ -75,7 +75,7 @@ export default function FeaturesPage() {
     <>
       <PageHeader
         title="Everything a bid team needs, with the source next to it"
-        intro="TenderLens does the reading so your team can do the deciding. Each feature below shows what you see in the product. The examples are samples."
+        intro="NoticeLens does the reading so your team can do the deciding. Each feature below shows what you see in the product. The examples are samples."
       />
 
       <FeatureSection

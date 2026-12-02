@@ -7,7 +7,7 @@ describe('createEmailTransport', () => {
   it('selects smtp for mailpit', () => {
     const transport = createEmailTransport({
       kind: 'smtp',
-      from: 'TenderLens <no-reply@tenderlens.test>',
+      from: 'NoticeLens <no-reply@noticelens.test>',
       host: '127.0.0.1',
       port: 1025,
     });
@@ -19,7 +19,7 @@ describe('createEmailTransport', () => {
     expect(() =>
       createEmailTransport({
         kind: 'resend',
-        from: 'TenderLens <no-reply@tenderlens.test>',
+        from: 'NoticeLens <no-reply@noticelens.test>',
         apiKey: '',
       }),
     ).toThrow(/RESEND_API_KEY/);
@@ -30,7 +30,7 @@ describe('smtp transport', () => {
   it('sends through the injected mailer with the configured sender', async () => {
     const sendMail = vi.fn().mockResolvedValue({ messageId: 'm1' });
     const transport = createSmtpTransport(
-      { kind: 'smtp', from: 'TenderLens <no-reply@tenderlens.test>', host: 'h', port: 1 },
+      { kind: 'smtp', from: 'NoticeLens <no-reply@noticelens.test>', host: 'h', port: 1 },
       { sendMail },
     );
 
@@ -38,7 +38,7 @@ describe('smtp transport', () => {
 
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
-        from: 'TenderLens <no-reply@tenderlens.test>',
+        from: 'NoticeLens <no-reply@noticelens.test>',
         to: 'ana@example.com',
       }),
     );
@@ -50,7 +50,7 @@ describe('resend transport', () => {
   it('sends through the injected client and returns the provider id', async () => {
     const send = vi.fn().mockResolvedValue({ data: { id: 'r1' }, error: null });
     const transport = createResendTransport(
-      { kind: 'resend', from: 'TenderLens <no-reply@tenderlens.test>', apiKey: 'k' },
+      { kind: 'resend', from: 'NoticeLens <no-reply@noticelens.test>', apiKey: 'k' },
       { emails: { send } },
     );
 
@@ -58,7 +58,7 @@ describe('resend transport', () => {
 
     expect(send).toHaveBeenCalledWith(
       expect.objectContaining({
-        from: 'TenderLens <no-reply@tenderlens.test>',
+        from: 'NoticeLens <no-reply@noticelens.test>',
         to: 'ana@example.com',
       }),
       { idempotencyKey: 'job-1' },

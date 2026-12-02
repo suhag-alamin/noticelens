@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { createWorkerClient, type WorkerClient } from '@tenderlens/db';
-import { createIsolatedDatabase, getTestInfra, uniqueRedisPrefix } from '@tenderlens/db/test';
-import { entitlementCacheKey, stripeEventJobKey } from '@tenderlens/shared';
+import { createWorkerClient, type WorkerClient } from '@noticelens/db';
+import { createIsolatedDatabase, getTestInfra, uniqueRedisPrefix } from '@noticelens/db/test';
+import { entitlementCacheKey, stripeEventJobKey } from '@noticelens/shared';
 import { Redis } from 'ioredis';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';

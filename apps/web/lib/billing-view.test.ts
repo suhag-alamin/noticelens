@@ -1,4 +1,4 @@
-import type { BillingSummaryDto } from '@tenderlens/shared';
+import type { BillingSummaryDto } from '@noticelens/shared';
 import { describe, expect, it } from 'vitest';
 import { formatPrice, isPaid, parsePaidPlan, usagePercent, usageRows } from './billing-view';
 

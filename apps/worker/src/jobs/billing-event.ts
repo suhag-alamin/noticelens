@@ -1,4 +1,4 @@
-import type { SUB_STATUSES } from '@tenderlens/shared';
+import type { SUB_STATUSES } from '@noticelens/shared';
 
 export type SubStatus = (typeof SUB_STATUSES)[number];
 

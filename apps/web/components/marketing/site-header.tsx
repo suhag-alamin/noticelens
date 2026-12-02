@@ -9,7 +9,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface-raised">
       <div className="mx-auto flex h-[76px] max-w-[1200px] items-center justify-between gap-6 px-4 sm:px-6">
-        <Link href="/" aria-label="TenderLens home" className="rounded-sm">
+        <Link href="/" aria-label="NoticeLens home" className="rounded-sm">
           <Logo variant="lockup" size={32} />
         </Link>
         <nav aria-label="Main navigation" className="hidden lg:block">

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { MemberRole } from '@tenderlens/shared';
+import type { MemberRole } from '@noticelens/shared';
 import { hashInviteToken } from '../../src/workspaces/invite-token';
 import type { AuthHarness } from './auth-harness';
 

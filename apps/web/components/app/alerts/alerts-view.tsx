@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Pencil, Plus } from 'lucide-react';
-import type { AlertDto } from '@tenderlens/shared';
+import type { AlertDto } from '@noticelens/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

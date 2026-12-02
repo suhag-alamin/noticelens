@@ -1,4 +1,4 @@
-# TenderLens: design
+# NoticeLens: design
 
 Tokens: `apps/web/app/globals.css` (Tailwind v4 `@theme`, light and dark). Logo: `design/logo/`.
 

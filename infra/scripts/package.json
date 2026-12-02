@@ -1,5 +1,5 @@
 {
-  "name": "@tenderlens/infra-scripts",
+  "name": "@noticelens/infra-scripts",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "stripe:setup": "tsx --env-file-if-exists=../../.env stripe-setup.ts"
   },
   "devDependencies": {
-    "@tenderlens/config": "workspace:*",
+    "@noticelens/config": "workspace:*",
     "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
     "tsx": "4.23.15",

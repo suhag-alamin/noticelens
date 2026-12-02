@@ -4,7 +4,7 @@ import {
   type TenantClient,
   createAuthClient,
   createTenantClient,
-} from '@tenderlens/db';
+} from '@noticelens/db';
 import type { FastifyInstance } from 'fastify';
 import type { Redis } from 'ioredis';
 import type pg from 'pg';

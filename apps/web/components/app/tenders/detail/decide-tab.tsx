@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { BidAssistDto, Decision } from '@tenderlens/shared';
+import type { BidAssistDto, Decision } from '@noticelens/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';

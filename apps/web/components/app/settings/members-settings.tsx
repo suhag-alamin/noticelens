@@ -8,7 +8,7 @@ import {
   type InviteDto,
   type MemberDto,
   type WorkspaceRole,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import { useWorkspace } from '@/components/app/workspace-context';
 import { ErrorState } from '@/components/app/state/state-boundary';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';

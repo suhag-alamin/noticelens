@@ -14,7 +14,7 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata(
   'Quality',
-  'How TenderLens measures matching quality: 200 real TED notices, hand-written labels, and a test that reruns on every change. Figures on this page are samples until the first accepted run.',
+  'How NoticeLens measures matching quality: 200 real TED notices, hand-written labels, and a test that reruns on every change. Figures on this page are samples until the first accepted run.',
   '/quality',
 );
 
@@ -53,7 +53,7 @@ export default function QualityPage() {
     <>
       <PageHeader
         eyebrow="Measured, not claimed"
-        title="How well does TenderLens match tenders?"
+        title="How well does NoticeLens match tenders?"
         intro="We label real notices by hand, run the matcher against them, and publish the result. The numbers below are placeholders until the first accepted run."
       >
         <Badge variant="warning">Sample figures. Not real results.</Badge>

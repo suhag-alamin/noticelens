@@ -5,7 +5,7 @@ import type {
   NotificationDto,
   SessionDto,
   WorkspaceDto,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import { addDays, MOCK_NOW } from './util';
 
 export const WORKSPACES: readonly WorkspaceDto[] = [

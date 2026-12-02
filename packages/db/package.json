@@ -1,5 +1,5 @@
 {
-  "name": "@tenderlens/db",
+  "name": "@noticelens/db",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -20,7 +20,7 @@
     "db:reset": "tsx --env-file-if-exists=../../.env prisma/reset.ts && prisma migrate deploy && pnpm db:seed"
   },
   "devDependencies": {
-    "@tenderlens/config": "workspace:*",
+    "@noticelens/config": "workspace:*",
     "@testcontainers/postgresql": "12.2.2",
     "@testcontainers/redis": "12.2.2",
     "@types/node": "26.6.11",

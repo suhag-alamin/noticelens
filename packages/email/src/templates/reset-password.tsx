@@ -6,7 +6,7 @@ export interface ResetPasswordProps {
   url: string;
 }
 
-export const RESET_PASSWORD_SUBJECT = 'Reset your TenderLens password';
+export const RESET_PASSWORD_SUBJECT = 'Reset your NoticeLens password';
 
 export function ResetPassword({ name, url }: ResetPasswordProps) {
   return (

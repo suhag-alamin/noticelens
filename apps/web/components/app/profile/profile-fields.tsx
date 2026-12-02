@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
-import type { ProfileFormInput } from '@tenderlens/shared';
+import type { ProfileFormInput } from '@noticelens/shared';
 import { Field, fieldAria } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';

@@ -1,4 +1,4 @@
-# TenderLens: architecture
+# NoticeLens: architecture
 
 ## Stack and repository
 
@@ -293,15 +293,25 @@ Ubuntu LTS, a non-root sudo user, SSH keys only, root login disabled, ufw (22, 8
 Shared setup (nginx, compose, CI/CD, backups, observability): `docs/architecture.md`.
 
 ### Domains
-`tenderlens.suhag.me` (web) with `/api` on the same origin, so cookies stay first party.
+`noticelens.suhag.me` (web) with `/api` on the same origin, so cookies stay first party.
+
+### Recreating the local database after the rename
+The database, compose project and roles script path were renamed from `tenderlens` to `noticelens`. An existing local stack keeps the old volume, so recreate it:
+```
+docker compose -f infra/compose/compose.dev.yml --env-file .env.example down -v
+pnpm dev
+pnpm db:migrate
+pnpm db:seed
+```
+Update `DATABASE_URL*` in your local `.env` to use the `noticelens` database name. `down -v` deletes local data.
 
 ### Environment variables (`.env.example`)
 ```
 NODE_ENV=
-APP_URL=https://tenderlens.example.com
-DATABASE_URL=postgresql://app_user:...@postgres:5432/tenderlens
-DATABASE_URL_WORKER=postgresql://app_worker:...@postgres:5432/tenderlens
-DATABASE_URL_MIGRATOR=postgresql://app_migrator:...@postgres:5432/tenderlens
+APP_URL=https://noticelens.example.com
+DATABASE_URL=postgresql://app_user:...@postgres:5432/noticelens
+DATABASE_URL_WORKER=postgresql://app_worker:...@postgres:5432/noticelens
+DATABASE_URL_MIGRATOR=postgresql://app_migrator:...@postgres:5432/noticelens
 REDIS_URL=redis://redis:6379
 BETTER_AUTH_SECRET=
 GOOGLE_CLIENT_ID=
@@ -311,7 +321,7 @@ STRIPE_WEBHOOK_SECRET=whsec_...
 STRIPE_PRICE_PRO=price_...
 STRIPE_PRICE_TEAM=price_...
 RESEND_API_KEY=
-EMAIL_FROM="TenderLens <hello@...>"
+EMAIL_FROM="NoticeLens <hello@...>"
 GEMINI_API_KEY=
 GROQ_API_KEY=
 LLM_MODE=live            # live | record | replay | fake

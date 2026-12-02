@@ -1,4 +1,4 @@
--- TenderLens reference schema (PostgreSQL 18 + pgvector 0.8)
+-- NoticeLens reference schema (PostgreSQL 18 + pgvector 0.8)
 -- Source of truth for structure and RLS. Prisma schema is derived from this.
 -- Better Auth tables (user, session, account, verification, two_factor) are defined at the end of this file.
 

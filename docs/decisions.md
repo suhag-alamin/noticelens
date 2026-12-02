@@ -1,4 +1,4 @@
-# TenderLens: decisions
+# NoticeLens: decisions
 
 Architecture decision records. Each one has the context, the decision, what I considered instead, and the consequences. A decision that changes gets a new record that supersedes the old one.
 
@@ -175,3 +175,9 @@ Status: Accepted, 27 Nov 2026, unless noted.
 - **Decision:** The webhook inserts the event, then enqueues `billing.process-event` with the job key `stripe-<event_id>`. If the enqueue fails it returns 500 so Stripe retries, and a redelivered but unprocessed event is enqueued again. The worker role gets `select, update` on `stripe_events` and `insert, update` on `subscriptions` (writes still need the workspace context). Entitlement counters use a single conditional upsert, not a read then write.
 - **Alternatives:** Writing an outbox row in the same transaction (needs the relay first); processing inside the webhook request (slow, couples the response to Stripe API latency).
 - **Consequences:** Delivery relies on Stripe retries for the narrow gap between insert and enqueue, which the redelivery rule closes. Move billing onto the outbox when the relay lands.
+
+### ADR-029: Rename TenderLens to NoticeLens
+- **Context:** Other live products already use the name TenderLens.
+- **Decision:** The product is now NoticeLens. Package scope, compose project, database name, image names, Stripe price lookup keys and the domain follow. Applied migrations are untouched.
+- **Alternatives:** Keeping the name and the overlap with the other products.
+- **Consequences:** Existing local databases and volumes use the old name and must be recreated. `pnpm stripe:setup` creates new prices under the new lookup keys.

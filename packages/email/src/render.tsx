@@ -1,5 +1,5 @@
 import { render } from '@react-email/render';
-import type { EmailJob } from '@tenderlens/shared';
+import type { EmailJob } from '@noticelens/shared';
 import type { ReactElement } from 'react';
 import { Invite, inviteSubject } from './templates/invite';
 import { NEW_DEVICE_SUBJECT, NewDeviceSignIn } from './templates/new-device-sign-in';

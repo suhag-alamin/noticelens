@@ -6,7 +6,7 @@ import {
   type MatchStatus,
   type PipelineItemDto,
   type PipelineStage,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import { PIPELINE_ITEMS } from '@/lib/mock/pipeline';
 import { NOTIFICATIONS } from '@/lib/mock/workspace';
 import { useToast } from '@/components/ui/toast';

@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* TenderLens design tokens. Light values on :root, dark values on .dark.
+/* NoticeLens design tokens. Light values on :root, dark values on .dark.
    Components use the Tailwind utilities generated below (bg-surface, text-ink, border-border, text-accent, ...).
    --gold is decoration only, never text. Fonts come from next/font variables --font-geist and --font-geist-mono. */
 

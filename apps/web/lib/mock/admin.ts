@@ -9,7 +9,7 @@ import type {
   EvalRunDto,
   IngestFailureDto,
   IngestRunDto,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import { addDays, MOCK_NOW } from './util';
 
 const DAYS = ['22 Nov', '23 Nov', '24 Nov', '25 Nov', '26 Nov', '27 Nov', '28 Nov'] as const;
@@ -407,7 +407,7 @@ export const AUDIT_LOG: readonly AuditEntryDto[] = [
   {
     id: 'l3',
     at: addDays(MOCK_NOW, -0.3),
-    actor: 'admin@tenderlens.example',
+    actor: 'admin@noticelens.example',
     action: 'ingest.failure_retried',
     target: 'f2',
     ip: '198.51.100.7',
@@ -423,7 +423,7 @@ export const AUDIT_LOG: readonly AuditEntryDto[] = [
   {
     id: 'l5',
     at: addDays(MOCK_NOW, -1),
-    actor: 'admin@tenderlens.example',
+    actor: 'admin@noticelens.example',
     action: 'user.disabled',
     target: 'tom@visser.example',
     ip: '198.51.100.7',
@@ -447,7 +447,7 @@ export const AUDIT_LOG: readonly AuditEntryDto[] = [
   {
     id: 'l8',
     at: addDays(MOCK_NOW, -2.4),
-    actor: 'admin@tenderlens.example',
+    actor: 'admin@noticelens.example',
     action: 'eval.run_started',
     target: 'e4',
     ip: '198.51.100.7',

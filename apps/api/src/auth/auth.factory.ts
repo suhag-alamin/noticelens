@@ -1,5 +1,5 @@
-import type { AuthClient, TenantClient } from '@tenderlens/db';
-import { AUDIT_ACTIONS } from '@tenderlens/shared';
+import type { AuthClient, TenantClient } from '@noticelens/db';
+import { AUDIT_ACTIONS } from '@noticelens/shared';
 import { betterAuth } from 'better-auth';
 import { APIError } from 'better-auth/api';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
@@ -42,7 +42,7 @@ export function createAuth(deps: AuthDeps) {
   const hooks = createAuthHooks({ authClient, lockout, twoFactorLockout, audit, logger });
 
   return betterAuth({
-    appName: 'TenderLens',
+    appName: 'NoticeLens',
     baseURL: env.APP_URL,
     basePath: '/api/auth',
     secret: env.BETTER_AUTH_SECRET,
@@ -122,7 +122,7 @@ export function createAuth(deps: AuthDeps) {
         : {},
     plugins: [
       twoFactor({
-        issuer: 'TenderLens',
+        issuer: 'NoticeLens',
         twoFactorCookieMaxAge: TWO_FACTOR_CHALLENGE_SECONDS,
         backupCodeOptions: { amount: BACKUP_CODE_COUNT },
         schema: { twoFactor: { modelName: 'authTwoFactor' } },

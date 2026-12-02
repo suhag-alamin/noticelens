@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { type EmailTransport, renderEmail } from '@tenderlens/email';
-import { emailJobSchema } from '@tenderlens/shared';
+import { type EmailTransport, renderEmail } from '@noticelens/email';
+import { emailJobSchema } from '@noticelens/shared';
 import type { z } from 'zod';
 import { EMAIL_TRANSPORT } from '../tokens';
 import { JobHandler } from './job-handler';

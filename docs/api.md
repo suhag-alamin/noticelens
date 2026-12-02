@@ -1,4 +1,4 @@
-# TenderLens: API
+# NoticeLens: API
 
 Base path `/api/v1`. JSON. Auth by session cookie plus a CSRF header on writes. OpenAPI served at `/api/docs` (disabled in prod, exported to `docs/openapi.json` in CI).
 Workspace routes are `/api/v1/w/:workspaceId/...` and pass through `WorkspaceGuard`.

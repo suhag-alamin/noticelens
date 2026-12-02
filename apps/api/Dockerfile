@@ -8,9 +8,9 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm fetch
 COPY . .
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
-    pnpm install --offline --frozen-lockfile --filter @tenderlens/api...
-RUN pnpm --filter @tenderlens/api build
-RUN pnpm --filter @tenderlens/api deploy --prod /out
+    pnpm install --offline --frozen-lockfile --filter @noticelens/api...
+RUN pnpm --filter @noticelens/api build
+RUN pnpm --filter @noticelens/api deploy --prod /out
 
 FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production \

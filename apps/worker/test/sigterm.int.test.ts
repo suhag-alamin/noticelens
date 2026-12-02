@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { bundle } from '@tenderlens/config/build';
-import { getTestInfra, uniqueRedisPrefix } from '@tenderlens/db/test';
+import { bundle } from '@noticelens/config/build';
+import { getTestInfra, uniqueRedisPrefix } from '@noticelens/db/test';
 import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

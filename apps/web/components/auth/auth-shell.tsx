@@ -7,7 +7,7 @@ export function AuthSplit({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <main id="main" className="flex flex-col justify-between gap-8 px-4 py-8 sm:px-10">
-        <Link href="/" aria-label="TenderLens home" className="w-fit rounded-sm">
+        <Link href="/" aria-label="NoticeLens home" className="w-fit rounded-sm">
           <Logo variant="lockup" size={32} />
         </Link>
         <div className="mx-auto w-full max-w-sm">{children}</div>
@@ -22,7 +22,7 @@ export function AuthSplit({ children }: { children: React.ReactNode }) {
         </p>
       </main>
       <aside
-        aria-label="About TenderLens"
+        aria-label="About NoticeLens"
         className="hidden flex-col justify-center gap-6 bg-ink p-12 text-surface-raised lg:flex"
       >
         <h2 className="max-w-md text-2xl font-semibold">
@@ -52,7 +52,7 @@ export function AuthCentered({ children }: { children: React.ReactNode }) {
       id="main"
       className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10"
     >
-      <Link href="/" aria-label="TenderLens home" className="rounded-sm">
+      <Link href="/" aria-label="NoticeLens home" className="rounded-sm">
         <Logo variant="lockup" size={32} />
       </Link>
       <Card className="w-full max-w-md p-6 sm:p-8">{children}</Card>

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Bookmark, BookmarkCheck, EyeOff, Undo2 } from 'lucide-react';
-import type { FeedItemDto } from '@tenderlens/shared';
+import type { FeedItemDto } from '@noticelens/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CountryFlag } from '@/components/tl/country-flag';

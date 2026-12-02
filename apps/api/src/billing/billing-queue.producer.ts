@@ -1,4 +1,4 @@
-import { defaultJobOptions, stripeEventJobKey } from '@tenderlens/shared';
+import { defaultJobOptions, stripeEventJobKey } from '@noticelens/shared';
 import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 import type { Logger } from 'pino';

@@ -4,7 +4,7 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata(
   'Terms of service',
-  'The terms for using TenderLens, including the demo status of billing and the limits of AI output.',
+  'The terms for using NoticeLens, including the demo status of billing and the limits of AI output.',
   '/legal/terms',
 );
 
@@ -15,7 +15,7 @@ export default function TermsPage() {
       <Prose>
         <h2>The service</h2>
         <p>
-          TenderLens helps you find and assess public tenders published on TED. It is a decision
+          NoticeLens helps you find and assess public tenders published on TED. It is a decision
           aid. It does not submit bids, write bid documents or give legal advice.
         </p>
 

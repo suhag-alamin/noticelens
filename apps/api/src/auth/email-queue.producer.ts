@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { type EmailJob, defaultJobOptions } from '@tenderlens/shared';
+import { type EmailJob, defaultJobOptions } from '@noticelens/shared';
 import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 import type { Logger } from 'pino';

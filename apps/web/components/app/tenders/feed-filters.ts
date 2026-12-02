@@ -1,4 +1,4 @@
-import type { FeedItemDto, MatchStatus } from '@tenderlens/shared';
+import type { FeedItemDto, MatchStatus } from '@noticelens/shared';
 import { daysUntil } from '@/lib/mock/util';
 
 export type SearchMode = 'keyword' | 'semantic';

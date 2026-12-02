@@ -1,4 +1,4 @@
-import { QUEUE_CONFIG, QUEUE_NAMES } from '@tenderlens/shared';
+import { QUEUE_CONFIG, QUEUE_NAMES } from '@noticelens/shared';
 import { describe, expect, it } from 'vitest';
 import { defaultJobOptions } from './queue-options';
 

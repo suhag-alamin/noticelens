@@ -1,4 +1,4 @@
-import type { ChatScriptEntry, Passage } from '@tenderlens/shared';
+import type { ChatScriptEntry, Passage } from '@noticelens/shared';
 
 export const SUGGESTED_QUESTIONS: readonly string[] = [
   'Do they require references from public sector clients?',

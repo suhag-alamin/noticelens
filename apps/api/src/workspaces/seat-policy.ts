@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { TenantTx } from '@tenderlens/db';
+import type { TenantTx } from '@noticelens/db';
 import { loadPlanLimits } from '../billing/plan-limits';
 import type { Env } from '../config/env';
 import { ApiError } from '../errors/api-error';

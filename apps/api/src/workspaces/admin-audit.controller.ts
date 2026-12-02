@@ -1,5 +1,5 @@
 import { Controller, Get, Inject, Query, UseGuards } from '@nestjs/common';
-import { type AuditQuery, auditQuerySchema } from '@tenderlens/shared';
+import { type AuditQuery, auditQuerySchema } from '@noticelens/shared';
 import { AuthGuard } from '../auth/auth.guard';
 import type { CurrentUserData } from '../auth/auth.types';
 import { CurrentUser } from '../auth/current-user.decorator';

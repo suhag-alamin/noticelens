@@ -10,7 +10,7 @@ import {
   workspaceStepSchema,
   type AlertsStepInput,
   type WorkspaceStepInput,
-} from '@tenderlens/shared';
+} from '@noticelens/shared';
 import { Button } from '@/components/ui/button';
 import { Field, fieldAria } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';

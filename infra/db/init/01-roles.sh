@@ -13,5 +13,5 @@ psql -v ON_ERROR_STOP=1 \
 select set_config('init.app_migrator_password', :'migrator_pw', false),
        set_config('init.app_user_password', :'user_pw', false),
        set_config('init.app_worker_password', :'worker_pw', false) \gset
-\i /opt/tenderlens/roles.sql
+\i /opt/noticelens/roles.sql
 SQL

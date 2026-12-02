@@ -19,7 +19,7 @@ export default async function ProfilesPage({
       skeleton={<ProfilesSkeleton />}
       empty={{
         title: 'No company profile yet',
-        description: 'A profile tells TenderLens what you do, so it can match the right tenders.',
+        description: 'A profile tells NoticeLens what you do, so it can match the right tenders.',
         action: (
           <Link href="/onboarding" className={buttonVariants()}>
             Create a profile

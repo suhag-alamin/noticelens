@@ -13,7 +13,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-dvh flex-col gap-4 border-r border-border bg-surface-raised p-3 lg:flex">
-        <Link href="/admin" aria-label="TenderLens admin" className="w-fit rounded-sm px-1 pt-1">
+        <Link href="/admin" aria-label="NoticeLens admin" className="w-fit rounded-sm px-1 pt-1">
           <Logo variant="lockup" size={28} />
         </Link>
         <Badge variant="warning" className="w-fit">
@@ -29,7 +29,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </aside>
       <div className="min-w-0">
         <div className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-border bg-surface-raised px-4 py-2 sm:px-6">
-          <Link href="/admin" aria-label="TenderLens admin" className="rounded-sm lg:hidden">
+          <Link href="/admin" aria-label="NoticeLens admin" className="rounded-sm lg:hidden">
             <Logo variant="mark" size={32} />
           </Link>
           <p className="hidden text-sm text-ink-muted lg:block">

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { CommentDto } from '@tenderlens/shared';
+import type { CommentDto } from '@noticelens/shared';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';

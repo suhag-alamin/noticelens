@@ -1,4 +1,4 @@
-import type { CompanyProfileDto } from '@tenderlens/shared';
+import type { CompanyProfileDto } from '@noticelens/shared';
 import { addDays, MOCK_NOW } from './util';
 
 export const PROFILES: readonly CompanyProfileDto[] = [

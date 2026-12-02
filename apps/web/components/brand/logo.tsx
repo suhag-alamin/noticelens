@@ -11,7 +11,7 @@ interface LogoProps {
 }
 
 export function Logo({ variant = 'lockup', size = 32, decorative = false, className }: LogoProps) {
-  const alt = decorative ? '' : 'TenderLens';
+  const alt = decorative ? '' : 'NoticeLens';
   const isMark = variant === 'mark';
   const width = isMark ? size : Math.round(size * LOCKUP_RATIO);
   const lightSrc = isMark ? '/brand/mark.svg' : '/brand/lockup-light.svg';

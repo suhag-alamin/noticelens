@@ -8,15 +8,15 @@ export interface InviteProps {
 }
 
 export function inviteSubject(workspaceName: string): string {
-  return `${workspaceName} invited you to TenderLens`;
+  return `${workspaceName} invited you to NoticeLens`;
 }
 
 export function Invite({ inviterName, workspaceName, url }: InviteProps) {
   return (
-    <Layout preview={`Join ${workspaceName} on TenderLens.`}>
+    <Layout preview={`Join ${workspaceName} on NoticeLens.`}>
       <Title>You are invited</Title>
       <Paragraph>
-        {inviterName} invited you to join {workspaceName} on TenderLens.
+        {inviterName} invited you to join {workspaceName} on NoticeLens.
       </Paragraph>
       <ActionButton href={url}>Accept invite</ActionButton>
       <Paragraph>

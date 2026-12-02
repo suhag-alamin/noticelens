@@ -1,8 +1,8 @@
-# TenderLens
+# NoticeLens
 
 Find the EU public contracts your company can actually win.
 
-TenderLens reads new public tenders from TED (Tenders Electronic Daily, the EU's official procurement journal), translates them into English, matches them to your company profile, and helps your team decide whether to bid, with every AI claim linked to its source sentence.
+NoticeLens reads new public tenders from TED (Tenders Electronic Daily, the EU's official procurement journal), translates them into English, matches them to your company profile, and helps your team decide whether to bid, with every AI claim linked to its source sentence.
 
 **Status:** in development.
 

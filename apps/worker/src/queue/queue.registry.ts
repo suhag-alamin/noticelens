@@ -1,5 +1,5 @@
 import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
-import { QUEUE_NAMES, type JobPayload, type QueueName } from '@tenderlens/shared';
+import { QUEUE_NAMES, type JobPayload, type QueueName } from '@noticelens/shared';
 import { Queue } from 'bullmq';
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';

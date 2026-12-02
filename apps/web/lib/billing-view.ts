@@ -1,4 +1,4 @@
-import type { BillingSummaryDto, EntitlementMetric, PaidPlanCode } from '@tenderlens/shared';
+import type { BillingSummaryDto, EntitlementMetric, PaidPlanCode } from '@noticelens/shared';
 
 export const PAID_PLANS: readonly { code: PaidPlanCode; name: string }[] = [
   { code: 'pro', name: 'Pro' },

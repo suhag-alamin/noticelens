@@ -1,4 +1,4 @@
-# TenderLens: security
+# NoticeLens: security
 
 ## Authentication and accounts
 
@@ -14,7 +14,7 @@
 
 ### Workspaces and roles
 - Every user gets a personal workspace on signup. They can create more and invite teammates.
-- Roles: `owner` (billing, delete workspace), `admin` (members, settings), `member` (use the product), `viewer` (read only, TenderLens only).
+- Roles: `owner` (billing, delete workspace), `admin` (members, settings), `member` (use the product), `viewer` (read only, NoticeLens only).
 - Invites: email link with a token (stored hashed, 7 day expiry, single use). An invite is bound to an email address, so a different logged-in email cannot accept it.
 - Workspace routes answer `404 NOT_FOUND` for a non-member, a malformed id and a soft deleted workspace, so existence is not leaked. A member below the route's minimum role gets `403`. Role rules are enforced twice: in `WorkspaceGuard` and by the restrictive RLS policies (ADR-022). Removing or demoting an owner takes a row lock on the owner memberships first, so two owners cannot remove each other at once and leave the workspace without one.
 - The public invite preview (`GET /invites/:token`) has its own per-IP rate limit and returns one uniform error for unknown, expired, revoked and used tokens.

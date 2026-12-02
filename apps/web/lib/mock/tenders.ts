@@ -1,4 +1,4 @@
-import type { Cpv, TenderDto, TenderLanguage } from '@tenderlens/shared';
+import type { Cpv, TenderDto, TenderLanguage } from '@noticelens/shared';
 import { addDays, MOCK_NOW } from './util';
 
 export const CPV_CATALOG: readonly Cpv[] = [

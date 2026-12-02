@@ -188,7 +188,7 @@ importers:
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))
-      '@tenderlens/config':
+      '@noticelens/config':
         specifier: workspace:*
         version: link:packages/config
       '@types/node':
@@ -276,18 +276,18 @@ importers:
       '@nestjs/testing':
         specifier: 12.6.3
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(reflect-metadata@0.2.2)(rxjs@7.8.2))
+      '@noticelens/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@noticelens/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@noticelens/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       '@swc/core':
         specifier: 1.16.22
         version: 1.16.22(@swc/helpers@0.5.23)
-      '@tenderlens/config':
-        specifier: workspace:*
-        version: link:../../packages/config
-      '@tenderlens/db':
-        specifier: workspace:*
-        version: link:../../packages/db
-      '@tenderlens/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -327,7 +327,7 @@ importers:
       '@next/mdx':
         specifier: ^16.4.6
         version: 16.4.6(@mdx-js/loader@3.1.1(supports-color@7.2.0))(@mdx-js/react@3.1.1(@types/react@19.3.3)(react@19.3.1))
-      '@tenderlens/shared':
+      '@noticelens/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       class-variance-authority:
@@ -382,15 +382,15 @@ importers:
       '@next/eslint-plugin-next':
         specifier: ^16.4.6
         version: 16.4.6(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))
+      '@noticelens/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
       '@tailwindcss/postcss':
         specifier: 4.3.5
         version: 4.3.5
-      '@tenderlens/config':
-        specifier: workspace:*
-        version: link:../../packages/config
       '@types/mdx':
         specifier: ^2.0.14
         version: 2.0.14
@@ -436,6 +436,9 @@ importers:
       '@nestjs/core':
         specifier: 12.6.3
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@noticelens/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@prisma/adapter-pg':
         specifier: 7.10.1
         version: 7.10.1
@@ -451,9 +454,6 @@ importers:
       '@react-email/render':
         specifier: 2.3.1
         version: 2.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tenderlens/db':
-        specifier: workspace:*
-        version: link:../../packages/db
       bullmq:
         specifier: 6.7.10
         version: 6.7.10(ioredis@6.1.0(supports-color@7.2.0))(pg@8.23.1)
@@ -494,18 +494,18 @@ importers:
       '@nestjs/testing':
         specifier: 12.6.3
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(reflect-metadata@0.2.2)(rxjs@7.8.2))
+      '@noticelens/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@noticelens/email':
+        specifier: workspace:*
+        version: link:../../packages/email
+      '@noticelens/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       '@swc/core':
         specifier: 1.16.22
         version: 1.16.22(@swc/helpers@0.5.23)
-      '@tenderlens/config':
-        specifier: workspace:*
-        version: link:../../packages/config
-      '@tenderlens/email':
-        specifier: workspace:*
-        version: link:../../packages/email
-      '@tenderlens/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -531,7 +531,7 @@ importers:
         specifier: 23.2.0
         version: 23.2.0(@types/node@26.6.11)
     devDependencies:
-      '@tenderlens/config':
+      '@noticelens/config':
         specifier: workspace:*
         version: link:../../packages/config
       '@types/node':
@@ -583,7 +583,7 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      '@tenderlens/config':
+      '@noticelens/config':
         specifier: workspace:*
         version: link:../config
       '@testcontainers/postgresql':
@@ -616,15 +616,15 @@ importers:
 
   packages/email:
     dependencies:
+      '@noticelens/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@react-email/components':
         specifier: 1.0.12
         version: 1.0.12(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-email/render':
         specifier: 2.3.1
         version: 2.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tenderlens/shared':
-        specifier: workspace:*
-        version: link:../shared
       nodemailer:
         specifier: 10.6.1
         version: 10.6.1
@@ -638,7 +638,7 @@ importers:
         specifier: 6.41.0
         version: 6.41.0(@react-email/render@2.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
     devDependencies:
-      '@tenderlens/config':
+      '@noticelens/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -659,13 +659,13 @@ importers:
 
   packages/embeddings:
     devDependencies:
-      '@tenderlens/config':
+      '@noticelens/config':
         specifier: workspace:*
         version: link:../config
 
   packages/llm:
     devDependencies:
-      '@tenderlens/config':
+      '@noticelens/config':
         specifier: workspace:*
         version: link:../config
 
@@ -675,7 +675,7 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      '@tenderlens/config':
+      '@noticelens/config':
         specifier: workspace:*
         version: link:../config
 

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { jobPayloadSchema } from '@tenderlens/shared';
+import { jobPayloadSchema } from '@noticelens/shared';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 import { JobHandler } from './job-handler';

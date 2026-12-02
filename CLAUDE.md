@@ -4,7 +4,7 @@ Guidance for AI coding assistants working in this repository. I use Claude Code 
 
 ## Project
 
-TenderLens: a multi-tenant SaaS that matches EU public tenders (TED) to company profiles. Next.js 16 web, NestJS 12 API and worker, PostgreSQL 18 + pgvector, Redis + BullMQ, LLM gateway over Gemini and Groq.
+NoticeLens: a multi-tenant SaaS that matches EU public tenders (TED) to company profiles. Next.js 16 web, NestJS 12 API and worker, PostgreSQL 18 + pgvector, Redis + BullMQ, LLM gateway over Gemini and Groq.
 
 ## Read first
 

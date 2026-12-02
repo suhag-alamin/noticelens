@@ -24,7 +24,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import Link from 'next/link';
 import { GripVertical } from 'lucide-react';
-import { PIPELINE_STAGES, type PipelineItemDto, type PipelineStage } from '@tenderlens/shared';
+import { PIPELINE_STAGES, type PipelineItemDto, type PipelineStage } from '@noticelens/shared';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Select,

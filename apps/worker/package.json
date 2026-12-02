@@ -1,5 +1,5 @@
 {
-  "name": "@tenderlens/worker",
+  "name": "@noticelens/worker",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -19,9 +19,9 @@
   "devDependencies": {
     "@nestjs/testing": "12.6.3",
     "@swc/core": "1.16.22",
-    "@tenderlens/config": "workspace:*",
-    "@tenderlens/email": "workspace:*",
-    "@tenderlens/shared": "workspace:*",
+    "@noticelens/config": "workspace:*",
+    "@noticelens/email": "workspace:*",
+    "@noticelens/shared": "workspace:*",
     "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
     "@types/react": "19.3.3",
@@ -36,7 +36,7 @@
     "@prometheus-io/client": "0.16.1",
     "@react-email/components": "1.0.12",
     "@react-email/render": "2.3.1",
-    "@tenderlens/db": "workspace:*",
+    "@noticelens/db": "workspace:*",
     "bullmq": "6.7.10",
     "ioredis": "6.1.0",
     "nodemailer": "10.6.1",
