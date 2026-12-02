@@ -686,6 +686,8 @@ grant select on plans, users, workspaces, memberships, subscriptions, company_pr
 grant update (embedding) on profile_versions to app_worker;
 grant select, insert, update on matches, notifications, alert_deliveries, usage_counters to app_worker;
 grant select, insert on llm_calls, audit_events to app_worker;
+grant select, update on stripe_events to app_worker;
+grant insert, update on subscriptions to app_worker;
 
 -- ===================== authentication (Better Auth) =====================
 create table "user" (
