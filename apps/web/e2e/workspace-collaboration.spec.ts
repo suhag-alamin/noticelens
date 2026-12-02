@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { E2E_PASSWORD, registerVerified, uniqueEmail } from './support/accounts';
+import { E2E_PASSWORD, registerVerified, setWorkspacePlan, uniqueEmail } from './support/accounts';
 import { waitForLink } from './support/mailpit';
 import { SIGNED_OUT } from './support/paths';
 
@@ -37,6 +37,7 @@ test('two users in separate browsers invite, accept and collaborate', async ({
 
     await logIn(ownerPage, ownerEmail);
     await expect(ownerPage).toHaveURL(/\/app/);
+    await setWorkspacePlan(ownerEmail, 'team');
     await ownerPage.goto('/app/settings/members');
     await ownerPage.getByRole('button', { name: 'Invite' }).click();
     await ownerPage.getByLabel('Email address').fill(inviteeEmail);
@@ -95,6 +96,7 @@ test('a signed-in user with a different email cannot accept an invite', async ({
     await registerVerified(strangerPage.request, origin, strangerEmail, 'Sam Stranger');
     await logIn(ownerPage, ownerEmail);
     await expect(ownerPage).toHaveURL(/\/app/);
+    await setWorkspacePlan(ownerEmail, 'team');
     await ownerPage.goto('/app/settings/members');
     await ownerPage.getByRole('button', { name: 'Invite' }).click();
     await ownerPage.getByLabel('Email address').fill(intendedEmail);

@@ -85,3 +85,39 @@ export async function promoteToPlatformAdmin(email: string): Promise<void> {
     await client.end();
   }
 }
+
+export async function setWorkspacePlan(
+  ownerEmail: string,
+  planCode: 'free' | 'pro' | 'team',
+): Promise<void> {
+  const url = process.env['DATABASE_URL_MIGRATOR'];
+  if (!url) throw new Error('DATABASE_URL_MIGRATOR is required to change the e2e plan');
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    await client.query('begin');
+    const user = await client.query<{ id: string }>('select id from users where email = $1', [
+      ownerEmail,
+    ]);
+    const userId = user.rows[0]?.id;
+    if (!userId) throw new Error(`no user for ${ownerEmail}`);
+    await client.query("select set_config('app.user_id', $1, true)", [userId]);
+    const membership = await client.query<{ workspace_id: string }>(
+      "select workspace_id from memberships where user_id = $1 and role = 'owner'",
+      [userId],
+    );
+    const workspaceId = membership.rows[0]?.workspace_id;
+    if (!workspaceId) throw new Error(`no owned workspace for ${ownerEmail}`);
+    await client.query("select set_config('app.workspace_id', $1, true)", [workspaceId]);
+    await client.query('update subscriptions set plan_code = $1 where workspace_id = $2', [
+      planCode,
+      workspaceId,
+    ]);
+    await client.query('commit');
+  } catch (error) {
+    await client.query('rollback');
+    throw error;
+  } finally {
+    await client.end();
+  }
+}
