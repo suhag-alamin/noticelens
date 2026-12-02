@@ -95,7 +95,7 @@ erDiagram
    - Cross-tenant exceptions, all explicit in SQL (ADR-019, ADR-020):
      - A user can read their own `memberships` rows in every workspace (workspace switcher) and the `workspaces` they belong to.
      - Invites are looked up by token through the security definer function `app.find_invite()`. It sets the transaction-local `app.invite_token_hash`, which the `invite_by_token` select policy compares against. No role needs `BYPASSRLS`.
-     - `app_worker` has `select ... using (true)` policies on `workspaces, memberships, subscriptions, company_profiles, profile_versions, alerts`. Every worker write still needs `app.workspace_id`.
+     - `app_worker` has `select ... using (true)` policies on `workspaces, memberships, subscriptions, company_profiles, profile_versions, alerts`. Every worker write still needs `app.workspace_id`. For billing it can update `stripe_events` and insert or update `subscriptions`.
      - `llm_calls` rows without a workspace belong to `app_worker`. A platform admin (`users.is_platform_admin`) reads `audit_events` and `llm_calls` across workspaces.
    - Creating a workspace: the app generates the id, sets `app.workspace_id` to it, and inserts the workspace and owner membership in one transaction.
    - Roles (ADR-022): restrictive policies on `app_user` use `app.has_role()`. Viewers are read only, workspace updates need owner or admin, deletes the owner, membership and invite changes owner or admin, and only owners create owners. A blocked update or delete affects zero rows, a blocked insert raises. Accepting an invite needs `app.find_invite()` in the same transaction.

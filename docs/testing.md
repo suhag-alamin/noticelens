@@ -50,7 +50,7 @@ Baseline: `docs/testing.md`.
 | FR-ALR-03 | Digest job runs twice (simulated crash after send): one email in Mailpit | integration |
 | FR-TDR-02 | Chat with an unanswerable question returns refused=true | eval + integration with FakeProvider |
 | SSE | Stream completes, client disconnect cancels the LLM call (AbortController) | integration |
-| Billing | Duplicate and out-of-order Stripe events, entitlement limits under concurrency | integration |
+| Billing | Bad signature, duplicate and out-of-order Stripe events, entitlement limits under 50 concurrent requests, seat limits on invites | integration |
 | RLS | Every tenant table and every repository method, plus the semantic search path | integration |
 | Auth | lockout, reset token single use, invite bound to email, 2FA required for admin | integration |
 | Uploads | wrong magic bytes rejected, 11 MB rejected | integration |

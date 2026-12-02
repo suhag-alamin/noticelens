@@ -37,7 +37,7 @@ All `/w/:workspaceId/...` routes pass through `WorkspaceGuard`: a caller who is 
 | PATCH | `/w/:id/members/:userId` | admin | Body `{ role }`. Only an owner may grant or change `owner`. The last owner cannot be demoted (409). 204. |
 | DELETE | `/w/:id/members/:userId` | admin, or any member for themselves | An owner cannot be removed by someone else (403). The last owner cannot leave (409). 204. |
 | GET | `/w/:id/invites` | admin | Pending invites. |
-| POST | `/w/:id/invites` | admin | Body `{ email, role }` with role `admin`, `member` or `viewer`. Replaces an earlier pending invite for the same email. Seat limit check is a placeholder until billing. 409 if already a member. |
+| POST | `/w/:id/invites` | admin | Body `{ email, role }` with role `admin`, `member` or `viewer`. Replaces an earlier pending invite for the same email. `402 PLAN_LIMIT_REACHED` when members plus pending invites reach the plan's seats (a re-invite of the same email does not count twice). 409 if already a member. |
 | DELETE | `/w/:id/invites/:inviteId` | admin | Revokes by deleting the row. 204. |
 | GET | `/invites/:token` | public, IP rate limited | `{ workspaceName, inviterName, email, role, expiresAt }` or `400 INVITE_INVALID`. |
 | POST | `/invites/:token/accept` | signed in, invited email only | Returns the workspace. A used, expired, revoked or wrong-email token is `400 INVITE_INVALID`. |
@@ -48,10 +48,14 @@ Invite tokens are 32 random bytes (base64url), stored as a sha256 hex hash, vali
 Audit actions written by these routes: `workspace.created|updated|deleted`, `member.role_changed|removed|left`, `invite.created|revoked|accepted`.
 
 ## Billing
-| POST | `/w/:id/billing/checkout` | owner. Body `{ planCode }`. Returns Stripe URL. |
-| POST | `/w/:id/billing/portal` | owner |
-| GET | `/w/:id/billing` | plan, status, usage vs limits |
-| POST | `/webhooks/stripe` | signature verified, raw body |
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/w/:id/billing` | viewer. `{ plan, planName, priceCents, status, currentPeriodEnd, cancelAtPeriodEnd, hasCustomer, seats: { used, limit }, usage: [{ metric, used, limit, periodStart }] }`. `limit: null` means unlimited. |
+| POST | `/w/:id/billing/checkout` | owner. Body `{ planCode: 'pro' \| 'team' }`. Returns `{ url }` for Stripe Checkout. 409 if the workspace already has a subscription. |
+| POST | `/w/:id/billing/portal` | owner. Returns `{ url }` for the Customer Portal. 409 before the first checkout. |
+| POST | `/webhooks/stripe` | No session. Raw body, `stripe-signature` header. 400 `INVALID_SIGNATURE` for a bad or stale signature, 200 otherwise. |
+
+Over a plan limit, entitled routes answer `402` with `{ error: { code: 'PLAN_LIMIT_REACHED', details: { metric, limit, upgradeUrl } } }`.
 
 ## Profiles
 | POST | `/w/:id/files` | multipart upload, returns fileId |

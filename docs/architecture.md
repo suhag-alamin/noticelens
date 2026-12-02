@@ -187,20 +187,20 @@ notice_versions.pipeline_state: fetched -> translated -> embedded -> summarized 
 Demo payments only. Stripe test mode keys, test cards (4242 4242 4242 4242). The pricing page says "Demo billing, no real charges."
 
 ### Model
-- `plans`: code (`free`, `pro`, `team`), name, Stripe price id, monthly price in cents, limits jsonb (for example `{"profiles":1,"alerts":3,"aiChatsPerDay":10,"seats":1}`).
+- `plans`: code (`free`, `pro`, `team`), name, Stripe price id, monthly price in cents, limits jsonb (for example `{"profiles":1,"seats":1,"alerts":3,"askPerDay":10,"bidAssistPerMonth":3,"pipeline":false,"insights":"basic"}`, `null` means unlimited).
 - `subscriptions`: workspace_id, plan_code, stripe_customer_id, stripe_subscription_id, status (`trialing`, `active`, `past_due`, `canceled`), current_period_end, cancel_at_period_end.
 - `usage_counters`: workspace_id, metric, period_start, count. Incremented atomically with `insert ... on conflict do update set count = count + 1 returning count`, then compared with the limit in the same transaction.
 - `stripe_events`: event_id (primary key), type, payload jsonb, received_at, processed_at, error.
 
 ### Flows
-1. Upgrade: the web app calls `POST /billing/checkout` and the API creates a Checkout Session with `client_reference_id = workspaceId` and an idempotency key. The browser is redirected to Stripe.
+1. Upgrade: the web app calls `POST /w/:id/billing/checkout` (owner only) and the API creates a Checkout Session for the plan's price (`plans.stripe_price_id`, filled by `pnpm stripe:setup`) with `client_reference_id = workspaceId`, workspace metadata on the subscription and an idempotency key. The Stripe customer is created once per workspace and stored on `subscriptions`. A workspace that already has a subscription is sent to the portal instead (409). The browser is redirected to Stripe and returns to `/app/settings/billing?checkout=success`, where the page polls the summary until the plan changes.
 2. Webhook `POST /webhooks/stripe`:
-   - Raw body plus signature verification with the webhook secret. Reject if invalid or the timestamp is older than 5 min.
-   - Insert into `stripe_events` with `on conflict (event_id) do nothing`. If nothing was inserted, return 200 (duplicate).
-   - Enqueue `billing.process-event` and return 200 fast.
-   - The worker applies the event in a transaction and sets `processed_at`. Out-of-order events are handled by fetching the current subscription from the Stripe API instead of trusting event order.
-3. Manage: `POST /billing/portal` returns a Customer Portal URL for cancel, change plan, and invoices.
-4. Entitlements: an `@RequiresEntitlement('alerts')` decorator plus a guard reads the plan limits (cached in Redis for 60 s, invalidated by the webhook). Over the limit returns 402 with code `PLAN_LIMIT_REACHED` and an upgrade link.
+   - Raw body plus signature verification with the webhook secret. Reject with 400 `INVALID_SIGNATURE` if invalid or the timestamp is older than 5 min.
+   - Insert into `stripe_events` with `on conflict (event_id) do nothing`. A duplicate whose `processed_at` is set returns 200 without work. A duplicate that is still unprocessed is enqueued again; the job key `stripe-<event_id>` deduplicates it.
+   - Enqueue `billing.process-event` directly and return 200 fast. If the enqueue fails the response is 500 and Stripe retries. The outbox is not used here (ADR-028).
+   - The worker loads the stored event, fetches the current subscription from the Stripe API (so event order does not matter), resolves the workspace (metadata, `client_reference_id`, then `stripe_customer_id`), and upserts `subscriptions` in one transaction together with `processed_at` and an audit event. It then deletes the entitlement cache key. A canceled subscription that is not the workspace's current one is ignored. Handled events: `checkout.session.completed`, `customer.subscription.created|updated|deleted`, `invoice.payment_failed`.
+3. Manage: `POST /w/:id/billing/portal` returns a Customer Portal URL for cancel, change plan, and invoices.
+4. Entitlements: `EntitlementService.check` reads the plan limits (cached in Redis for 60 s under `<prefix>:entitlements:<workspaceId>`, deleted by the worker), then increments `usage_counters` with `insert ... on conflict do update set count = count + 1 where count < limit returning count`. No returned row means the limit is reached, so the count never exceeds the limit under concurrency. `@RequiresEntitlement('chat_questions')` applies it as a guard after `@WorkspaceScope()` (declare it above `@WorkspaceScope()`, because the lowest decorator runs first). Over the limit returns 402 `PLAN_LIMIT_REACHED` with `details.upgradeUrl`. Seats are enforced the same way at invite time by `SeatPolicy` (members plus pending invites).
 5. Downgrade: data over the new limit is kept but becomes read only. It is never deleted.
 
 ### Tests
@@ -208,7 +208,7 @@ Demo payments only. Stripe test mode keys, test cards (4242 4242 4242 4242). The
 - The same event delivered twice changes state once.
 - Events delivered out of order end in the correct final state.
 - A usage limit holds under 50 concurrent requests (no over-count).
-- Use the Stripe CLI `stripe trigger` in a local integration script.
+- `pnpm stripe:trigger` runs the Stripe CLI `stripe trigger` for the five handled events against the local stack. The fixtures carry no workspace, so the worker records them as processed with a note; it checks signature, ingestion and the worker path end to end.
 
 ## Infrastructure and delivery
 
