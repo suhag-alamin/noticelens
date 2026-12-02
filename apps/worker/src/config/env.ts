@@ -20,6 +20,8 @@ const envSchema = z
     SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
     RESEND_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM: z.string().min(3).default('TenderLens <no-reply@tenderlens.localhost>'),
+    DATABASE_URL_WORKER: z.url().optional(),
+    STRIPE_SECRET_KEY: z.string().min(1).optional(),
   })
   .refine((env) => env.MAIL_TRANSPORT !== 'resend' || env.RESEND_API_KEY !== undefined, {
     path: ['RESEND_API_KEY'],
