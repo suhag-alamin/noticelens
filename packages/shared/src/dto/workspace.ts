@@ -7,10 +7,34 @@ export interface WorkspaceDto {
   country: string;
 }
 
+export interface WorkspaceDetailDto extends WorkspaceDto {
+  slug: string;
+  teamSize: string | null;
+  role: WorkspaceRole;
+  createdAt: string;
+}
+
 export interface MemberDto extends UserSummary {
   role: WorkspaceRole;
   status: 'active' | 'invited';
   lastActiveAt: string | null;
+}
+
+export interface InviteDto {
+  id: string;
+  email: string;
+  role: WorkspaceRole;
+  invitedByName: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface InvitePreviewDto {
+  workspaceName: string;
+  inviterName: string;
+  email: string;
+  role: WorkspaceRole;
+  expiresAt: string;
 }
 
 export interface UsageDto {

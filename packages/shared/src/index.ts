@@ -6,3 +6,4 @@ export * from './errors';
 export * from './queues';
 export * from './schemas/auth';
 export * from './schemas/onboarding';
+export * from './schemas/workspace';

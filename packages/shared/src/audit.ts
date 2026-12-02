@@ -9,6 +9,15 @@ export const AUDIT_ACTIONS = {
   passwordChanged: 'auth.password.changed',
   passwordResetRequested: 'auth.password.reset_requested',
   signOutEverywhere: 'auth.signout_all',
+  workspaceCreated: 'workspace.created',
+  workspaceUpdated: 'workspace.updated',
+  workspaceDeleted: 'workspace.deleted',
+  memberRoleChanged: 'member.role_changed',
+  memberRemoved: 'member.removed',
+  memberLeft: 'member.left',
+  inviteCreated: 'invite.created',
+  inviteRevoked: 'invite.revoked',
+  inviteAccepted: 'invite.accepted',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];
