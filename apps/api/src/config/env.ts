@@ -21,6 +21,8 @@ const envSchema = z
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
     QUEUE_PREFIX: z.string().min(1).default('tenderlens'),
     AUTH_IP_RATE_LIMIT: z.coerce.number().int().positive().default(20),
+    STRIPE_SECRET_KEY: z.string().min(1).optional(),
+    STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.GOOGLE_CLIENT_ID && !env.GOOGLE_CLIENT_SECRET) {

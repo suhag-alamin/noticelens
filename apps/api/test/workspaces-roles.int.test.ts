@@ -105,13 +105,17 @@ describe('workspace role matrix', () => {
   });
 
   async function freshFixture(): Promise<Fixture> {
-    const workspace = await seedWorkspace(harness, {
-      [users.owner.userId]: 'owner',
-      [users.admin.userId]: 'admin',
-      [users.member.userId]: 'member',
-      [users.viewer.userId]: 'viewer',
-      [users.target.userId]: 'member',
-    });
+    const workspace = await seedWorkspace(
+      harness,
+      {
+        [users.owner.userId]: 'owner',
+        [users.admin.userId]: 'admin',
+        [users.member.userId]: 'member',
+        [users.viewer.userId]: 'viewer',
+        [users.target.userId]: 'member',
+      },
+      'team',
+    );
     const invite = await seedInvite(harness, {
       workspaceId: workspace.id,
       email: uniqueEmail('pending'),
@@ -164,7 +168,10 @@ describe('workspace role matrix', () => {
 
     expect(foreign.status).toBe(missing.status);
     expect(foreign.body).toMatchObject({
-      error: { code: 'NOT_FOUND', message: (missing.body as { error: { message: string } }).error.message },
+      error: {
+        code: 'NOT_FOUND',
+        message: (missing.body as { error: { message: string } }).error.message,
+      },
     });
   });
 });

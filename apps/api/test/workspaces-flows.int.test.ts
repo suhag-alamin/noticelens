@@ -27,6 +27,10 @@ describe('workspaces, members, invites and audit', () => {
     const res = await owner.client.send('POST', '/api/v1/workspaces', { body: WORKSPACE_PAYLOAD });
     expect(res.status).toBe(201);
     workspaceId = (res.body as { id: string }).id;
+    await harness.admin.query(
+      "update subscriptions set plan_code = 'team' where workspace_id = $1",
+      [workspaceId],
+    );
   });
 
   afterAll(async () => {
@@ -56,11 +60,16 @@ describe('workspaces, members, invites and audit', () => {
 
   describe('workspace lifecycle', () => {
     it('creates a workspace with the caller as owner and a free subscription', async () => {
-      const res = await owner.client.send('GET', `/api/v1/w/${workspaceId}`);
+      const created = await owner.client.send('POST', '/api/v1/workspaces', {
+        body: WORKSPACE_PAYLOAD,
+      });
+      const freshId = (created.body as { id: string }).id;
+
+      const res = await owner.client.send('GET', `/api/v1/w/${freshId}`);
 
       expect(res.status).toBe(200);
       expect(res.body).toMatchObject({
-        id: workspaceId,
+        id: freshId,
         name: 'Nordlicht Digital',
         country: 'DE',
         plan: 'free',
@@ -241,7 +250,7 @@ describe('workspaces, members, invites and audit', () => {
         created[name] = await registerVerified(harness);
         members[created[name]?.userId ?? ''] = role;
       }
-      const ws = await seedWorkspace(harness, members);
+      const ws = await seedWorkspace(harness, members, 'team');
       return { users: created, workspaceId: ws.id };
     }
 

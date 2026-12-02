@@ -52,7 +52,9 @@ async function boot(overrides: Record<string, string> = {}): Promise<Booted> {
     imports: [AppModule.register(env, logger)],
     controllers: [FixtureController],
   }).compile();
-  const app = moduleRef.createNestApplication<NestFastifyApplication>(createAdapter(env, logger));
+  const app = moduleRef.createNestApplication<NestFastifyApplication>(createAdapter(env, logger), {
+    rawBody: true,
+  });
   configureApp(app, env);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();

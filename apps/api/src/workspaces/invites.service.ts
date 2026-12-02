@@ -66,7 +66,7 @@ export class InvitesService {
       });
       if (existing) throw new ApiError('CONFLICT_STALE', 'This person is already a member.');
 
-      await this.seats.assertCanAdd();
+      await this.seats.assertCanAdd(tx, context.workspaceId, { replacingInviteEmail: input.email });
 
       await tx.invite.deleteMany({
         where: { workspaceId: context.workspaceId, email: input.email, acceptedAt: null },

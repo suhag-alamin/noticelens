@@ -10,6 +10,7 @@ export interface SeededWorkspace {
 export async function seedWorkspace(
   harness: AuthHarness,
   members: Record<string, MemberRole>,
+  planCode: 'free' | 'pro' | 'team' = 'free',
 ): Promise<SeededWorkspace> {
   const id = randomUUID();
   await harness.admin.query('insert into workspaces (id, name, slug) values ($1, $2, $3)', [
@@ -17,10 +18,10 @@ export async function seedWorkspace(
     'Seeded workspace',
     `seed-${id}`,
   ]);
-  await harness.admin.query(
-    "insert into subscriptions (workspace_id, plan_code) values ($1, 'free')",
-    [id],
-  );
+  await harness.admin.query('insert into subscriptions (workspace_id, plan_code) values ($1, $2)', [
+    id,
+    planCode,
+  ]);
   for (const [userId, role] of Object.entries(members)) {
     await harness.admin.query(
       'insert into memberships (workspace_id, user_id, role) values ($1, $2, $3)',

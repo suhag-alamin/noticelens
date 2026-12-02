@@ -70,7 +70,7 @@ export async function createApp(env: Env, logger: Logger): Promise<NestFastifyAp
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule.register(env, logger),
     createAdapter(env, logger),
-    { logger: new PinoLoggerService(logger), abortOnError: false },
+    { logger: new PinoLoggerService(logger), abortOnError: false, rawBody: true },
   );
   configureApp(app, env);
   return app;

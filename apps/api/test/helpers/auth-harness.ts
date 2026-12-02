@@ -1,3 +1,4 @@
+import type { ModuleMetadata } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { createIsolatedDatabase, getTestInfra, uniqueRedisPrefix } from '@tenderlens/db/test';
@@ -67,7 +68,12 @@ export class TestClient {
   async send(
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     url: string,
-    options: { body?: unknown; csrf?: boolean; headers?: Record<string, string> } = {},
+    options: {
+      body?: unknown;
+      rawBody?: string;
+      csrf?: boolean;
+      headers?: Record<string, string>;
+    } = {},
   ): Promise<TestResponse> {
     const headers: Record<string, string> = { origin: APP_ORIGIN, ...options.headers };
     if (method !== 'GET' && options.csrf !== false) {
@@ -80,7 +86,11 @@ export class TestClient {
       url,
       headers,
       remoteAddress: this.ip,
-      ...(options.body === undefined ? {} : { payload: options.body as object }),
+      ...(options.rawBody === undefined
+        ? options.body === undefined
+          ? {}
+          : { payload: options.body as object }
+        : { payload: options.rawBody }),
     });
     const setCookies = ([] as string[]).concat(
       (response.headers['set-cookie'] as string[] | undefined) ?? [],
@@ -117,7 +127,62 @@ export interface AuthHarness {
   close(): Promise<void>;
 }
 
-export async function bootAuthApp(overrides: Record<string, string> = {}): Promise<AuthHarness> {
+const TEST_PLANS = [
+  {
+    code: 'free',
+    name: 'Free',
+    priceCents: 0,
+    limits: {
+      profiles: 1,
+      seats: 1,
+      alerts: 3,
+      askPerDay: 10,
+      bidAssistPerMonth: 3,
+      pipeline: false,
+      insights: 'basic',
+    },
+  },
+  {
+    code: 'pro',
+    name: 'Pro',
+    priceCents: 2900,
+    limits: {
+      profiles: 3,
+      seats: 3,
+      alerts: null,
+      askPerDay: 100,
+      bidAssistPerMonth: null,
+      pipeline: true,
+      insights: 'full',
+    },
+  },
+  {
+    code: 'team',
+    name: 'Team',
+    priceCents: 7900,
+    limits: {
+      profiles: 10,
+      seats: 10,
+      alerts: null,
+      askPerDay: 300,
+      bidAssistPerMonth: null,
+      pipeline: true,
+      insights: 'full',
+    },
+  },
+] as const;
+
+export interface HarnessOptions {
+  controllers?: ModuleMetadata['controllers'];
+  providers?: ModuleMetadata['providers'];
+  imports?: ModuleMetadata['imports'];
+  overrideProviders?: { token: symbol; value: unknown }[];
+}
+
+export async function bootAuthApp(
+  overrides: Record<string, string> = {},
+  options: HarnessOptions = {},
+): Promise<AuthHarness> {
   const infra = getTestInfra();
   const database = await createIsolatedDatabase(infra);
   const queuePrefix = uniqueRedisPrefix();
@@ -135,19 +200,30 @@ export async function bootAuthApp(overrides: Record<string, string> = {}): Promi
     ...overrides,
   });
   const logger = createLogger({ level: TEST_LOG_LEVEL });
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule.register(env, logger)],
-  }).compile();
-  const app = moduleRef.createNestApplication<NestFastifyApplication>(createAdapter(env, logger));
+  const builder = Test.createTestingModule({
+    imports: [AppModule.register(env, logger), ...(options.imports ?? [])],
+    controllers: options.controllers ?? [],
+    providers: options.providers ?? [],
+  });
+  for (const { token, value } of options.overrideProviders ?? []) {
+    builder.overrideProvider(token).useValue(value);
+  }
+  const moduleRef = await builder.compile();
+  const app = moduleRef.createNestApplication<NestFastifyApplication>(createAdapter(env, logger), {
+    rawBody: true,
+  });
   configureApp(app, env);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
 
   const admin = new pg.Client({ connectionString: database.url });
   await admin.connect();
-  await admin.query(
-    "insert into plans (code, name, price_cents, limits) values ('free', 'Free', 0, '{}') on conflict (code) do nothing",
-  );
+  for (const plan of TEST_PLANS) {
+    await admin.query(
+      'insert into plans (code, name, price_cents, limits) values ($1, $2, $3, $4::jsonb) on conflict (code) do nothing',
+      [plan.code, plan.name, plan.priceCents, JSON.stringify(plan.limits)],
+    );
+  }
   const connection = new Redis(infra.redisUrl, { maxRetriesPerRequest: null });
   const queue = new Queue('email', { connection, prefix: queuePrefix });
   let nextIp = 10;

@@ -4,6 +4,7 @@ import type { Logger } from 'pino';
 import { ConfigModule } from './config/config.module';
 import type { Env } from './config/env';
 import { AuthModule } from './auth/auth.module';
+import { BillingModule } from './billing/billing.module';
 import { AllExceptionsFilter } from './errors/all-exceptions.filter';
 import { HealthModule } from './health/health.module';
 import { InfraModule } from './infra/infra.module';
@@ -24,6 +25,7 @@ export class AppModule {
         HealthModule,
         AuthModule,
         WorkspacesModule,
+        BillingModule,
       ],
       providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
     };
