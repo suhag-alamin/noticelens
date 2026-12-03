@@ -11,14 +11,16 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit --passWithNoTests",
     "test:int": "vitest run --project integration --passWithNoTests",
-    "bench": "tsx scripts/benchmark.ts"
+    "bench": "tsx scripts/benchmark.ts",
+    "test:coverage": "vitest run --coverage --project unit --project integration"
   },
   "devDependencies": {
     "@noticelens/config": "workspace:*",
+    "@noticelens/db": "workspace:*",
     "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
     "tsx": "4.23.15",
-    "vitest": "5.1.2",
-    "@noticelens/db": "workspace:*"
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "@huggingface/transformers": "4.3.2"

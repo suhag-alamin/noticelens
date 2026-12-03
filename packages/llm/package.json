@@ -10,13 +10,15 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit --passWithNoTests",
-    "test:int": "vitest run --project integration --passWithNoTests"
+    "test:int": "vitest run --project integration --passWithNoTests",
+    "test:coverage": "vitest run --coverage --project unit --project integration"
   },
   "devDependencies": {
     "@noticelens/config": "workspace:*",
     "@noticelens/db": "workspace:*",
     "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
+    "@vitest/coverage-v8": "5.1.2",
     "pg": "8.23.1",
     "vitest": "5.1.2"
   },

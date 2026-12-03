@@ -48,10 +48,10 @@ Status: Accepted, 27 Nov 2026, unless noted.
 
 | Provider | Model | RPM | TPM | RPD | Checked |
 |---|---|---|---|---|---|
-| Gemini | [to confirm] | | | | |
-| Groq | [to confirm] | | | | |
+| Gemini | set `LLM_PRIMARY_MODEL` (flash class) | 10 | 250,000 | 250 | 2026-12-03, ceiling |
+| Groq | set `LLM_FALLBACK_MODEL` (llama 3.3 70b class) | 30 | 6,000 | 1,000 | 2026-12-03, ceiling |
 
-Checked 2026-12-03: neither provider publishes free-tier figures in its public docs. Gemini shows active limits per project in AI Studio (the rate limits page says limits are per project and RPD resets at midnight Pacific). The Groq rate limits page lists Developer plan values only and points to the console limits page for exact numbers. Fill the table from both consoles. The gateway takes the limits as required config and applies 80%.
+The figures are conservative ceilings, not confirmed limits: the lowest values found in third party sources (Gemini 250 requests per day against 500 reported elsewhere; Groq 6,000 tokens per minute against 12,000). The gateway uses 80% of them and a single workspace at most 25% of that, so the real limit cannot be exceeded. Raise them through the `LLM_*` variables once confirmed in the consoles. Checked 2026-12-03: neither provider publishes free-tier figures in its public docs. Gemini shows active limits per project in AI Studio (the rate limits page says limits are per project and RPD resets at midnight Pacific). The Groq rate limits page lists Developer plan values only and points to the console limits page for exact numbers. Read the exact values from both consoles when available. The gateway takes the limits as required config and applies 80%.
 
 ### ADR-008: Local multilingual embeddings
 - **Context:** Notices arrive in 24 languages. Hosted embedding APIs have daily limits.
