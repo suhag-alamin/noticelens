@@ -12,6 +12,8 @@ function setup(maxWait = 5_000) {
   const scheduler = new QuotaScheduler(createMemoryQuotaStore(), {
     interactiveReserve: 0.2,
     backgroundMaxWaitMs: maxWait,
+    workspaceShare: 1,
+    systemShare: 1,
     now: () => clock.now,
     sleep,
   });
@@ -23,6 +25,7 @@ const take = (priority: 'interactive' | 'background', tokens = 10) => ({
   limits,
   tokens,
   priority,
+  workspaceId: null,
 });
 
 describe('QuotaScheduler', () => {
@@ -82,7 +85,7 @@ describe('QuotaScheduler', () => {
           throw new Error('redis down');
         },
       },
-      { interactiveReserve: 0.2, backgroundMaxWaitMs: 0, onStoreError },
+      { interactiveReserve: 0.2, backgroundMaxWaitMs: 0, workspaceShare: 1, systemShare: 1, onStoreError },
     );
     await expect(scheduler.acquire(take('interactive'))).resolves.toBeUndefined();
     expect(onStoreError).toHaveBeenCalledOnce();
@@ -94,5 +97,47 @@ describe('QuotaScheduler', () => {
       await scheduler.acquire(take('interactive'));
     }
     await expect(scheduler.acquire({ ...take('interactive'), provider: 'groq' })).resolves.toBeUndefined();
+  });
+
+  test('a workspace is limited to its share and other workspaces are unaffected', async () => {
+    const scheduler = new QuotaScheduler(createMemoryQuotaStore(), {
+      interactiveReserve: 0,
+      backgroundMaxWaitMs: 0,
+      workspaceShare: 0.3,
+      systemShare: 0.5,
+    });
+    const forWorkspace = (workspaceId: string | null) => ({ ...take('interactive'), workspaceId });
+    for (let i = 0; i < 3; i += 1) {
+      await scheduler.acquire(forWorkspace('ws-a'));
+    }
+    await expect(scheduler.acquire(forWorkspace('ws-a'))).rejects.toBeInstanceOf(QuotaExhausted);
+    await expect(scheduler.acquire(forWorkspace('ws-b'))).resolves.toBeUndefined();
+  });
+
+  test('system calls use their own share', async () => {
+    const scheduler = new QuotaScheduler(createMemoryQuotaStore(), {
+      interactiveReserve: 0,
+      backgroundMaxWaitMs: 0,
+      workspaceShare: 0.1,
+      systemShare: 0.5,
+    });
+    for (let i = 0; i < 5; i += 1) {
+      await scheduler.acquire({ ...take('interactive'), workspaceId: null });
+    }
+    await expect(scheduler.acquire({ ...take('interactive'), workspaceId: null })).rejects.toBeInstanceOf(
+      QuotaExhausted,
+    );
+  });
+
+  test('a request above the workspace token share is impossible for that workspace', async () => {
+    const scheduler = new QuotaScheduler(createMemoryQuotaStore(), {
+      interactiveReserve: 0,
+      backgroundMaxWaitMs: 0,
+      workspaceShare: 0.1,
+      systemShare: 0.5,
+    });
+    await expect(scheduler.acquire({ ...take('interactive', 500), workspaceId: 'ws-a' })).rejects.toBeInstanceOf(
+      QuotaImpossible,
+    );
   });
 });

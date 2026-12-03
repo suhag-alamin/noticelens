@@ -14,6 +14,7 @@ export {
   CassetteMiss,
   LlmDisabled,
   LlmInputTooLarge,
+  LlmInvalidRequest,
   LlmOutputInvalid,
   LlmUnavailable,
   ProviderError,
@@ -29,7 +30,7 @@ export { createPromptRegistry, parsePromptFile } from './prompts/registry';
 export type { PromptRegistry, PromptTemplate } from './prompts/registry';
 export { FakeProvider } from './providers/fake';
 export type { FakeBehavior, Fixture } from './providers/fake';
-export { QuotaScheduler, createMemoryQuotaStore } from './quota';
+export { QuotaScheduler, SYSTEM_SUBJECT, createMemoryQuotaStore } from './quota';
 export type { QuotaStore } from './quota';
 export { createRedisQuotaStore } from './redis-quota';
 export type { RedisEvalClient } from './redis-quota';

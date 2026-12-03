@@ -16,11 +16,13 @@ describe('redis quota store', () => {
     await redis.quit();
   });
 
-  const request = (overrides: Partial<{ reserveFraction: number; tokens: number; provider: string }> = {}) => ({
+  const request = (overrides: Partial<{ reserveFraction: number; tokens: number; provider: string; subject: string; subjectShare: number }> = {}) => ({
     provider: overrides.provider ?? 'gemini',
     limits,
     tokens: overrides.tokens ?? 10,
     reserveFraction: overrides.reserveFraction ?? 0,
+    subject: overrides.subject ?? 'system',
+    subjectShare: overrides.subjectShare ?? 1,
     now: Date.now(),
   });
 
@@ -65,5 +67,37 @@ describe('redis quota store', () => {
       await store.tryTake(request());
     }
     expect((await store.tryTake(request({ provider: 'groq' }))).granted).toBe(true);
+  });
+
+  test('a workspace cannot exceed its share while another workspace still can', async () => {
+    const store = createRedisQuotaStore(redis, uniqueRedisPrefix());
+    const a = await Promise.all(
+      Array.from({ length: 20 }, () => store.tryTake(request({ subject: 'ws-a', subjectShare: 0.3 }))),
+    );
+    expect(a.filter((outcome) => outcome.granted)).toHaveLength(3);
+    expect((await store.tryTake(request({ subject: 'ws-b', subjectShare: 0.3 }))).granted).toBe(true);
+  });
+
+  test('the global bucket still caps the sum across workspaces', async () => {
+    const store = createRedisQuotaStore(redis, uniqueRedisPrefix());
+    const outcomes = await Promise.all(
+      Array.from({ length: 40 }, (_, i) => store.tryTake(request({ subject: `ws-${i % 8}`, subjectShare: 0.5 }))),
+    );
+    expect(outcomes.filter((outcome) => outcome.granted)).toHaveLength(10);
+  });
+
+  test('a take denied by the workspace bucket consumes nothing globally', async () => {
+    const store = createRedisQuotaStore(redis, uniqueRedisPrefix());
+    for (let i = 0; i < 3; i += 1) {
+      await store.tryTake(request({ subject: 'ws-a', subjectShare: 0.3 }));
+    }
+    expect((await store.tryTake(request({ subject: 'ws-a', subjectShare: 0.3 }))).granted).toBe(false);
+    const rest = await Promise.all(Array.from({ length: 10 }, () => store.tryTake(request({ subject: 'ws-b' }))));
+    expect(rest.filter((outcome) => outcome.granted)).toHaveLength(7);
+  });
+
+  test('rejects subjects that are not safe key segments', async () => {
+    const store = createRedisQuotaStore(redis, uniqueRedisPrefix());
+    await expect(store.tryTake(request({ subject: 'a:b' }))).rejects.toThrow('Invalid quota subject');
   });
 });

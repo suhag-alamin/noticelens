@@ -24,6 +24,8 @@ export const llmConfigSchema = z.object({
   cassetteDir: z.string().min(1),
   interactiveReserve: z.number().min(0).max(0.9).default(0.2),
   backgroundMaxWaitMs: z.number().int().nonnegative().default(15_000),
+  workspaceShare: z.number().gt(0).max(1).default(0.25),
+  systemShare: z.number().gt(0).max(1).default(0.4),
   timeoutMs: z
     .object({
       interactive: z.number().int().positive().default(20_000),

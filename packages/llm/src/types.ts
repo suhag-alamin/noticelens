@@ -2,6 +2,7 @@ import type { z } from 'zod';
 
 export type Priority = 'interactive' | 'background';
 export type ProviderName = 'gemini' | 'groq' | 'fake';
+export type CacheScope = 'global' | 'workspace';
 export type CallStatus = 'ok' | 'error' | 'fallback';
 
 export interface PromptDocument {
@@ -21,7 +22,8 @@ export interface GenerateRequest<T> {
   schema: z.ZodType<T>;
   maxOutputTokens: number;
   priority: Priority;
-  workspaceId?: string;
+  workspaceId: string | null;
+  cacheScope: CacheScope;
 }
 
 export interface StreamRequest {
@@ -30,7 +32,7 @@ export interface StreamRequest {
   input: PromptInput;
   maxOutputTokens: number;
   priority: Priority;
-  workspaceId?: string;
+  workspaceId: string | null;
 }
 
 export interface GenerateResult<T> {

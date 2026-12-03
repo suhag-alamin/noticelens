@@ -1,4 +1,4 @@
-import { dimensionsFor } from './quota';
+import { dimensionSuffix, dimensionsFor } from './quota';
 import type { QuotaStore, TakeOutcome, TakeRequest } from './quota';
 
 export interface RedisEvalClient {
@@ -12,11 +12,12 @@ const TAKE_SCRIPT = `
 local time = redis.call('TIME')
 local now = tonumber(time[1]) * 1000 + math.floor(tonumber(time[2]) / 1000)
 local ttl = tonumber(ARGV[1])
+local n = tonumber(ARGV[2])
 local tokens = {}
 local wait = 0
 local granted = true
-for i = 1, 3 do
-  local o = 2 + (i - 1) * 4
+for i = 1, n do
+  local o = 3 + (i - 1) * 4
   local capacity = tonumber(ARGV[o])
   local refill = tonumber(ARGV[o + 1])
   local cost = tonumber(ARGV[o + 2])
@@ -44,8 +45,8 @@ for i = 1, 3 do
   end
 end
 if granted then
-  for i = 1, 3 do
-    local o = 2 + (i - 1) * 4
+  for i = 1, n do
+    local o = 3 + (i - 1) * 4
     local cost = tonumber(ARGV[o + 2])
     redis.call('HSET', KEYS[i], 'tokens', tostring(tokens[i] - cost), 'ts', tostring(now))
     redis.call('PEXPIRE', KEYS[i], ttl)
@@ -59,9 +60,9 @@ export function createRedisQuotaStore(redis: RedisEvalClient, keyPrefix: string)
   return {
     async tryTake(request: TakeRequest): Promise<TakeOutcome> {
       const dimensions = dimensionsFor(request);
-      const keys = dimensions.map((d) => `{${keyPrefix}:llm:quota:${request.provider}}:${d.name}`);
+      const keys = dimensions.map((d) => `{${keyPrefix}:llm:quota:${request.provider}}:${dimensionSuffix(d)}`);
       const args = dimensions.flatMap((d) => [d.params.capacity, d.params.refillPerMs, d.cost, d.floor]);
-      const reply = await redis.eval(TAKE_SCRIPT, keys.length, ...keys, KEY_TTL_MS, ...args);
+      const reply = await redis.eval(TAKE_SCRIPT, keys.length, ...keys, KEY_TTL_MS, keys.length, ...args);
       if (!Array.isArray(reply) || reply.length !== 2) {
         throw new Error('Unexpected quota script reply');
       }

@@ -66,6 +66,8 @@ describe('llm gateway during a 429 storm', () => {
       quota: new QuotaScheduler(createRedisQuotaStore(redis, uniqueRedisPrefix()), {
         interactiveReserve: 0.2,
         backgroundMaxWaitMs: 0,
+        workspaceShare: 1,
+        systemShare: 1,
       }),
       prompts: {
         async load(task, version) {
@@ -86,6 +88,8 @@ describe('llm gateway during a 429 storm', () => {
     schema,
     maxOutputTokens: 100,
     priority,
+    workspaceId: null,
+    cacheScope: 'global' as const,
   });
 
   test('background requests are deferred with the Retry-After instead of failing', async () => {

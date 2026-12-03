@@ -7,11 +7,16 @@ import type { Priority } from './types';
 const MS_PER_MINUTE = 60_000;
 const MS_PER_DAY = 86_400_000;
 
+export const SYSTEM_SUBJECT = 'system';
+const SUBJECT_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+
 export interface TakeRequest {
   provider: string;
   limits: QuotaLimits;
   tokens: number;
   reserveFraction: number;
+  subject: string;
+  subjectShare: number;
   now: number;
 }
 
@@ -24,26 +29,47 @@ export interface QuotaStore {
   tryTake(request: TakeRequest): Promise<TakeOutcome>;
 }
 
-interface Dimension {
+export interface Dimension {
   name: 'rpm' | 'tpm' | 'rpd';
+  subject: string | null;
   params: BucketParams;
   cost: number;
   floor: number;
 }
 
 export function dimensionsFor(request: TakeRequest): readonly Dimension[] {
-  const { limits, tokens, reserveFraction } = request;
-  const make = (name: Dimension['name'], limit: number, windowMs: number, cost: number): Dimension => ({
-    name,
-    params: { capacity: limit, refillPerMs: limit / windowMs },
-    cost,
-    floor: Math.floor(limit * reserveFraction),
-  });
+  const { limits, tokens, reserveFraction, subject, subjectShare } = request;
+  if (!SUBJECT_PATTERN.test(subject)) {
+    throw new Error('Invalid quota subject');
+  }
+  const make = (
+    name: Dimension['name'],
+    limit: number,
+    windowMs: number,
+    cost: number,
+    owner: string | null,
+  ): Dimension => {
+    const capacity = owner === null ? limit : Math.max(1, Math.floor(limit * subjectShare));
+    return {
+      name,
+      subject: owner,
+      params: { capacity, refillPerMs: capacity / windowMs },
+      cost,
+      floor: owner === null ? Math.floor(limit * reserveFraction) : 0,
+    };
+  };
   return [
-    make('rpm', limits.rpm, MS_PER_MINUTE, 1),
-    make('tpm', limits.tpm, MS_PER_MINUTE, tokens),
-    make('rpd', limits.rpd, MS_PER_DAY, 1),
+    make('rpm', limits.rpm, MS_PER_MINUTE, 1, null),
+    make('tpm', limits.tpm, MS_PER_MINUTE, tokens, null),
+    make('rpd', limits.rpd, MS_PER_DAY, 1, null),
+    make('rpm', limits.rpm, MS_PER_MINUTE, 1, subject),
+    make('tpm', limits.tpm, MS_PER_MINUTE, tokens, subject),
+    make('rpd', limits.rpd, MS_PER_DAY, 1, subject),
   ];
+}
+
+export function dimensionSuffix(dimension: Dimension): string {
+  return dimension.subject === null ? dimension.name : `sub:${dimension.subject}:${dimension.name}`;
 }
 
 export function createMemoryQuotaStore(): QuotaStore {
@@ -52,7 +78,7 @@ export function createMemoryQuotaStore(): QuotaStore {
     async tryTake(request) {
       const dimensions = dimensionsFor(request);
       const results = dimensions.map((dimension) => {
-        const key = `${request.provider}:${dimension.name}`;
+        const key = `${request.provider}:${dimensionSuffix(dimension)}`;
         const state = buckets.get(key) ?? initialBucket(dimension.params, request.now);
         return { key, result: takeFromBucket(state, dimension.params, dimension.cost, dimension.floor, request.now) };
       });
@@ -71,6 +97,8 @@ export function createMemoryQuotaStore(): QuotaStore {
 export interface QuotaSchedulerOptions {
   interactiveReserve: number;
   backgroundMaxWaitMs: number;
+  workspaceShare: number;
+  systemShare: number;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
   onStoreError?: (message: string, error: unknown) => void;
@@ -81,6 +109,7 @@ export interface AcquireRequest {
   limits: QuotaLimits;
   tokens: number;
   priority: Priority;
+  workspaceId: string | null;
 }
 
 export class QuotaScheduler {
@@ -107,6 +136,8 @@ export class QuotaScheduler {
         limits: request.limits,
         tokens: request.tokens,
         reserveFraction,
+        subject: request.workspaceId ?? SYSTEM_SUBJECT,
+        subjectShare: request.workspaceId === null ? this.options.systemShare : this.options.workspaceShare,
         now,
       });
       if (outcome.granted) {

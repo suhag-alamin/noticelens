@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 
 export interface CacheStore {
-  get(key: string): Promise<unknown | null>;
-  set(key: string, task: string, value: unknown, ttlSeconds: number | null): Promise<void>;
+  get(key: string, workspaceId: string | null): Promise<unknown | null>;
+  set(key: string, task: string, value: unknown, ttlSeconds: number | null, workspaceId: string | null): Promise<void>;
 }
 
 const WHITESPACE = /\s+/g;
@@ -31,6 +31,7 @@ export interface CacheKeyParts {
   input: unknown;
   promptHash?: string;
   schemaHash?: string;
+  workspaceId?: string | null;
 }
 
 export function buildCacheKey(parts: CacheKeyParts): string {
@@ -40,6 +41,7 @@ export function buildCacheKey(parts: CacheKeyParts): string {
     parts.model,
     parts.promptHash ?? null,
     parts.schemaHash ?? null,
+    parts.workspaceId ?? null,
     normalizeInput(parts.input),
   ]);
   return createHash('sha256').update(payload).digest('hex');

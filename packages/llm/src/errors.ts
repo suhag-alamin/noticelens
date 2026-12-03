@@ -98,3 +98,10 @@ export class CassetteMiss extends Error {
     this.key = key;
   }
 }
+
+export class LlmInvalidRequest extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'LlmInvalidRequest';
+  }
+}

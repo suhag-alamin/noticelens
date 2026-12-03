@@ -9,6 +9,7 @@ import {
   CassetteMiss,
   LlmDisabled,
   LlmInputTooLarge,
+  LlmInvalidRequest,
   LlmOutputInvalid,
   LlmUnavailable,
   ProviderError,
@@ -31,15 +32,20 @@ const prompts: PromptRegistry = {
   },
 };
 
-function memoryCache(): CacheStore & { entries: Map<string, unknown> } {
+function memoryCache(): CacheStore & { entries: Map<string, unknown>; ttls: Map<string, number | null> } {
   const entries = new Map<string, unknown>();
+  const owners = new Map<string, string | null>();
+  const ttls = new Map<string, number | null>();
   return {
     entries,
-    async get(key) {
-      return entries.get(key) ?? null;
+    ttls,
+    async get(key, workspaceId) {
+      return owners.get(key) === workspaceId ? (entries.get(key) ?? null) : null;
     },
-    async set(key, _task, value) {
+    async set(key, _task, value, ttlSeconds, workspaceId) {
       entries.set(key, value);
+      owners.set(key, workspaceId);
+      ttls.set(key, ttlSeconds);
     },
   };
 }
@@ -90,6 +96,8 @@ function setup(options: SetupOptions = {}) {
   const quota = new QuotaScheduler(options.quotaStore ?? createMemoryQuotaStore(), {
     interactiveReserve: 0.2,
     backgroundMaxWaitMs: config.backgroundMaxWaitMs,
+    workspaceShare: config.workspaceShare,
+    systemShare: config.systemShare,
     now: () => clock.now,
     sleep: async (ms) => {
       clock.now += ms;
@@ -119,6 +127,8 @@ const request = (overrides: Record<string, unknown> = {}) => ({
   schema,
   maxOutputTokens: 200,
   priority: 'interactive' as const,
+  workspaceId: null,
+  cacheScope: 'global' as const,
   ...overrides,
 });
 
@@ -184,6 +194,75 @@ describe('generate', () => {
       LlmDisabled,
     );
     expect(off.primary.calls).toBe(0);
+  });
+});
+
+describe('cache scope', () => {
+  test('workspace scope requires a workspace id', async () => {
+    const { gateway } = setup();
+    await expect(gateway.generate(request({ cacheScope: 'workspace', workspaceId: null }))).rejects.toBeInstanceOf(
+      LlmInvalidRequest,
+    );
+  });
+
+  test('workspace scoped results are not shared across workspaces', async () => {
+    const { gateway, primary } = setup();
+    const scoped = (workspaceId: string) => request({ cacheScope: 'workspace', workspaceId });
+    await gateway.generate(scoped('ws-a'));
+    const again = await gateway.generate(scoped('ws-a'));
+    const other = await gateway.generate(scoped('ws-b'));
+    expect(again.cached).toBe(true);
+    expect(other.cached).toBe(false);
+    expect(primary.calls).toBe(2);
+  });
+
+  test('global scope is shared across workspaces', async () => {
+    const { gateway, primary } = setup();
+    await gateway.generate(request({ workspaceId: 'ws-a' }));
+    const second = await gateway.generate(request({ workspaceId: 'ws-b' }));
+    expect(second.cached).toBe(true);
+    expect(primary.calls).toBe(1);
+  });
+
+  test('workspace scoped entries always get an expiry', async () => {
+    const { gateway, cache } = setup();
+    await gateway.generate(request({ cacheScope: 'workspace', workspaceId: 'ws-a' }));
+    expect([...cache.ttls.values()]).toEqual([30 * 86_400]);
+  });
+
+  test('global entries follow the configured task ttl, forever by default', async () => {
+    const { gateway, cache } = setup();
+    await gateway.generate(request());
+    expect([...cache.ttls.values()]).toEqual([null]);
+  });
+});
+
+describe('workspace quota', () => {
+  test('one workspace cannot exhaust the provider for another', async () => {
+    const { gateway } = setup({
+      primaryLimits: { rpm: 100, tpm: 10_000_000, rpd: 100 },
+      config: { workspaceShare: 0.02 },
+    });
+    const distinct = (n: number, workspaceId: string) =>
+      request({ workspaceId, input: { variables: { n: String(n) } } });
+    const first = await gateway.generate(distinct(1, 'ws-a'));
+    const second = await gateway.generate(distinct(2, 'ws-a'));
+    const third = await gateway.generate(distinct(3, 'ws-a'));
+    const other = await gateway.generate(distinct(4, 'ws-b'));
+    expect([first.provider, second.provider]).toEqual(['gemini', 'gemini']);
+    expect(third.provider).toBe('groq');
+    expect(other.provider).toBe('gemini');
+  });
+});
+
+describe('free tier ceilings', () => {
+  test('a prompt above the Groq per minute ceiling fails over to Gemini', async () => {
+    const primary = new FakeProvider({ name: 'gemini', model: 'gem', fixtures: { 'tender.summarize': goodReply } });
+    const fallback = new FakeProvider({ name: 'groq', model: 'grq', fixtures: { 'tender.summarize': goodReply } });
+    const { gateway } = setup({ providers: [fallback, primary], primaryLimits: { rpm: 24, tpm: 4_800, rpd: 800 } });
+    const big = request({ input: { documents: [{ id: 'n1', text: 'x'.repeat(20_000) }] }, maxOutputTokens: 500 });
+    const result = await gateway.generate(big);
+    expect(result.provider).toBe('gemini');
   });
 });
 
@@ -363,6 +442,7 @@ describe('stream', () => {
       input: { variables: { q: 'hi' } },
       maxOutputTokens: 100,
       priority: 'interactive',
+      workspaceId: null,
     });
     let text = '';
     for await (const chunk of result.chunks) {
@@ -384,6 +464,7 @@ describe('stream', () => {
       input: {},
       maxOutputTokens: 100,
       priority: 'interactive',
+      workspaceId: null,
     });
     expect(result.provider).toBe('groq');
     let text = '';
@@ -468,7 +549,7 @@ describe('stream lifecycle', () => {
   }
 
   const open = async (gateway: ReturnType<typeof setup>['gateway']) =>
-    gateway.stream({ task: 'chat.answer', promptVersion: 'v1', input: {}, maxOutputTokens: 100, priority: 'interactive' });
+    gateway.stream({ task: 'chat.answer', promptVersion: 'v1', input: {}, maxOutputTokens: 100, priority: 'interactive', workspaceId: null });
 
   test('closes the upstream stream, logs an abort and records no cassette when the consumer stops early', async () => {
     const { provider, state } = closableProvider(['a ', 'b ', 'c']);

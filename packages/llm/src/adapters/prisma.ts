@@ -2,14 +2,28 @@ import type { Prisma, WorkerClient } from '@noticelens/db';
 import type { CacheStore } from '../cache';
 import type { CallLog } from '../call-log';
 
-type CacheClient = Pick<WorkerClient, 'db'>;
+type CacheClient = Pick<WorkerClient, 'db' | 'withWorkspace'>;
 type CallLogClient = Pick<WorkerClient, 'db' | 'withWorkspace'>;
 
-export function createPrismaCacheStore(client: CacheClient): CacheStore {
+export interface PrismaCacheStore extends CacheStore {
+  purgeExpired(batchSize?: number): Promise<number>;
+}
+
+const DEFAULT_PURGE_BATCH = 1_000;
+
+export function createPrismaCacheStore(client: CacheClient, actorId: string): PrismaCacheStore {
+  const inScope = <T>(
+    workspaceId: string | null,
+    run: (delegate: CacheClient['db']['llmCache']) => Promise<T>,
+  ): Promise<T> =>
+    workspaceId === null
+      ? run(client.db.llmCache)
+      : client.withWorkspace({ workspaceId, userId: actorId }, (tx) => run(tx.llmCache));
+
   return {
-    async get(key) {
-      const row = await client.db.llmCache.findUnique({ where: { key } });
-      if (!row) {
+    async get(key, workspaceId) {
+      const row = await inScope(workspaceId, (cache) => cache.findUnique({ where: { key } }));
+      if (!row || row.workspaceId !== workspaceId) {
         return null;
       }
       if (row.expiresAt && row.expiresAt.getTime() <= Date.now()) {
@@ -17,14 +31,28 @@ export function createPrismaCacheStore(client: CacheClient): CacheStore {
       }
       return row.response;
     },
-    async set(key, task, value, ttlSeconds) {
+    async set(key, task, value, ttlSeconds, workspaceId) {
       const expiresAt = ttlSeconds === null ? null : new Date(Date.now() + ttlSeconds * 1000);
       const response = value as Prisma.InputJsonValue;
-      await client.db.llmCache.upsert({
-        where: { key },
-        create: { key, task, response, expiresAt },
-        update: { task, response, expiresAt },
+      await inScope(workspaceId, (cache) =>
+        cache.upsert({
+          where: { key },
+          create: { key, task, response, expiresAt, workspaceId },
+          update: { task, response, expiresAt, workspaceId },
+        }),
+      );
+    },
+    async purgeExpired(batchSize = DEFAULT_PURGE_BATCH) {
+      const expired = await client.db.llmCache.findMany({
+        where: { expiresAt: { lte: new Date() } },
+        select: { key: true },
+        take: batchSize,
       });
+      if (expired.length === 0) {
+        return 0;
+      }
+      const result = await client.db.llmCache.deleteMany({ where: { key: { in: expired.map((row) => row.key) } } });
+      return result.count;
     },
   };
 }

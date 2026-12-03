@@ -10,6 +10,7 @@ import type { LlmConfig, QuotaLimits } from './config';
 import {
   LlmDisabled,
   LlmInputTooLarge,
+  LlmInvalidRequest,
   LlmOutputInvalid,
   LlmUnavailable,
   ProviderError,
@@ -46,6 +47,7 @@ const MAX_DOCUMENTS = 50;
 const MAX_DOCUMENT_CHARS = 200_000;
 const MAX_PROMPT_CHARS = 400_000;
 const MAX_OUTPUT_TOKENS = 32_768;
+const WORKSPACE_CACHE_TTL_SECONDS = 30 * 86_400;
 
 export interface ProviderSlot {
   provider: Provider;
@@ -89,7 +91,7 @@ interface PreparedCall {
 interface CallBase {
   task: string;
   promptVersion: string;
-  workspaceId?: string;
+  workspaceId: string | null;
 }
 
 interface OpenedStream {
@@ -114,7 +116,7 @@ function assertWithinLimits(input: PromptInput, maxOutputTokens: number): void {
 
 function logFields(base: CallBase, fields: Pick<CallLogEntry, 'provider' | 'model' | 'status'> & Partial<CallLogEntry>) {
   return {
-    workspaceId: base.workspaceId ?? null,
+    workspaceId: base.workspaceId,
     task: base.task,
     promptVersion: base.promptVersion,
     tokensIn: 0,
@@ -166,6 +168,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
     input: PromptInput,
     maxOutputTokens: number,
     schema?: z.ZodType,
+    scopedWorkspaceId: string | null = null,
   ): Promise<PreparedCall> {
     assertWithinLimits(input, maxOutputTokens);
     const template = await deps.prompts.load(task, promptVersion);
@@ -185,6 +188,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
         model: primaryModel,
         input,
         promptHash: sha256(system),
+        workspaceId: scopedWorkspaceId,
         ...(jsonSchema ? { schemaHash: sha256(JSON.stringify(jsonSchema)) } : {}),
       }),
       inputHash: sha256(JSON.stringify(normalizeInput(input))),
@@ -270,6 +274,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
     slot: ProviderSlot,
     prepared: PreparedCall,
     priority: Priority,
+    workspaceId: string | null,
     call: () => Promise<R>,
   ): Promise<R> {
     const breaker = breakerFor(slot.provider);
@@ -281,6 +286,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
             limits: slot.limits,
             tokens: prepared.estimatedTokens,
             priority,
+            workspaceId,
           });
           return call();
         },
@@ -297,9 +303,13 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
     }
   }
 
-  async function readCache<T>(key: string, schema: z.ZodType<T>): Promise<{ found: true; data: T } | { found: false }> {
+  async function readCache<T>(
+    key: string,
+    workspaceId: string | null,
+    schema: z.ZodType<T>,
+  ): Promise<{ found: true; data: T } | { found: false }> {
     try {
-      const stored = await deps.cache.get(key);
+      const stored = await deps.cache.get(key, workspaceId);
       if (stored === null) {
         return { found: false };
       }
@@ -319,13 +329,21 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
     }
   }
 
-  async function persistResult(task: string, key: string, data: unknown, cassette: CassetteEntry): Promise<void> {
+  async function persistResult(
+    task: string,
+    key: string,
+    data: unknown,
+    cassette: CassetteEntry,
+    workspaceId: string | null,
+  ): Promise<void> {
     if (config.mode === 'record') {
       await writeCassette(key, cassette);
       return;
     }
     try {
-      await deps.cache.set(key, task, data, config.cacheTtlSeconds[task] ?? null);
+      const configured = config.cacheTtlSeconds[task] ?? null;
+      const ttl = workspaceId !== null && configured === null ? WORKSPACE_CACHE_TTL_SECONDS : configured;
+      await deps.cache.set(key, task, data, ttl, workspaceId);
     } catch (error) {
       report('Failed to write llm cache', error);
     }
@@ -369,16 +387,27 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
     const base: CallBase = {
       task: request.task,
       promptVersion: request.promptVersion,
-      ...(request.workspaceId ? { workspaceId: request.workspaceId } : {}),
+      workspaceId: request.workspaceId,
     };
-    const prepared = await prepare(request.task, request.promptVersion, request.input, request.maxOutputTokens, request.schema);
+    if (request.cacheScope === 'workspace' && request.workspaceId === null) {
+      throw new LlmInvalidRequest('cacheScope "workspace" requires a workspaceId');
+    }
+    const cacheWorkspaceId = request.cacheScope === 'workspace' ? request.workspaceId : null;
+    const prepared = await prepare(
+      request.task,
+      request.promptVersion,
+      request.input,
+      request.maxOutputTokens,
+      request.schema,
+      cacheWorkspaceId,
+    );
 
     if (config.mode === 'replay') {
       return replayGenerate(request, prepared, base, started);
     }
 
     if (config.mode === 'live' || config.mode === 'fake') {
-      const hit = await readCache(prepared.cacheKey, request.schema);
+      const hit = await readCache(prepared.cacheKey, cacheWorkspaceId, request.schema);
       if (hit.found) {
         const latencyMs = now() - started;
         await logCall(
@@ -413,6 +442,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
               candidate,
               prepared,
               request.priority,
+              request.workspaceId,
               (): Promise<ProviderResponse> =>
                 candidate.provider.generate({
                   ...baseRequest,
@@ -442,7 +472,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
       tokensIn: result.tokensIn,
       tokensOut: result.tokensOut,
       text: result.text,
-    });
+    }, cacheWorkspaceId);
     return {
       data: result.data,
       provider: slot.provider.name,
@@ -459,8 +489,9 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
     prepared: PreparedCall,
     request: ProviderRequest,
     priority: Priority,
+    workspaceId: string | null,
   ): Promise<OpenedStream> {
-    return guarded(slot, prepared, priority, async () => {
+    return guarded(slot, prepared, priority, workspaceId, async () => {
       const iterator = slot.provider.stream(request)[Symbol.asyncIterator]();
       try {
         return { iterator, first: await iterator.next() };
@@ -476,7 +507,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
     const base: CallBase = {
       task: request.task,
       promptVersion: request.promptVersion,
-      ...(request.workspaceId ? { workspaceId: request.workspaceId } : {}),
+      workspaceId: request.workspaceId,
     };
     const prepared = await prepare(request.task, request.promptVersion, request.input, request.maxOutputTokens);
 
@@ -494,7 +525,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
     const baseRequest = providerRequest(request.task, prepared, request.maxOutputTokens, request.priority);
     const { result, slot } = await runWithFailover(
       request.priority,
-      (candidate) => openStream(candidate, prepared, baseRequest, request.priority),
+      (candidate) => openStream(candidate, prepared, baseRequest, request.priority, request.workspaceId),
       base,
     );
 
