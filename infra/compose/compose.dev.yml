@@ -55,6 +55,8 @@ services:
     profiles: ['stripe']
     command:
       - listen
+      - --events
+      - checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.payment_failed
       - --forward-to
       - http://host.docker.internal:4000/api/v1/webhooks/stripe
     environment:
