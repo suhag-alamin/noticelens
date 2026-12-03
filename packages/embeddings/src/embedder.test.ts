@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { EMBEDDING_DIMENSIONS, createEmbedder } from './embedder';
+import { EMBEDDING_DIMENSIONS, EmbeddingInputError, MAX_INPUT_CHARS, MAX_TEXTS_PER_CALL, createEmbedder } from './embedder';
 import type { ExtractorOutput, FeatureExtractor } from './embedder';
 import { cosineSimilarity } from './similarity';
 
@@ -78,5 +78,25 @@ describe('cosineSimilarity', () => {
 
   test('rejects mismatched lengths', () => {
     expect(() => cosineSimilarity([1], [1, 2])).toThrow('same length');
+  });
+
+  test('rejects an input above the per text cap without loading the model', async () => {
+    const loader = vi.fn();
+    const embedder = createEmbedder({ loader });
+    await expect(embedder.embedPassages(['x'.repeat(MAX_INPUT_CHARS + 1)])).rejects.toBeInstanceOf(EmbeddingInputError);
+    await expect(embedder.embedQuery('x'.repeat(MAX_INPUT_CHARS + 1))).rejects.toBeInstanceOf(EmbeddingInputError);
+    expect(loader).not.toHaveBeenCalled();
+  });
+
+  test('rejects more texts than the per call cap', async () => {
+    const embedder = createEmbedder({ loader: vi.fn() });
+    const texts = Array.from({ length: MAX_TEXTS_PER_CALL + 1 }, () => 'a');
+    await expect(embedder.embedPassages(texts)).rejects.toBeInstanceOf(EmbeddingInputError);
+  });
+
+  test('accepts an input exactly at the cap', async () => {
+    const { extractor } = recordingExtractor();
+    const embedder = createEmbedder({ loader: async () => extractor });
+    await expect(embedder.embedPassages(['x'.repeat(MAX_INPUT_CHARS)])).resolves.toHaveLength(1);
   });
 });
