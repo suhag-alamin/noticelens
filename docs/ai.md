@@ -9,28 +9,31 @@ One package owns every model call. App code never imports a provider SDK directl
 generate<T>(req: {
   task: TaskName;              // e.g. 'tender.summary', 'job.extract'
   promptVersion: string;       // e.g. 'v3', committed in packages/llm/prompts
-  input: Record<string, unknown>;
-  schema?: ZodType<T>;         // structured output, validated
+  input: { variables?: Record<string, string>; documents?: { id: string; text: string }[] };
+  schema: ZodType<T>;          // structured output, validated
   workspaceId?: string;        // for quotas and usage
   maxOutputTokens: number;
   priority: 'interactive' | 'background';
 }): Promise<{ data: T; provider: string; model: string; tokensIn: number; tokensOut: number; latencyMs: number; cached: boolean }>
 ```
-`stream()` has the same shape and returns an async iterator for chat.
+`stream()` takes the same request without a schema and returns `{ provider, model, chunks }`, where `chunks` is an async iterator of text. Streams are not cached and failover happens only before the first chunk.
 
 ### Providers
 - `GeminiProvider` is primary. `GroqProvider` is the fallback. `FakeProvider` (deterministic, fixture based) is used in all tests.
 - Model names live in config only, never in code. Current free-tier models and limits are recorded in ADR-007 and re-checked before each release.
+- The gateway takes a validated config object and never reads `process.env`. Quota limits are required config values. `scaleLimits(limits, 0.8)` derives the 80% working limits from the published ones.
+- Gemini: JSON output uses `responseMimeType: 'application/json'` with `responseJsonSchema` derived from the zod schema. The SDK's own retries are disabled (`retryOptions.attempts = 1`) so the gateway owns the retry policy.
+- Groq: structured output uses `response_format: json_schema` with `strict: false` (best effort, then zod validation and one repair). Groq does not support structured output together with streaming, so `stream()` is for free text only (chat). `retry-after` is in seconds and is only sent on a 429.
 - Record/replay: in `LLM_MODE=record` every request and response is written to `eval/cassettes/<hash>.json`. In `LLM_MODE=replay` responses come from cassettes and a missing cassette fails the test. CI uses replay. A nightly job runs live.
 
 ### Reliability
 - Timeouts: 20 s interactive, 60 s background.
 - Retries: only on 429, 5xx and timeouts. Up to 3 with exponential backoff and full jitter. Respect `Retry-After` and the rate-limit headers.
 - Failover: after the retries fail, try the next provider. A circuit breaker per provider opens after 5 failures in 60 s and half-opens after 30 s.
-- Quota scheduler: Redis token buckets per provider for requests per minute, tokens per minute and requests per day, set below the published free limits. Interactive requests take priority. Background jobs wait in BullMQ with a rate limiter instead of failing.
-- Cache: key = sha256(task + promptVersion + model + normalized input). Stored in Postgres `llm_cache` with a TTL per task. Summaries are cached forever because the input is immutable.
+- Quota scheduler: Redis token buckets per provider for requests per minute, tokens per minute and requests per day, set below the published free limits. A single Lua script checks all three buckets atomically. Interactive requests may use the whole bucket. Background requests must leave a reserve (`interactiveReserve`, default 20%) and wait up to `backgroundMaxWaitMs` for a refill. If every provider is rate limited, quota exhausted or has an open breaker, a background request throws `QuotaDeferred` (carrying the shortest Retry-After) and an interactive request throws `LlmUnavailable`. A worker handler turns `QuotaDeferred` into a delayed job with `deferJob(job, token, error, DelayedError)`, which calls `moveToDelayed` and then throws BullMQ's `DelayedError`, so the job is delayed and not failed.
+- Cache: key = sha256(task + promptVersion + model + normalized input). Stored in Postgres `llm_cache` with a TTL per task. Summaries are cached forever because the input is immutable. `llm_cache` is global (no workspace column), so an entry is only served to a request with identical normalized input; tasks that put tenant text in `input` therefore never share results across tenants unless the text is identical. Cache is used in `live` mode only, so `record` always calls the provider.
 - Kill switch: `LLM_ENABLED=false` makes the app show cached results only and a clear banner.
-- Structured output: ask for JSON matching the zod schema. On a parse failure, do one repair attempt (send back the validation error). After that, the job fails and is marked for review. The app never stores unvalidated output.
+- Structured output: ask for JSON matching the zod schema. On a parse failure, do one repair attempt (send back the validation error). After that, the gateway throws `LlmOutputInvalid` and the job fails and is marked for review. The app never stores unvalidated output. The repair message contains only the validation problems, never the document text.
 
 ### Usage and cost
 Every call writes `llm_calls`: workspace, task, promptVersion, provider, model, tokens in and out, latency, cached, status, error code. The admin AI Usage page and per-workspace limits read from this table. Cost is shown at the providers' public paid prices for reference, labelled "estimated cost if on paid tier".
@@ -67,7 +70,9 @@ Every prompt lives in `packages/llm/prompts/<task>/<version>.md` with a header l
 ### Embeddings
 - Model: `intfloat/multilingual-e5-small` via `@huggingface/transformers` in Node, ONNX, quantized, CPU. 384 dims. Inputs prefixed with `passage: ` for chunks and `query: ` for profiles and search queries (required by e5).
 - Why: no quota, multilingual (tenders arrive in German, French, Polish and others), deterministic in tests, runs on the VPS.
-- Measure: embedding throughput (chunks per second) on the VPS goes into the README.
+- Measure: embedding throughput (chunks per second) on the VPS goes into the README. `pnpm --filter @noticelens/embeddings bench` prints it. First measurement (2026-12-03, Intel i5-12400, 12 threads, Node 26.13.1, 256 chunks of 120 words): 62.1 chunks/s, model load and warm-up 1.2 s with a warm cache.
+- The package batches 32 texts per forward pass, loads the model once and exposes `warmEmbeddings()` for worker start. The model downloads from Hugging Face on first use; set `HF_CACHE_DIR` to keep it between runs (CI should cache that directory).
+- `onnxruntime-node` ships the CPU binaries in the package. Its install script only downloads GPU libraries, so `pnpm-workspace.yaml` sets it to `false` in `allowBuilds`.
 - Alternative if quality is too low in eval: `gemini-embedding-001` with 768 dims. That needs re-embedding and a quota budget. Decide after the first eval run.
 
 ### Evaluation dataset (real data, labeled by me)

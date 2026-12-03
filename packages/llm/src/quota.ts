@@ -1,0 +1,134 @@
+import { initialBucket, takeFromBucket } from './bucket';
+import type { BucketParams, BucketState } from './bucket';
+import { QuotaExhausted, QuotaImpossible } from './errors';
+import type { QuotaLimits } from './config';
+import type { Priority } from './types';
+
+const MS_PER_MINUTE = 60_000;
+const MS_PER_DAY = 86_400_000;
+
+export interface TakeRequest {
+  provider: string;
+  limits: QuotaLimits;
+  tokens: number;
+  reserveFraction: number;
+  now: number;
+}
+
+export interface TakeOutcome {
+  granted: boolean;
+  waitMs: number;
+}
+
+export interface QuotaStore {
+  tryTake(request: TakeRequest): Promise<TakeOutcome>;
+}
+
+interface Dimension {
+  name: 'rpm' | 'tpm' | 'rpd';
+  params: BucketParams;
+  cost: number;
+  floor: number;
+}
+
+export function dimensionsFor(request: TakeRequest): readonly Dimension[] {
+  const { limits, tokens, reserveFraction } = request;
+  const make = (name: Dimension['name'], limit: number, windowMs: number, cost: number): Dimension => ({
+    name,
+    params: { capacity: limit, refillPerMs: limit / windowMs },
+    cost,
+    floor: Math.floor(limit * reserveFraction),
+  });
+  return [
+    make('rpm', limits.rpm, MS_PER_MINUTE, 1),
+    make('tpm', limits.tpm, MS_PER_MINUTE, tokens),
+    make('rpd', limits.rpd, MS_PER_DAY, 1),
+  ];
+}
+
+export function createMemoryQuotaStore(): QuotaStore {
+  const buckets = new Map<string, BucketState>();
+  return {
+    async tryTake(request) {
+      const dimensions = dimensionsFor(request);
+      const results = dimensions.map((dimension) => {
+        const key = `${request.provider}:${dimension.name}`;
+        const state = buckets.get(key) ?? initialBucket(dimension.params, request.now);
+        return { key, result: takeFromBucket(state, dimension.params, dimension.cost, dimension.floor, request.now) };
+      });
+      const denied = results.filter((entry) => !entry.result.granted);
+      if (denied.length > 0) {
+        return { granted: false, waitMs: Math.max(...denied.map((entry) => entry.result.waitMs)) };
+      }
+      for (const entry of results) {
+        buckets.set(entry.key, entry.result.state);
+      }
+      return { granted: true, waitMs: 0 };
+    },
+  };
+}
+
+export interface QuotaSchedulerOptions {
+  interactiveReserve: number;
+  backgroundMaxWaitMs: number;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+  onStoreError?: (message: string, error: unknown) => void;
+}
+
+export interface AcquireRequest {
+  provider: string;
+  limits: QuotaLimits;
+  tokens: number;
+  priority: Priority;
+}
+
+export class QuotaScheduler {
+  private readonly now: () => number;
+  private readonly sleep: (ms: number) => Promise<void>;
+  private readonly fallbackStore: QuotaStore = createMemoryQuotaStore();
+
+  constructor(
+    private readonly store: QuotaStore,
+    private readonly options: QuotaSchedulerOptions,
+  ) {
+    this.now = options.now ?? Date.now;
+    this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+  }
+
+  async acquire(request: AcquireRequest): Promise<void> {
+    const isInteractive = request.priority === 'interactive';
+    const reserveFraction = isInteractive ? 0 : this.options.interactiveReserve;
+    const deadline = this.now() + (isInteractive ? 0 : this.options.backgroundMaxWaitMs);
+    for (;;) {
+      const now = this.now();
+      const outcome = await this.take({
+        provider: request.provider,
+        limits: request.limits,
+        tokens: request.tokens,
+        reserveFraction,
+        now,
+      });
+      if (outcome.granted) {
+        return;
+      }
+      if (!Number.isFinite(outcome.waitMs)) {
+        throw new QuotaImpossible(request.provider);
+      }
+      const waitMs = outcome.waitMs;
+      if (now + waitMs > deadline) {
+        throw new QuotaExhausted(request.provider, waitMs);
+      }
+      await this.sleep(waitMs);
+    }
+  }
+
+  private async take(request: TakeRequest): Promise<TakeOutcome> {
+    try {
+      return await this.store.tryTake(request);
+    } catch (error) {
+      this.options.onStoreError?.('Quota store failed, using in-process limits', error);
+      return this.fallbackStore.tryTake(request);
+    }
+  }
+}

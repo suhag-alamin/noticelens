@@ -9,9 +9,18 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --project unit --passWithNoTests",
+    "test:int": "vitest run --project integration --passWithNoTests",
+    "bench": "tsx scripts/benchmark.ts"
   },
   "devDependencies": {
-    "@noticelens/config": "workspace:*"
+    "@noticelens/config": "workspace:*",
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "vitest": "5.1.2",
+    "@noticelens/db": "workspace:*"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
   }
 }

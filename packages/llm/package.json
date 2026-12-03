@@ -9,9 +9,19 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --project unit --passWithNoTests",
+    "test:int": "vitest run --project integration --passWithNoTests"
   },
   "devDependencies": {
-    "@noticelens/config": "workspace:*"
+    "@noticelens/config": "workspace:*",
+    "@noticelens/db": "workspace:*",
+    "@types/node": "26.6.11",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@google/genai": "3.6.1",
+    "groq-sdk": "1.6.0",
+    "ioredis": "6.1.0",
+    "zod": "4.6.7"
   }
 }

@@ -3,6 +3,20 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+const prismaPatterns = [
+  {
+    group: ['@prisma/*', '**/generated/client', '**/generated/client/*', '@noticelens/db/src/*'],
+    message: 'Use the clients exported by @noticelens/db. Tenant tables are only reachable through withWorkspace.',
+  },
+];
+
+const providerSdkPatterns = [
+  {
+    group: ['@google/genai', '@google/genai/*', 'groq-sdk', 'groq-sdk/*'],
+    message: 'Model calls go through @noticelens/llm. Provider SDKs are only allowed inside packages/llm.',
+  },
+];
+
 export default tseslint.config(
   {
     ignores: ['**/node_modules/**', '**/dist/**', '**/.next/**', '**/.turbo/**', '**/coverage/**'],
@@ -28,20 +42,15 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          patterns: [
-            {
-              group: [
-                '@prisma/*',
-                '**/generated/client',
-                '**/generated/client/*',
-                '@noticelens/db/src/*',
-              ],
-              message:
-                'Use the clients exported by @noticelens/db. Tenant tables are only reachable through withWorkspace.',
-            },
-          ],
+          patterns: [...prismaPatterns, ...providerSdkPatterns],
         },
       ],
+    },
+  },
+  {
+    files: ['packages/llm/**'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: prismaPatterns }],
     },
   },
   {

@@ -1,4 +1,7 @@
 {
   "extends": "@noticelens/config/tsconfig/base.json",
-  "include": ["src/**/*.ts", "src/**/*.tsx"]
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "vitest.config.ts"]
 }

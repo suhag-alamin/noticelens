@@ -51,6 +51,8 @@ Status: Accepted, 27 Nov 2026, unless noted.
 | Gemini | [to confirm] | | | | |
 | Groq | [to confirm] | | | | |
 
+Checked 2026-12-03: neither provider publishes free-tier figures in its public docs. Gemini shows active limits per project in AI Studio (the rate limits page says limits are per project and RPD resets at midnight Pacific). The Groq rate limits page lists Developer plan values only and points to the console limits page for exact numbers. Fill the table from both consoles. The gateway takes the limits as required config and applies 80%.
+
 ### ADR-008: Local multilingual embeddings
 - **Context:** Notices arrive in 24 languages. Hosted embedding APIs have daily limits.
 - **Decision:** `multilingual-e5-small` (384 dims, MIT license) running in the worker on CPU.
