@@ -1,3 +1,4 @@
+import { buildLlmConfig, llmEnvShape, missingLlmVars } from '@noticelens/llm';
 import { z } from 'zod';
 
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
@@ -22,10 +23,28 @@ const envSchema = z
     EMAIL_FROM: z.string().min(3).default('NoticeLens <no-reply@noticelens.localhost>'),
     DATABASE_URL_WORKER: z.url().optional(),
     STRIPE_SECRET_KEY: z.string().min(1).optional(),
+    EMBEDDINGS_WARM: booleanFlag.default(false),
+    ...llmEnvShape,
   })
   .refine((env) => env.MAIL_TRANSPORT !== 'resend' || env.RESEND_API_KEY !== undefined, {
     path: ['RESEND_API_KEY'],
     message: 'RESEND_API_KEY is required when MAIL_TRANSPORT is resend',
+  })
+  .superRefine((env, ctx) => {
+    if (!env.LLM_MODE) return;
+    const missing = missingLlmVars(env);
+    if (missing.length > 0) {
+      ctx.addIssue({ code: 'custom', path: ['LLM_MODE'], message: `Missing LLM configuration: ${missing.join(', ')}` });
+    } else {
+      try {
+        buildLlmConfig(env);
+      } catch (error) {
+        ctx.addIssue({ code: 'custom', path: ['LLM_MODE'], message: error instanceof Error ? error.message : 'Invalid LLM configuration' });
+      }
+    }
+    if (!env.DATABASE_URL_WORKER) {
+      ctx.addIssue({ code: 'custom', path: ['DATABASE_URL_WORKER'], message: 'DATABASE_URL_WORKER is required when LLM_MODE is set' });
+    }
   });
 
 export type Env = z.infer<typeof envSchema>;

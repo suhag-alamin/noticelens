@@ -24,6 +24,7 @@ export const llmConfigSchema = z
   enabled: z.boolean(),
   providers: z.array(providerConfigSchema).min(1),
   cassetteDir: z.string().min(1),
+  promptsDir: z.string().min(1).default('packages/llm/prompts'),
   interactiveReserve: z.number().min(0).max(0.9).default(0.2),
   backgroundMaxWaitMs: z.number().int().nonnegative().default(15_000),
   workspaceShare: z.number().gt(0).max(1).default(0.25),

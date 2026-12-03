@@ -53,4 +53,39 @@ describe('loadEnv', () => {
   it('rejects an unknown mail transport', () => {
     expect(() => loadEnv({ ...valid, MAIL_TRANSPORT: 'sendgrid' })).toThrow(ConfigError);
   });
+
+  it('leaves the llm gateway off when LLM_MODE is not set', () => {
+    const env = loadEnv(valid);
+    expect(env.LLM_MODE).toBeUndefined();
+    expect(env).toMatchObject({ EMBEDDINGS_WARM: false, LLM_ENABLED: true });
+  });
+
+  it('requires the llm limits, models and worker database when LLM_MODE is set', () => {
+    expect(() => loadEnv({ ...valid, LLM_MODE: 'replay' })).toThrow(/LLM_PRIMARY_MODEL/);
+    const complete = {
+      ...valid,
+      LLM_MODE: 'replay',
+      LLM_PRIMARY_MODEL: 'm',
+      LLM_GEMINI_RPM: '10',
+      LLM_GEMINI_TPM: '250000',
+      LLM_GEMINI_RPD: '250',
+    };
+    expect(() => loadEnv(complete)).toThrow(/DATABASE_URL_WORKER/);
+    expect(loadEnv({ ...complete, DATABASE_URL_WORKER: 'postgresql://u:p@localhost:5442/db' }).LLM_MODE).toBe('replay');
+  });
+
+  it('rejects record mode without the explicit allow flag', () => {
+    const record = {
+      ...valid,
+      LLM_MODE: 'record',
+      GEMINI_API_KEY: 'k',
+      LLM_PRIMARY_MODEL: 'm',
+      LLM_GEMINI_RPM: '10',
+      LLM_GEMINI_TPM: '250000',
+      LLM_GEMINI_RPD: '250',
+      DATABASE_URL_WORKER: 'postgresql://u:p@localhost:5442/db',
+    };
+    expect(() => loadEnv(record)).toThrow(/allowRecord/);
+    expect(loadEnv({ ...record, LLM_ALLOW_RECORD: 'true' }).LLM_ALLOW_RECORD).toBe(true);
+  });
 });

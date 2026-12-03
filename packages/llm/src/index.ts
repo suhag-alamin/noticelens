@@ -23,6 +23,8 @@ export {
   QuotaExhausted,
   QuotaImpossible,
 } from './errors';
+export { buildLlmConfig, llmEnvSchema, llmEnvShape, missingLlmVars } from './env';
+export type { LlmEnv } from './env';
 export { createLlmGateway } from './gateway';
 export type { LlmGateway, LlmGatewayDeps, ProviderSlot } from './gateway';
 export { createLiveProviders } from './live-providers';
@@ -45,3 +47,7 @@ export type {
   StreamRequest,
   StreamResult,
 } from './types';
+export { createPrismaCacheStore, createPrismaCallLog } from './adapters/prisma';
+export type { PrismaCacheStore } from './adapters/prisma';
+export { createLlmRuntime } from './runtime';
+export type { LlmRuntime, LlmRuntimeDeps } from './runtime';
