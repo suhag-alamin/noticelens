@@ -129,14 +129,27 @@ describe('QuotaScheduler', () => {
     );
   });
 
-  test('a request above the workspace token share is impossible for that workspace', async () => {
+  test('a request above the workspace token share is clamped to it, so it is still served', async () => {
     const scheduler = new QuotaScheduler(createMemoryQuotaStore(), {
       interactiveReserve: 0,
       backgroundMaxWaitMs: 0,
       workspaceShare: 0.1,
       systemShare: 0.5,
     });
-    await expect(scheduler.acquire({ ...take('interactive', 500), workspaceId: 'ws-a' })).rejects.toBeInstanceOf(
+    const big = { ...take('interactive', 500), workspaceId: 'ws-a' };
+    await expect(scheduler.acquire(big)).resolves.toBeUndefined();
+    await expect(scheduler.acquire(big)).rejects.toBeInstanceOf(QuotaExhausted);
+    await expect(scheduler.acquire({ ...big, workspaceId: 'ws-b' })).resolves.toBeUndefined();
+  });
+
+  test('a request above the provider capacity is still impossible', async () => {
+    const scheduler = new QuotaScheduler(createMemoryQuotaStore(), {
+      interactiveReserve: 0,
+      backgroundMaxWaitMs: 0,
+      workspaceShare: 0.1,
+      systemShare: 0.5,
+    });
+    await expect(scheduler.acquire({ ...take('interactive', 5_000), workspaceId: 'ws-a' })).rejects.toBeInstanceOf(
       QuotaImpossible,
     );
   });

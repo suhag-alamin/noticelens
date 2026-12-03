@@ -104,6 +104,14 @@ interface OpenedStream {
 
 const sha256 = (value: string): string => createHash('sha256').update(value).digest('hex');
 
+const WORKSPACE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function assertWorkspaceId(workspaceId: string | null): void {
+  if (workspaceId !== null && !WORKSPACE_ID.test(workspaceId)) {
+    throw new LlmInvalidRequest('workspaceId must be a uuid or null');
+  }
+}
+
 function assertWithinLimits(input: PromptInput, maxOutputTokens: number): void {
   if (!Number.isInteger(maxOutputTokens) || maxOutputTokens < 1 || maxOutputTokens > MAX_OUTPUT_TOKENS) {
     throw new LlmInputTooLarge(`maxOutputTokens must be an integer between 1 and ${MAX_OUTPUT_TOKENS}`);
@@ -247,7 +255,8 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
     const failures: Failure[] = [];
     for (const slot of providers) {
       const breaker = breakerFor(slot.provider);
-      if (!breaker.canRequest()) {
+      const permit = breaker.acquire();
+      if (!permit) {
         const failure = { slot, retryAfterMs: breaker.retryAfterMs(), deferrable: true, code: 'breaker_open' };
         failures.push(failure);
         await logFailure(base, failure);
@@ -271,7 +280,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
         }
         failures.push(failure);
       } finally {
-        breaker.release();
+        breaker.release(permit);
       }
     }
     throw exhaustedError(priority, failures);
@@ -405,6 +414,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
       workspaceId: request.workspaceId,
       ...(request.signal ? { signal: request.signal } : {}),
     };
+    assertWorkspaceId(request.workspaceId);
     if (request.cacheScope === 'workspace' && request.workspaceId === null) {
       throw new LlmInvalidRequest('cacheScope "workspace" requires a workspaceId');
     }
@@ -528,6 +538,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
       workspaceId: request.workspaceId,
       ...(request.signal ? { signal: request.signal } : {}),
     };
+    assertWorkspaceId(request.workspaceId);
     const prepared = await prepare(request.task, request.promptVersion, request.input, request.maxOutputTokens);
 
     if (config.mode === 'replay') {
@@ -572,7 +583,8 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
         if (!completed) {
           await result.iterator.return?.().catch((error: unknown) => report('Failed to close llm stream', error));
         }
-        const status: CallStatus = errorCode || !completed ? 'error' : slot === primary ? 'ok' : 'fallback';
+        const closedEarly = !completed && errorCode === null;
+        const status: CallStatus = errorCode ? 'error' : slot === primary ? 'ok' : 'fallback';
         await logCall(
           logFields(base, {
             provider: slot.provider.name,
@@ -581,7 +593,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
             tokensIn: Math.ceil((prepared.system.length + prepared.user.length) / CHARS_PER_TOKEN),
             tokensOut: Math.ceil(output.length / CHARS_PER_TOKEN),
             latencyMs: now() - started,
-            errorCode: errorCode ?? (completed ? null : 'aborted'),
+            errorCode: errorCode ?? (closedEarly ? 'closed_early' : null),
           }),
         );
         if (config.mode === 'record' && completed) {

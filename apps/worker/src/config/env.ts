@@ -24,6 +24,8 @@ const envSchema = z
     DATABASE_URL_WORKER: z.url().optional(),
     STRIPE_SECRET_KEY: z.string().min(1).optional(),
     EMBEDDINGS_WARM: booleanFlag.default(false),
+    HF_LOCAL_ONLY: booleanFlag.default(false),
+    EMBEDDING_REVISION: z.string().regex(/^[a-f0-9]{40}$/, 'must be a 40 character commit hash').optional(),
     ...llmEnvShape,
   })
   .refine((env) => env.MAIL_TRANSPORT !== 'resend' || env.RESEND_API_KEY !== undefined, {
@@ -31,7 +33,20 @@ const envSchema = z
     message: 'RESEND_API_KEY is required when MAIL_TRANSPORT is resend',
   })
   .superRefine((env, ctx) => {
+    if (env.EMBEDDINGS_WARM && env.NODE_ENV === 'production' && !env.HF_LOCAL_ONLY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['HF_LOCAL_ONLY'],
+        message: 'HF_LOCAL_ONLY must be true in production so the model is never downloaded at runtime',
+      });
+    }
     if (!env.LLM_MODE) return;
+    if (env.LLM_MODE === 'fake') {
+      ctx.addIssue({ code: 'custom', path: ['LLM_MODE'], message: 'LLM_MODE=fake is for tests and needs injected providers' });
+    }
+    if (env.LLM_MODE === 'record' && env.NODE_ENV === 'production') {
+      ctx.addIssue({ code: 'custom', path: ['LLM_MODE'], message: 'LLM_MODE=record is not allowed in production' });
+    }
     const missing = missingLlmVars(env);
     if (missing.length > 0) {
       ctx.addIssue({ code: 'custom', path: ['LLM_MODE'], message: `Missing LLM configuration: ${missing.join(', ')}` });

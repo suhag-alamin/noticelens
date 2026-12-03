@@ -77,6 +77,7 @@ describe('loadEnv', () => {
   it('rejects record mode without the explicit allow flag', () => {
     const record = {
       ...valid,
+      NODE_ENV: 'development',
       LLM_MODE: 'record',
       GEMINI_API_KEY: 'k',
       LLM_PRIMARY_MODEL: 'm',
@@ -87,5 +88,27 @@ describe('loadEnv', () => {
     };
     expect(() => loadEnv(record)).toThrow(/allowRecord/);
     expect(loadEnv({ ...record, LLM_ALLOW_RECORD: 'true' }).LLM_ALLOW_RECORD).toBe(true);
+  });
+
+  it('rejects fake and, in production, record mode', () => {
+    const base = {
+      ...valid,
+      LLM_PRIMARY_MODEL: 'm',
+      LLM_GEMINI_RPM: '10',
+      LLM_GEMINI_TPM: '250000',
+      LLM_GEMINI_RPD: '250',
+      DATABASE_URL_WORKER: 'postgresql://u:p@localhost:5442/db',
+    };
+    expect(() => loadEnv({ ...base, LLM_MODE: 'fake' })).toThrow(/fake/);
+    const record = { ...base, LLM_MODE: 'record', GEMINI_API_KEY: 'k', LLM_ALLOW_RECORD: 'true' };
+    expect(loadEnv({ ...record, NODE_ENV: 'development' }).LLM_MODE).toBe('record');
+    expect(() => loadEnv({ ...record, NODE_ENV: 'production' })).toThrow(/not allowed in production/);
+  });
+
+  it('requires a local only embedding model in production and a pinned commit hash', () => {
+    expect(() => loadEnv({ ...valid, EMBEDDINGS_WARM: 'true' })).toThrow(/HF_LOCAL_ONLY/);
+    expect(loadEnv({ ...valid, EMBEDDINGS_WARM: 'true', HF_LOCAL_ONLY: 'true' }).HF_LOCAL_ONLY).toBe(true);
+    expect(loadEnv({ ...valid, NODE_ENV: 'development', EMBEDDINGS_WARM: 'true' }).EMBEDDINGS_WARM).toBe(true);
+    expect(() => loadEnv({ ...valid, EMBEDDING_REVISION: 'main' })).toThrow(/EMBEDDING_REVISION/);
   });
 });

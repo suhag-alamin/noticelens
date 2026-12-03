@@ -84,10 +84,21 @@ describe('CircuitBreaker', () => {
     const { clock, breaker } = setup();
     failTimes(breaker, 5);
     clock.now = 30_000;
-    expect(breaker.canRequest()).toBe(true);
+    const permit = breaker.acquire();
+    expect(permit).not.toBeNull();
     expect(breaker.canRequest()).toBe(false);
-    breaker.release();
+    breaker.release(permit!);
     expect(breaker.canRequest()).toBe(true);
+  });
+
+  test('a permit taken while closed does not clear a later probe', () => {
+    const { clock, breaker } = setup();
+    const early = breaker.acquire();
+    failTimes(breaker, 5);
+    clock.now = 30_000;
+    expect(breaker.canRequest()).toBe(true);
+    breaker.release(early!);
+    expect(breaker.canRequest()).toBe(false);
   });
 
   test('reclaims a probe that was never resolved after the half open interval', () => {

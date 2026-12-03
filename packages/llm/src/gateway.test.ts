@@ -25,6 +25,9 @@ import type { PromptRegistry } from './prompts/registry';
 
 const schema = z.object({ title: z.string(), score: z.number() });
 const goodReply = JSON.stringify({ title: 'Road works', score: 7 });
+const WS_1 = '00000000-0000-4000-8000-000000000001';
+const WS_A = '00000000-0000-4000-8000-00000000000a';
+const WS_B = '00000000-0000-4000-8000-00000000000b';
 const limits = { rpm: 1_000, tpm: 10_000_000, rpd: 100_000 };
 
 const prompts: PromptRegistry = {
@@ -143,10 +146,10 @@ const request = (overrides: Record<string, unknown> = {}) => ({
 describe('generate', () => {
   test('returns validated data from the primary provider and logs the call', async () => {
     const { gateway, callLog } = setup();
-    const result = await gateway.generate(request({ workspaceId: 'ws-1' }));
+    const result = await gateway.generate(request({ workspaceId: WS_1 }));
     expect(result).toMatchObject({ data: { title: 'Road works', score: 7 }, provider: 'gemini', cached: false });
     expect(callLog.rows).toHaveLength(1);
-    expect(callLog.rows[0]).toMatchObject({ workspaceId: 'ws-1', provider: 'gemini', status: 'ok', cached: false });
+    expect(callLog.rows[0]).toMatchObject({ workspaceId: WS_1, provider: 'gemini', status: 'ok', cached: false });
   });
 
   test('call log rows hold metadata only, never prompt or output text', async () => {
@@ -205,6 +208,14 @@ describe('generate', () => {
   });
 });
 
+describe('workspace id validation', () => {
+  test('rejects ids that are not uuids, including the reserved system subject', async () => {
+    const { gateway } = setup();
+    await expect(gateway.generate(request({ workspaceId: 'system' }))).rejects.toBeInstanceOf(LlmInvalidRequest);
+    await expect(gateway.generate(request({ workspaceId: 'ws:1' }))).rejects.toBeInstanceOf(LlmInvalidRequest);
+  });
+});
+
 describe('cache scope', () => {
   test('workspace scope requires a workspace id', async () => {
     const { gateway } = setup();
@@ -216,9 +227,9 @@ describe('cache scope', () => {
   test('workspace scoped results are not shared across workspaces', async () => {
     const { gateway, primary } = setup();
     const scoped = (workspaceId: string) => request({ cacheScope: 'workspace', workspaceId });
-    await gateway.generate(scoped('ws-a'));
-    const again = await gateway.generate(scoped('ws-a'));
-    const other = await gateway.generate(scoped('ws-b'));
+    await gateway.generate(scoped(WS_A));
+    const again = await gateway.generate(scoped(WS_A));
+    const other = await gateway.generate(scoped(WS_B));
     expect(again.cached).toBe(true);
     expect(other.cached).toBe(false);
     expect(primary.calls).toBe(2);
@@ -226,15 +237,15 @@ describe('cache scope', () => {
 
   test('global scope is shared across workspaces', async () => {
     const { gateway, primary } = setup();
-    await gateway.generate(request({ workspaceId: 'ws-a' }));
-    const second = await gateway.generate(request({ workspaceId: 'ws-b' }));
+    await gateway.generate(request({ workspaceId: WS_A }));
+    const second = await gateway.generate(request({ workspaceId: WS_B }));
     expect(second.cached).toBe(true);
     expect(primary.calls).toBe(1);
   });
 
   test('workspace scoped entries always get an expiry', async () => {
     const { gateway, cache } = setup();
-    await gateway.generate(request({ cacheScope: 'workspace', workspaceId: 'ws-a' }));
+    await gateway.generate(request({ cacheScope: 'workspace', workspaceId: WS_A }));
     expect([...cache.ttls.values()]).toEqual([30 * 86_400]);
   });
 
@@ -253,10 +264,10 @@ describe('workspace quota', () => {
     });
     const distinct = (n: number, workspaceId: string) =>
       request({ workspaceId, input: { variables: { n: String(n) } } });
-    const first = await gateway.generate(distinct(1, 'ws-a'));
-    const second = await gateway.generate(distinct(2, 'ws-a'));
-    const third = await gateway.generate(distinct(3, 'ws-a'));
-    const other = await gateway.generate(distinct(4, 'ws-b'));
+    const first = await gateway.generate(distinct(1, WS_A));
+    const second = await gateway.generate(distinct(2, WS_A));
+    const third = await gateway.generate(distinct(3, WS_A));
+    const other = await gateway.generate(distinct(4, WS_B));
     expect([first.provider, second.provider]).toEqual(['gemini', 'gemini']);
     expect(third.provider).toBe('groq');
     expect(other.provider).toBe('gemini');
@@ -570,7 +581,7 @@ describe('stream lifecycle', () => {
     const result = await open(gateway);
     await firstChunk(result.chunks);
     expect(state.closed).toBe(true);
-    expect(callLog.rows.at(-1)).toMatchObject({ status: 'error', errorCode: 'aborted' });
+    expect(callLog.rows.at(-1)).toMatchObject({ status: 'ok', errorCode: 'closed_early' });
     const replaying = setup({ config: { mode: 'replay' }, cassettes });
     await expect(open(replaying.gateway)).rejects.toBeInstanceOf(CassetteMiss);
     expect(callLog.rows).toHaveLength(1);

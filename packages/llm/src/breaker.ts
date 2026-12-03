@@ -1,3 +1,7 @@
+export interface BreakerPermit {
+  probeStartedAt: number | null;
+}
+
 export type BreakerState = 'closed' | 'open' | 'half_open';
 
 export interface BreakerPolicy {
@@ -29,20 +33,27 @@ export class CircuitBreaker {
     return this.now() - this.openedAt >= this.policy.halfOpenAfterMs ? 'half_open' : 'open';
   }
 
-  canRequest(): boolean {
+  acquire(): BreakerPermit | null {
     const current = this.state();
     if (current === 'closed') {
-      return true;
+      return { probeStartedAt: null };
     }
     if (current === 'half_open' && this.isProbeFree()) {
-      this.probeStartedAt = this.now();
-      return true;
+      const probeStartedAt = this.now();
+      this.probeStartedAt = probeStartedAt;
+      return { probeStartedAt };
     }
-    return false;
+    return null;
   }
 
-  release(): void {
-    this.probeStartedAt = null;
+  canRequest(): boolean {
+    return this.acquire() !== null;
+  }
+
+  release(permit: BreakerPermit): void {
+    if (permit.probeStartedAt !== null && this.probeStartedAt === permit.probeStartedAt) {
+      this.probeStartedAt = null;
+    }
   }
 
   private isProbeFree(): boolean {

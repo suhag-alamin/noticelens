@@ -43,16 +43,8 @@ export function createPrismaCacheStore(client: CacheClient, actorId: string): Pr
       );
     },
     async purgeExpired(batchSize = DEFAULT_PURGE_BATCH) {
-      const expired = await client.db.llmCache.findMany({
-        where: { expiresAt: { lte: new Date() } },
-        select: { key: true },
-        take: batchSize,
-      });
-      if (expired.length === 0) {
-        return 0;
-      }
-      const result = await client.db.llmCache.deleteMany({ where: { key: { in: expired.map((row) => row.key) } } });
-      return result.count;
+      const rows = await client.db.$queryRaw<{ purged: number }[]>`select app.purge_llm_cache(${batchSize}::int) as purged`;
+      return rows[0]?.purged ?? 0;
     },
   };
 }

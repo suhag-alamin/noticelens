@@ -55,7 +55,7 @@ export function dimensionsFor(request: TakeRequest): readonly Dimension[] {
       name,
       subject: owner,
       params: { capacity, refillPerMs: capacity / windowMs },
-      cost,
+      cost: owner === null ? cost : Math.min(cost, capacity),
       floor: owner === null ? Math.floor(limit * reserveFraction) : 0,
     };
   };
@@ -124,7 +124,7 @@ export class QuotaScheduler {
     private readonly options: QuotaSchedulerOptions,
   ) {
     this.now = options.now ?? Date.now;
-    this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+    this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms).unref()));
   }
 
   async acquire(request: AcquireRequest): Promise<void> {

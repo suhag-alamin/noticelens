@@ -213,6 +213,7 @@ export const tenantValues = {
     task: 'summary',
     response: {},
     workspace_id: r.workspaceId,
+    expires_at: LATER,
   }),
 };
 

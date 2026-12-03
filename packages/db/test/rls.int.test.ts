@@ -442,26 +442,38 @@ describe('row level security', () => {
       }
     });
 
-    it('hides tenant entries from the worker without a workspace context', async () => {
-      const { rows } = await clients.app_worker.query(
-        'select count(*)::int as n from llm_cache where workspace_id is not null',
-      );
-      expect(rows[0].n).toBe(0);
+    it('refuses a tenant entry written without a workspace context', async () => {
+      await begin(clients.app_worker);
+      try {
+        await expectRlsViolation(insertRow(clients.app_worker, 'llm_cache', tenantValues.llm_cache(a)));
+      } finally {
+        await rollback(clients.app_worker);
+      }
     });
 
-    it('lets the worker purge expired tenant entries but not live ones', async () => {
+    it('requires an expiry on tenant entries', async () => {
+      await expect(
+        insertRowQuietly(admin, 'llm_cache', { ...tenantValues.llm_cache(a), expires_at: null }),
+      ).rejects.toThrow(/llm_cache_tenant_expiry/);
+    });
+
+    it('purges only expired entries through the definer function and never exposes tenant rows', async () => {
       const expired: Values = { ...tenantValues.llm_cache(a), expires_at: '2020-01-01T00:00:00Z' };
       const live: Values = { ...tenantValues.llm_cache(a), expires_at: '2099-01-01T00:00:00Z' };
       await insertRowQuietly(admin, 'llm_cache', expired);
       await insertRowQuietly(admin, 'llm_cache', live);
-      await begin(clients.app_worker);
       try {
-        const purged = await clients.app_worker.query('delete from llm_cache where key = $1', [expired['key']]);
-        const kept = await clients.app_worker.query('delete from llm_cache where key = $1', [live['key']]);
-        expect(purged.rowCount).toBe(1);
-        expect(kept.rowCount).toBe(0);
+        const visible = await clients.app_worker.query('select key from llm_cache where key = $1', [expired['key']]);
+        expect(visible.rows).toHaveLength(0);
+        const direct = await clients.app_worker.query('delete from llm_cache where key = $1', [expired['key']]);
+        expect(direct.rowCount).toBe(0);
+
+        const purged = await clients.app_worker.query('select app.purge_llm_cache(100) as n');
+        expect(purged.rows[0].n).toBeGreaterThanOrEqual(1);
+        const left = await admin.query('select key from llm_cache where key = any($1)', [[expired['key'], live['key']]]);
+        expect(left.rows).toEqual([{ key: live['key'] }]);
       } finally {
-        await rollback(clients.app_worker);
+        await admin.query('delete from llm_cache where key = any($1)', [[expired['key'], live['key']]]);
       }
     });
 
@@ -471,6 +483,22 @@ describe('row level security', () => {
         await expectPermissionDenied(clients.app_user.query('select * from llm_cache'));
       } finally {
         await rollback(clients.app_user);
+      }
+    });
+
+    it('is removed with its workspace and keeps shared entries', async () => {
+      const user = await insertRow(admin, 'users', globalValues.users());
+      const workspace = await insertRow(admin, 'workspaces', globalValues.workspaces());
+      const scoped = tenantValues.llm_cache({ ...a, workspaceId: idOf(workspace), userId: idOf(user) });
+      const shared = sharedCacheValues();
+      await insertRowQuietly(admin, 'llm_cache', scoped);
+      await insertRowQuietly(admin, 'llm_cache', shared);
+      try {
+        await admin.query('delete from workspaces where id = $1', [idOf(workspace)]);
+        const rows = await admin.query('select key from llm_cache where key = any($1)', [[scoped['key'], shared['key']]]);
+        expect(rows.rows).toEqual([{ key: shared['key'] }]);
+      } finally {
+        await admin.query('delete from llm_cache where key = $1', [shared['key']]);
       }
     });
   });

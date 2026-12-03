@@ -63,7 +63,7 @@ erDiagram
 | `alert_deliveries` | exactly-once delivery | unique (user_id, kind, period_key) |
 | `notifications` | in-app | read_at |
 | `outbox` | reliable job enqueue | status, available_at. Relay uses SKIP LOCKED. |
-| `llm_calls`, `llm_cache` | AI usage and cache | cache key unique. `llm_cache.workspace_id` is null for shared (tenant independent) entries and set, with `on delete cascade`, for entries built from tenant text. Tenant entries always carry an expiry. |
+| `llm_calls`, `llm_cache` | AI usage and cache | cache key unique. `llm_cache.workspace_id` is null for shared (tenant independent) entries and set, with `on delete cascade`, for entries built from tenant text. Tenant entries always carry an expiry (check constraint). RLS forces a workspace context for tenant entries; expired rows are purged by `app.purge_llm_cache(batch)`. |
 | `files` | uploads | storage_key, mime, size, sha256 |
 | `audit_events` | append only | trigger blocks update/delete |
 | `ingest_sources`, `ingest_runs`, `ingest_failures` | ingestion ops | |
