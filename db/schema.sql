@@ -176,9 +176,12 @@ create table llm_cache (
   key text primary key,
   task text not null,
   response jsonb not null,
+  workspace_id uuid references workspaces(id) on delete cascade,  -- null: shared across tenants
   expires_at timestamptz,
   created_at timestamptz not null default now()
 );
+create index on llm_cache (workspace_id) where workspace_id is not null;
+create index on llm_cache (expires_at) where expires_at is not null;
 
 -- ===================== global TED data =====================
 create table ingest_sources (
@@ -574,6 +577,19 @@ create policy llm_calls_tenant on llm_calls
   using (workspace_id = app.current_workspace()) with check (workspace_id = app.current_workspace());
 create policy llm_calls_global_worker on llm_calls for all to app_worker
   using (workspace_id is null) with check (workspace_id is null);
+
+-- llm_cache: shared entries (null workspace) are worker only, entries built from tenant text need the workspace
+-- context. The worker may read and purge any expired entry without a context (a delete reads its where clause).
+alter table llm_cache enable row level security;
+alter table llm_cache force row level security;
+create policy llm_cache_tenant on llm_cache
+  using (workspace_id = app.current_workspace()) with check (workspace_id = app.current_workspace());
+create policy llm_cache_shared_worker on llm_cache for all to app_worker
+  using (workspace_id is null) with check (workspace_id is null);
+create policy llm_cache_expired_select on llm_cache for select to app_worker
+  using (expires_at is not null and expires_at <= now());
+create policy llm_cache_expired_purge on llm_cache for delete to app_worker
+  using (expires_at is not null and expires_at <= now());
 
 -- the worker fans out across workspaces (matching, digests): read only, writes still need the workspace context
 do $$

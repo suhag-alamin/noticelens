@@ -7,6 +7,7 @@ import { searchProfileVersionsByEmbedding } from '../src';
 import { type AppRole, createIsolatedDatabase } from './index';
 import {
   type SharedRefs,
+  type Values,
   type TenantTable,
   type WorkspaceRefs,
   createSharedTenderData,
@@ -15,6 +16,7 @@ import {
   insertRow,
   insertRowQuietly,
   seedWorkspaceWithData,
+  sharedCacheValues,
   tenantValues,
 } from './factories';
 
@@ -45,6 +47,7 @@ const TABLES: Record<TenantTable, TableCase> = {
   alert_deliveries: { role: 'app_user' },
   audit_events: { role: 'app_user', appendOnly: true },
   llm_calls: { role: 'app_worker', appendOnly: true },
+  llm_cache: { role: 'app_worker' },
 };
 
 const GLOBAL_TABLES = [
@@ -55,7 +58,6 @@ const GLOBAL_TABLES = [
   'ingest_failures',
   'ingest_runs',
   'ingest_sources',
-  'llm_cache',
   'outbox',
   'plans',
   'stripe_events',
@@ -423,6 +425,52 @@ describe('row level security', () => {
         });
       } finally {
         await rollback(clients.app_worker);
+      }
+    });
+  });
+
+  describe('llm_cache', () => {
+    it('lets the worker write and read a shared entry without a workspace', async () => {
+      await begin(clients.app_worker);
+      try {
+        const values = sharedCacheValues();
+        await insertRowQuietly(clients.app_worker, 'llm_cache', values);
+        const { rows } = await clients.app_worker.query('select key from llm_cache where key = $1', [values['key']]);
+        expect(rows).toHaveLength(1);
+      } finally {
+        await rollback(clients.app_worker);
+      }
+    });
+
+    it('hides tenant entries from the worker without a workspace context', async () => {
+      const { rows } = await clients.app_worker.query(
+        'select count(*)::int as n from llm_cache where workspace_id is not null',
+      );
+      expect(rows[0].n).toBe(0);
+    });
+
+    it('lets the worker purge expired tenant entries but not live ones', async () => {
+      const expired: Values = { ...tenantValues.llm_cache(a), expires_at: '2020-01-01T00:00:00Z' };
+      const live: Values = { ...tenantValues.llm_cache(a), expires_at: '2099-01-01T00:00:00Z' };
+      await insertRowQuietly(admin, 'llm_cache', expired);
+      await insertRowQuietly(admin, 'llm_cache', live);
+      await begin(clients.app_worker);
+      try {
+        const purged = await clients.app_worker.query('delete from llm_cache where key = $1', [expired['key']]);
+        const kept = await clients.app_worker.query('delete from llm_cache where key = $1', [live['key']]);
+        expect(purged.rowCount).toBe(1);
+        expect(kept.rowCount).toBe(0);
+      } finally {
+        await rollback(clients.app_worker);
+      }
+    });
+
+    it('is not readable by the api role', async () => {
+      await begin(clients.app_user, ctxOf(a));
+      try {
+        await expectPermissionDenied(clients.app_user.query('select * from llm_cache'));
+      } finally {
+        await rollback(clients.app_user);
       }
     });
   });

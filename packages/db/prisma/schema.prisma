@@ -288,12 +288,16 @@ model Invite {
 }
 
 model LlmCache {
-  key       String    @id
-  task      String
-  response  Json
-  expiresAt DateTime? @map("expires_at") @db.Timestamptz(6)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  key         String     @id
+  task        String
+  response    Json
+  workspaceId String?    @map("workspace_id") @db.Uuid
+  workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  expiresAt   DateTime?  @map("expires_at") @db.Timestamptz(6)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
 
+  @@index([workspaceId], map: "llm_cache_workspace_id_idx")
+  @@index([expiresAt], map: "llm_cache_expires_at_idx")
   @@map("llm_cache")
 }
 
@@ -632,6 +636,7 @@ model Workspace {
   companyProfiles CompanyProfile[]
   files           StoredFile[]
   invites         Invite[]
+  llmCache        LlmCache[]
   matchFeedback   MatchFeedback[]
   matches         Match[]
   memberships     Membership[]

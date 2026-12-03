@@ -49,7 +49,6 @@ export const globalValues = {
     return { code: `plan_${n}`, name: `Plan ${n}`, price_cents: 0, limits: { profiles: 1 } };
   },
   stripe_events: (): Values => ({ event_id: `evt_${seq()}`, type: 'test.event', payload: {} }),
-  llm_cache: (): Values => ({ key: `cache_${seq()}`, task: 'summary', response: {} }),
   outbox: (): Values => {
     const n = seq();
     return { queue: 'default', job_name: 'test', job_key: `job_${n}`, payload: {} };
@@ -209,7 +208,15 @@ export const tenantValues = {
     model: 'fake-1',
     status: 'ok',
   }),
+  llm_cache: (r: WorkspaceRefs): Values => ({
+    key: `cache_${seq()}`,
+    task: 'summary',
+    response: {},
+    workspace_id: r.workspaceId,
+  }),
 };
+
+export const sharedCacheValues = (): Values => ({ key: `cache_${seq()}`, task: 'summary', response: {} });
 
 export type TenantTable = keyof typeof tenantValues;
 
@@ -268,6 +275,7 @@ export async function seedWorkspaceWithData(db: Queryable, shared: SharedRefs): 
   await insertRow(db, 'alert_deliveries', tenantValues.alert_deliveries(partial({})));
   await insertRow(db, 'audit_events', tenantValues.audit_events(partial({})));
   await insertRow(db, 'llm_calls', tenantValues.llm_calls(partial({})));
+  await insertRow(db, 'llm_cache', tenantValues.llm_cache(partial({})));
 
   return partial({ profileId, profileVersionId, matchId, itemId, threadId });
 }
