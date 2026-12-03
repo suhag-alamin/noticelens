@@ -17,6 +17,7 @@ type WorkerDelegates = GlobalDelegates &
     | 'evalRun'
     | 'evalResult'
     | 'llmCache'
+    | 'llmCall'
     | 'outbox'
     | 'stripeEvent'
     | 'user'
@@ -71,6 +72,7 @@ export function createWorkerClient(connectionString: string): WorkerClient {
       evalRun: prisma.evalRun,
       evalResult: prisma.evalResult,
       llmCache: prisma.llmCache,
+      llmCall: prisma.llmCall,
       outbox: prisma.outbox,
       stripeEvent: prisma.stripeEvent,
       user: prisma.user,
