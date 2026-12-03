@@ -1,5 +1,6 @@
 import { initialBucket, takeFromBucket } from './bucket';
 import type { BucketParams, BucketState } from './bucket';
+import { abortableSleep, throwIfAborted } from './abort';
 import { QuotaExhausted, QuotaImpossible } from './errors';
 import type { QuotaLimits } from './config';
 import type { Priority } from './types';
@@ -110,6 +111,7 @@ export interface AcquireRequest {
   tokens: number;
   priority: Priority;
   workspaceId: string | null;
+  signal?: AbortSignal;
 }
 
 export class QuotaScheduler {
@@ -129,7 +131,9 @@ export class QuotaScheduler {
     const isInteractive = request.priority === 'interactive';
     const reserveFraction = isInteractive ? 0 : this.options.interactiveReserve;
     const deadline = this.now() + (isInteractive ? 0 : this.options.backgroundMaxWaitMs);
+    const sleep = abortableSleep(this.sleep, request.signal);
     for (;;) {
+      throwIfAborted(request.signal);
       const now = this.now();
       const outcome = await this.take({
         provider: request.provider,
@@ -150,7 +154,7 @@ export class QuotaScheduler {
       if (now + waitMs > deadline) {
         throw new QuotaExhausted(request.provider, waitMs);
       }
-      await this.sleep(waitMs);
+      await sleep(waitMs);
     }
   }
 

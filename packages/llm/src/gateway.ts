@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { z } from 'zod';
+import { abortableSleep, throwIfAborted } from './abort';
 import { CircuitBreaker } from './breaker';
 import { buildCacheKey, normalizeInput } from './cache';
 import type { CacheStore } from './cache';
@@ -9,6 +10,7 @@ import type { CassetteEntry, CassetteStore } from './cassettes';
 import type { LlmConfig, QuotaLimits } from './config';
 import {
   LlmDisabled,
+  LlmAborted,
   LlmInputTooLarge,
   LlmInvalidRequest,
   LlmOutputInvalid,
@@ -92,6 +94,7 @@ interface CallBase {
   task: string;
   promptVersion: string;
   workspaceId: string | null;
+  signal?: AbortSignal;
 }
 
 interface OpenedStream {
@@ -201,6 +204,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
     prepared: PreparedCall,
     maxOutputTokens: number,
     priority: Priority,
+    signal: AbortSignal | undefined,
   ): ProviderRequest => ({
     task,
     inputHash: prepared.inputHash,
@@ -208,6 +212,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
     user: prepared.user,
     maxOutputTokens,
     timeoutMs: timeoutFor(priority),
+    ...(signal ? { signal } : {}),
     ...(prepared.jsonSchema ? { jsonSchema: prepared.jsonSchema } : {}),
   });
 
@@ -253,13 +258,15 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
       } catch (error) {
         const failure =
           error instanceof LlmOutputInvalid
-            ? { slot, retryAfterMs: undefined, deferrable: false, code: 'output_invalid' }
-            : classify(slot, error);
+            ? { slot, retryAfterMs: undefined, deferrable: false, code: error.truncated ? 'truncated' : 'output_invalid' }
+            : error instanceof LlmAborted
+              ? { slot, retryAfterMs: undefined, deferrable: false, code: 'aborted' }
+              : classify(slot, error);
         if (!failure) {
           throw error;
         }
         await logFailure(base, failure);
-        if (error instanceof LlmOutputInvalid) {
+        if (error instanceof LlmOutputInvalid || error instanceof LlmAborted) {
           throw error;
         }
         failures.push(failure);
@@ -275,23 +282,31 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
     prepared: PreparedCall,
     priority: Priority,
     workspaceId: string | null,
+    signal: AbortSignal | undefined,
     call: () => Promise<R>,
   ): Promise<R> {
     const breaker = breakerFor(slot.provider);
     try {
       const result = await withRetry(
         async () => {
+          throwIfAborted(signal);
           await deps.quota.acquire({
             provider: slot.provider.name,
             limits: slot.limits,
             tokens: prepared.estimatedTokens,
             priority,
             workspaceId,
+            ...(signal ? { signal } : {}),
           });
-          return call();
+          try {
+            return await call();
+          } catch (error) {
+            throwIfAborted(signal);
+            throw error;
+          }
         },
         retryPolicy,
-        retryDeps,
+        { ...retryDeps, sleep: abortableSleep(retryDeps.sleep, signal) },
       );
       breaker.onSuccess();
       return result;
@@ -388,6 +403,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
       task: request.task,
       promptVersion: request.promptVersion,
       workspaceId: request.workspaceId,
+      ...(request.signal ? { signal: request.signal } : {}),
     };
     if (request.cacheScope === 'workspace' && request.workspaceId === null) {
       throw new LlmInvalidRequest('cacheScope "workspace" requires a workspaceId');
@@ -432,7 +448,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
       throw new LlmDisabled();
     }
 
-    const baseRequest = providerRequest(request.task, prepared, request.maxOutputTokens, request.priority);
+    const baseRequest = providerRequest(request.task, prepared, request.maxOutputTokens, request.priority, request.signal);
     const { result, slot } = await runWithFailover(
       request.priority,
       (candidate) =>
@@ -443,6 +459,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
               prepared,
               request.priority,
               request.workspaceId,
+              request.signal,
               (): Promise<ProviderResponse> =>
                 candidate.provider.generate({
                   ...baseRequest,
@@ -490,8 +507,9 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
     request: ProviderRequest,
     priority: Priority,
     workspaceId: string | null,
+    signal: AbortSignal | undefined,
   ): Promise<OpenedStream> {
-    return guarded(slot, prepared, priority, workspaceId, async () => {
+    return guarded(slot, prepared, priority, workspaceId, signal, async () => {
       const iterator = slot.provider.stream(request)[Symbol.asyncIterator]();
       try {
         return { iterator, first: await iterator.next() };
@@ -508,6 +526,7 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
       task: request.task,
       promptVersion: request.promptVersion,
       workspaceId: request.workspaceId,
+      ...(request.signal ? { signal: request.signal } : {}),
     };
     const prepared = await prepare(request.task, request.promptVersion, request.input, request.maxOutputTokens);
 
@@ -522,10 +541,11 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
       throw new LlmDisabled();
     }
 
-    const baseRequest = providerRequest(request.task, prepared, request.maxOutputTokens, request.priority);
+    const baseRequest = providerRequest(request.task, prepared, request.maxOutputTokens, request.priority, request.signal);
     const { result, slot } = await runWithFailover(
       request.priority,
-      (candidate) => openStream(candidate, prepared, baseRequest, request.priority, request.workspaceId),
+      (candidate) =>
+        openStream(candidate, prepared, baseRequest, request.priority, request.workspaceId, request.signal),
       base,
     );
 
@@ -542,11 +562,12 @@ export function createLlmGateway(deps: LlmGatewayDeps): LlmGateway {
         }
         completed = true;
       } catch (error) {
-        errorCode = error instanceof ProviderError ? error.kind : 'stream_error';
-        if (error instanceof ProviderError && isRetryableKind(error.kind)) {
+        const callerAborted = request.signal?.aborted === true;
+        errorCode = callerAborted ? 'aborted' : error instanceof ProviderError ? error.kind : 'stream_error';
+        if (!callerAborted && error instanceof ProviderError && isRetryableKind(error.kind)) {
           breakerFor(slot.provider).onFailure();
         }
-        throw error;
+        throw callerAborted ? new LlmAborted() : error;
       } finally {
         if (!completed) {
           await result.iterator.return?.().catch((error: unknown) => report('Failed to close llm stream', error));

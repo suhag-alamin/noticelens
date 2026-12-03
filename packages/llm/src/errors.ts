@@ -67,11 +67,20 @@ export class QuotaDeferred extends Error {
 
 export class LlmOutputInvalid extends Error {
   readonly task: string;
+  readonly truncated: boolean;
 
-  constructor(task: string, message: string) {
+  constructor(task: string, message: string, truncated = false) {
     super(message);
     this.name = 'LlmOutputInvalid';
     this.task = task;
+    this.truncated = truncated;
+  }
+}
+
+export class LlmAborted extends Error {
+  constructor() {
+    super('LLM call was aborted by the caller');
+    this.name = 'LlmAborted';
   }
 }
 

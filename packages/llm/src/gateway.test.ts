@@ -7,6 +7,7 @@ import { parseLlmConfig } from './config';
 import type { LlmConfigInput } from './config';
 import {
   CassetteMiss,
+  LlmAborted,
   LlmDisabled,
   LlmInputTooLarge,
   LlmInvalidRequest,
@@ -74,6 +75,13 @@ interface SetupOptions {
   quotaStore?: QuotaStore;
   prompts?: PromptRegistry;
 }
+
+const baseConfigInput = (): LlmConfigInput => ({
+  mode: 'fake',
+  enabled: true,
+  cassetteDir: 'unused',
+  providers: [{ name: 'gemini', apiKey: 'k', model: 'gem', limits }],
+});
 
 function setup(options: SetupOptions = {}) {
   const clock = { now: 1_000_000 };
@@ -408,7 +416,7 @@ describe('structured output', () => {
 describe('record and replay', () => {
   test('record mode writes a cassette that replay mode serves without calling a provider', async () => {
     const cassettes = createMemoryCassetteStore();
-    const recording = setup({ config: { mode: 'record' }, cassettes });
+    const recording = setup({ config: { mode: 'record', allowRecord: true }, cassettes });
     await recording.gateway.generate(request());
     expect(recording.primary.calls).toBe(1);
 
@@ -425,7 +433,7 @@ describe('record and replay', () => {
   });
 
   test('record mode bypasses the cache so every call is recorded', async () => {
-    const recording = setup({ config: { mode: 'record' } });
+    const recording = setup({ config: { mode: 'record', allowRecord: true } });
     await recording.gateway.generate(request());
     await recording.gateway.generate(request());
     expect(recording.primary.calls).toBe(2);
@@ -555,7 +563,7 @@ describe('stream lifecycle', () => {
     const { provider, state } = closableProvider(['a ', 'b ', 'c']);
     const cassettes = createMemoryCassetteStore();
     const { gateway, callLog } = setup({
-      config: { mode: 'record' },
+      config: { mode: 'record', allowRecord: true },
       providers: [provider as unknown as FakeProvider],
       cassettes,
     });
@@ -571,7 +579,7 @@ describe('stream lifecycle', () => {
   test('records a cassette only for a completed stream', async () => {
     const { provider } = closableProvider(['a ', 'b']);
     const cassettes = createMemoryCassetteStore();
-    const { gateway } = setup({ config: { mode: 'record' }, providers: [provider as unknown as FakeProvider], cassettes });
+    const { gateway } = setup({ config: { mode: 'record', allowRecord: true }, providers: [provider as unknown as FakeProvider], cassettes });
     const result = await open(gateway);
     await drain(result.chunks);
     const replaying = setup({ config: { mode: 'replay' }, cassettes });
@@ -585,5 +593,68 @@ describe('stream lifecycle', () => {
     const result = await open(gateway);
     await expect(drain(result.chunks)).rejects.toBeInstanceOf(ProviderError);
     expect(callLog.rows.at(-1)).toMatchObject({ status: 'error', errorCode: 'server' });
+  });
+});
+
+describe('truncated output', () => {
+  const truncatedProvider = () => {
+    const provider = new FakeProvider({ name: 'gemini', model: 'gem', fixtures: { 'tender.summarize': goodReply } });
+    provider.configure({ truncate: true });
+    return provider;
+  };
+
+  test('a truncated reply is repaired once, then fails with a truncated error code', async () => {
+    const provider = truncatedProvider();
+    const { gateway, callLog } = setup({ providers: [provider] });
+    const error = await gateway.generate(request()).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(LlmOutputInvalid);
+    expect((error as LlmOutputInvalid).truncated).toBe(true);
+    expect(provider.calls).toBe(2);
+    expect(callLog.rows.at(-1)).toMatchObject({ status: 'error', errorCode: 'truncated' });
+  });
+
+  test('a truncated first reply that is complete on the repair attempt succeeds', async () => {
+    const provider = truncatedProvider();
+    const original = provider.generate.bind(provider);
+    let calls = 0;
+    provider.generate = async (req) => {
+      calls += 1;
+      const response = await original(req);
+      return calls === 1 ? response : { text: response.text, tokensIn: response.tokensIn, tokensOut: response.tokensOut };
+    };
+    const { gateway } = setup({ providers: [provider] });
+    const result = await gateway.generate(request());
+    expect(result.data).toEqual({ title: 'Road works', score: 7 });
+  });
+});
+
+describe('caller abort', () => {
+  test('an already aborted signal throws LlmAborted without calling a provider or spending quota', async () => {
+    const { gateway, primary } = setup();
+    const controller = new AbortController();
+    controller.abort();
+    await expect(gateway.generate(request({ signal: controller.signal }))).rejects.toBeInstanceOf(LlmAborted);
+    expect(primary.calls).toBe(0);
+  });
+
+  test('an abort during a provider call is not retried and does not trip the breaker', async () => {
+    const controller = new AbortController();
+    const primary = new FakeProvider({ name: 'gemini', model: 'gem', fixtures: { 'tender.summarize': goodReply } });
+    primary.generate = async () => {
+      controller.abort();
+      throw new ProviderError('timeout', 'aborted', { provider: 'gemini' });
+    };
+    const fallback = new FakeProvider({ name: 'groq', model: 'grq', fixtures: { 'tender.summarize': goodReply } });
+    const { gateway, callLog } = setup({ providers: [primary, fallback] });
+    await expect(gateway.generate(request({ signal: controller.signal }))).rejects.toBeInstanceOf(LlmAborted);
+    expect(fallback.calls).toBe(0);
+    expect(callLog.rows.at(-1)).toMatchObject({ errorCode: 'aborted' });
+  });
+});
+
+describe('record mode guard', () => {
+  test('record mode is rejected unless explicitly allowed', () => {
+    expect(() => parseLlmConfig({ ...baseConfigInput(), mode: 'record' })).toThrow(/allowRecord/);
+    expect(() => parseLlmConfig({ ...baseConfigInput(), mode: 'record', allowRecord: true })).not.toThrow();
   });
 });

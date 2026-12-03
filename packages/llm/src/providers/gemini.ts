@@ -17,6 +17,7 @@ export interface GeminiRawResponse {
   text: string;
   tokensIn: number;
   tokensOut: number;
+  truncated?: boolean;
 }
 
 export interface GeminiTransport {
@@ -60,6 +61,7 @@ export function createGeminiTransport(apiKey: string): GeminiTransport {
         text: response.text ?? '',
         tokensIn: response.usageMetadata?.promptTokenCount ?? 0,
         tokensOut: response.usageMetadata?.candidatesTokenCount ?? 0,
+        ...(String(response.candidates?.[0]?.finishReason) === 'MAX_TOKENS' ? { truncated: true } : {}),
       };
     },
     async *stream(args) {

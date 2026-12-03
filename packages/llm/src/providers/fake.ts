@@ -8,6 +8,7 @@ export interface FakeBehavior {
   delayMs?: number;
   rateLimitedUntil?: number;
   retryAfterMs?: number;
+  truncate?: boolean;
 }
 
 export interface FakeProviderOptions {
@@ -80,6 +81,7 @@ export class FakeProvider implements Provider {
       text,
       tokensIn: Math.ceil((request.system.length + request.user.length) / CHARS_PER_TOKEN),
       tokensOut: Math.ceil(text.length / CHARS_PER_TOKEN),
+      ...(this.behavior.truncate ? { truncated: true } : {}),
     };
   }
 

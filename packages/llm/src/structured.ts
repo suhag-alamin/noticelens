@@ -26,16 +26,19 @@ export function parseStructured<T>(text: string, schema: z.ZodType<T>): ParseOut
   return { ok: false, reason };
 }
 
+export const TRUNCATED_REASON = 'The reply was cut off at the output token limit';
+
 export function buildRepairPrompt(reason: string): string {
   return [
     'Your previous reply did not match the required JSON schema.',
     `Problems: ${reason}`,
     'Reply again with only valid JSON that matches the schema. Do not add commentary.',
+    ...(reason === TRUNCATED_REASON ? ['Keep every field as short as possible so the reply fits.'] : []),
   ].join('\n');
 }
 
 export interface RepairDeps {
-  call: (repairPrompt: string | null) => Promise<{ text: string; tokensIn: number; tokensOut: number }>;
+  call: (repairPrompt: string | null) => Promise<{ text: string; tokensIn: number; tokensOut: number; truncated?: boolean }>;
 }
 
 export interface StructuredResult<T> {
@@ -52,11 +55,16 @@ export async function generateStructured<T>(
   deps: RepairDeps,
 ): Promise<StructuredResult<T>> {
   const first = await deps.call(null);
-  const parsed = parseStructured(first.text, schema);
+  const parsed: ParseOutcome<T> = first.truncated
+    ? { ok: false, reason: TRUNCATED_REASON }
+    : parseStructured(first.text, schema);
   if (parsed.ok) {
     return { data: parsed.data, text: first.text, tokensIn: first.tokensIn, tokensOut: first.tokensOut, repaired: false };
   }
   const second = await deps.call(buildRepairPrompt(parsed.reason));
+  if (second.truncated) {
+    throw new LlmOutputInvalid(task, `${TRUNCATED_REASON} after repair`, true);
+  }
   const reparsed = parseStructured(second.text, schema);
   if (!reparsed.ok) {
     throw new LlmOutputInvalid(task, `Output failed validation after repair: ${reparsed.reason}`);

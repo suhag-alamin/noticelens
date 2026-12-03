@@ -17,6 +17,7 @@ export interface GroqRawResponse {
   text: string;
   tokensIn: number;
   tokensOut: number;
+  truncated?: boolean;
 }
 
 export interface GroqTransport {
@@ -73,6 +74,7 @@ export function createGroqTransport(apiKey: string): GroqTransport {
         text: response.choices[0]?.message?.content ?? '',
         tokensIn: response.usage?.prompt_tokens ?? 0,
         tokensOut: response.usage?.completion_tokens ?? 0,
+        ...(response.choices[0]?.finish_reason === 'length' ? { truncated: true } : {}),
       };
     },
     async *stream(args) {

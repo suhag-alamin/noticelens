@@ -17,8 +17,10 @@ const providerConfigSchema = z.object({
   limits: limitsSchema,
 });
 
-export const llmConfigSchema = z.object({
+export const llmConfigSchema = z
+  .object({
   mode: z.enum(LLM_MODES),
+  allowRecord: z.boolean().default(false),
   enabled: z.boolean(),
   providers: z.array(providerConfigSchema).min(1),
   cassetteDir: z.string().min(1),
@@ -48,7 +50,11 @@ export const llmConfigSchema = z.object({
     })
     .default(DEFAULT_BREAKER_POLICY),
   cacheTtlSeconds: z.record(z.string(), z.number().int().positive().nullable()).default({}),
-});
+  })
+  .refine((config) => config.mode !== 'record' || config.allowRecord, {
+    message: 'LLM_MODE=record requires allowRecord, which must stay off in production',
+    path: ['mode'],
+  });
 
 export type LlmConfig = z.infer<typeof llmConfigSchema>;
 export type LlmConfigInput = z.input<typeof llmConfigSchema>;

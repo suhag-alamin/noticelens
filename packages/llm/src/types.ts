@@ -24,6 +24,7 @@ export interface GenerateRequest<T> {
   priority: Priority;
   workspaceId: string | null;
   cacheScope: CacheScope;
+  signal?: AbortSignal;
 }
 
 export interface StreamRequest {
@@ -33,6 +34,7 @@ export interface StreamRequest {
   maxOutputTokens: number;
   priority: Priority;
   workspaceId: string | null;
+  signal?: AbortSignal;
 }
 
 export interface GenerateResult<T> {
@@ -66,6 +68,7 @@ export interface ProviderResponse {
   text: string;
   tokensIn: number;
   tokensOut: number;
+  truncated?: boolean;
 }
 
 export interface Provider {

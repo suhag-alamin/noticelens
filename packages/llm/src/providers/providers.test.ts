@@ -44,6 +44,21 @@ describe('error helpers', () => {
   });
 });
 
+describe('truncation flag', () => {
+  test('is passed through from the transports', async () => {
+    const gemini = new GeminiProvider({
+      model: 'm',
+      transport: { generate: vi.fn().mockResolvedValue({ text: '{', tokensIn: 1, tokensOut: 1, truncated: true }), stream: vi.fn() },
+    });
+    const groq = new GroqProvider({
+      model: 'm',
+      transport: { generate: vi.fn().mockResolvedValue({ text: '{', tokensIn: 1, tokensOut: 1, truncated: true }), stream: vi.fn() },
+    });
+    expect((await gemini.generate(request)).truncated).toBe(true);
+    expect((await groq.generate(request)).truncated).toBe(true);
+  });
+});
+
 describe('GeminiProvider', () => {
   test('passes the request to the transport with the configured model', async () => {
     const transport: GeminiTransport = {

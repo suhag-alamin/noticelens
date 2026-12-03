@@ -13,6 +13,7 @@ export type { DeferrableJob } from './defer';
 export {
   CassetteMiss,
   LlmDisabled,
+  LlmAborted,
   LlmInputTooLarge,
   LlmInvalidRequest,
   LlmOutputInvalid,
