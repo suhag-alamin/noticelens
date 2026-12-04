@@ -16,6 +16,7 @@ export abstract class JobHandler<S extends z.ZodType<JobPayload> = z.ZodType<Job
   abstract readonly queue: QueueName;
   abstract readonly name: string;
   protected abstract readonly schema: S;
+  protected readonly schedulerJobs: boolean = false;
 
   constructor(private readonly runtime: JobRuntime) {}
 
@@ -52,7 +53,7 @@ export abstract class JobHandler<S extends z.ZodType<JobPayload> = z.ZodType<Job
     if (!keyed.success) {
       throw new UnrecoverableError('job payload must carry a valid jobKey');
     }
-    if (job.id !== keyed.data.jobKey) {
+    if (!this.schedulerJobs && job.id !== keyed.data.jobKey) {
       throw new UnrecoverableError('job id must equal payload jobKey');
     }
     const parsed = this.schema.safeParse(job.data);

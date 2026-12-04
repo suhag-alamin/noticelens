@@ -147,7 +147,7 @@ create table outbox (
   job_name text not null,
   job_key text not null unique,             -- deterministic, dedups enqueues
   payload jsonb not null,
-  status text not null default 'pending',   -- pending, sent
+  status text not null default 'pending',   -- pending, sent, dead
   available_at timestamptz not null default now(),
   attempts int not null default 0,
   created_at timestamptz not null default now(),
@@ -522,6 +522,9 @@ create index on audit_events (workspace_id, created_at desc);
 create index on llm_calls (workspace_id, created_at desc);
 create index on tenders (buyer_id);
 create index on ingest_failures (run_id);
+create unique index ingest_failures_open_unique on ingest_failures (publication_number, stage)
+  where resolved_at is null and publication_number is not null;
+create index ingest_failures_open_idx on ingest_failures (id desc) where resolved_at is null;
 
 -- ===================== RLS =====================
 do $$

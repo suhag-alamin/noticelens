@@ -6,3 +6,5 @@ export const WORKER_DB = Symbol('WORKER_DB');
 export const SUBSCRIPTION_SOURCE = Symbol('SUBSCRIPTION_SOURCE');
 export const WARM_EMBEDDINGS = Symbol('WARM_EMBEDDINGS');
 export const LLM_RUNTIME = Symbol('LLM_RUNTIME');
+export const TED_CLIENT = Symbol('TED_CLIENT');
+export const FETCH_WINDOW_SERVICE = Symbol('FETCH_WINDOW_SERVICE');

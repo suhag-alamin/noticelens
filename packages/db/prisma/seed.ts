@@ -9,7 +9,30 @@ const DEMO_USER_ID = 'demo_user';
 const DEMO_WORKSPACE_ID = '0195f3f0-0000-7000-8000-00000000d3a0';
 const DEMO_SLUG = 'demo';
 
-const envSchema = z.object({ DATABASE_URL_MIGRATOR: z.url() });
+const DEFAULT_INGEST_CPV = ['72', '48', '79', '71'];
+const csv = (field: string) =>
+  z
+    .string()
+    .optional()
+    .transform((value) => {
+      const items = value?.split(',').map((item) => item.trim()).filter(Boolean);
+      return items && items.length > 0 ? items : undefined;
+    })
+    .pipe(z.array(z.string().regex(field === 'cpv' ? /^\d{2,8}$/ : /^[A-Z]{2}$/, `invalid ${field} entry`)).optional());
+
+const envSchema = z.object({
+  DATABASE_URL_MIGRATOR: z.url(),
+  INGEST_SCOPE_CPV: csv('cpv'),
+  INGEST_SCOPE_COUNTRIES: csv('country'),
+});
+
+async function seedIngestSource(db: pg.Client, env: z.infer<typeof envSchema>): Promise<void> {
+  const cpv = env.INGEST_SCOPE_CPV;
+  const countries = env.INGEST_SCOPE_COUNTRIES;
+  const scope = { cpvPrefixes: cpv ?? DEFAULT_INGEST_CPV, countries: countries ?? [] };
+  const onConflict = cpv || countries ? 'do update set scope = excluded.scope' : 'do nothing';
+  await db.query(`insert into ingest_sources (code, scope) values ('ted', $1) on conflict (code) ${onConflict}`, [scope]);
+}
 
 async function seedPlans(db: pg.Client): Promise<void> {
   for (const plan of PLAN_SEEDS) {
@@ -154,6 +177,7 @@ async function main(): Promise<void> {
   await db.connect();
   try {
     await seedPlans(db);
+    await seedIngestSource(db, env);
     await seedDemoWorkspace(db);
     const created = await seedTenders(db);
     await db.query('refresh materialized view insights_weekly');

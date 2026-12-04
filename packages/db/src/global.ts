@@ -1,7 +1,7 @@
 import { createPrismaClient } from './client';
 import { runInWorkspace } from './tenant';
 import type { PrismaClient } from './generated/client';
-import type { TenantClient } from './tenant';
+import type { TenantClient, TenantTx } from './tenant';
 import { searchChunksByEmbedding } from './vector';
 import type { ChunkHit, ChunkSearchInput } from './vector';
 
@@ -37,8 +37,13 @@ export interface GlobalReadClient {
   close(): Promise<void>;
 }
 
+export interface TransactionOptions {
+  timeoutMs?: number;
+}
+
 export interface WorkerClient extends TenantClient {
   db: WorkerDelegates;
+  transaction<T>(fn: (tx: TenantTx) => Promise<T>, options?: TransactionOptions): Promise<T>;
 }
 
 export function createGlobalReadClient(connectionString: string): GlobalReadClient {
@@ -86,6 +91,8 @@ export function createWorkerClient(connectionString: string): WorkerClient {
       $executeRaw: prisma.$executeRaw.bind(prisma),
     },
     withWorkspace: (ctx, fn) => runInWorkspace(prisma, ctx, fn),
+    transaction: (fn, options) =>
+      prisma.$transaction(fn, options?.timeoutMs ? { timeout: options.timeoutMs } : undefined),
     close: () => prisma.$disconnect(),
   };
 }

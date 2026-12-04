@@ -8,24 +8,50 @@ export interface AdminOverviewDto {
   daily: { day: string; ingested: number; failed: number }[];
 }
 
+export type IngestRunStatus = 'pending' | 'running' | 'succeeded' | 'partial' | 'failed';
+
 export interface IngestRunDto {
   id: string;
-  startedAt: string;
+  kind: 'scheduled' | 'backfill';
+  status: IngestRunStatus;
+  windowFrom: string;
+  windowTo: string;
+  startedAt: string | null;
   finishedAt: string | null;
+  durationMs: number | null;
   fetched: number;
-  created: number;
-  updated: number;
+  createdNew: number;
+  versioned: number;
+  unchanged: number;
   failed: number;
-  status: 'success' | 'partial' | 'running' | 'failed';
+  error: string | null;
 }
 
 export interface IngestFailureDto {
   id: string;
-  publicationNumber: string;
-  stage: 'fetch' | 'translate' | 'embed' | 'summarize' | 'requirements';
+  runId: string | null;
+  publicationNumber: string | null;
+  stage: 'fetch' | 'normalize' | 'upsert' | 'translate' | 'embed' | 'summarize' | 'match';
   error: string;
   attempts: number;
+  deadLettered: boolean;
+  resolvedAt: string | null;
   at: string;
+}
+
+export interface IngestHealthDto {
+  enabled: boolean;
+  scope: { cpvPrefixes: string[]; countries: string[] };
+  lastSuccessAt: string | null;
+  lastRun: { status: IngestRunStatus; finishedAt: string | null } | null;
+  openFailures: number;
+  deadLettered: number;
+  nextRunAt: string;
+}
+
+export interface BackfillAcceptedDto {
+  jobKey: string;
+  days: number;
 }
 
 export interface AiUsageRowDto {

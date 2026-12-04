@@ -4,6 +4,16 @@ import { z } from 'zod';
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
 const DEFAULT_DRAIN_TIMEOUT_MS = 60_000;
 
+export const TED_API_HOSTS = ['api.ted.europa.eu'] as const;
+const DEFAULT_TED_API_URL = 'https://api.ted.europa.eu/v3/notices/search';
+const MAX_TED_RATE_PER_SEC = 10;
+const MAX_INITIAL_LOOKBACK_DAYS = 30;
+
+function isTedApiUrl(value: string): boolean {
+  const url = new URL(value);
+  return url.protocol === 'https:' && (TED_API_HOSTS as readonly string[]).includes(url.hostname);
+}
+
 const booleanFlag = z.enum(['true', 'false']).transform((value) => value === 'true');
 
 const envSchema = z
@@ -26,6 +36,10 @@ const envSchema = z
     EMBEDDINGS_WARM: booleanFlag.default(false),
     HF_LOCAL_ONLY: booleanFlag.default(false),
     EMBEDDING_REVISION: z.string().regex(/^[a-f0-9]{40}$/, 'must be a 40 character commit hash').optional(),
+    INGEST_ENABLED: booleanFlag.default(false),
+    TED_API_URL: z.url().refine(isTedApiUrl, 'must be an https URL on api.ted.europa.eu').default(DEFAULT_TED_API_URL),
+    TED_RATE_PER_SEC: z.coerce.number().positive().max(MAX_TED_RATE_PER_SEC).default(1),
+    INGEST_INITIAL_LOOKBACK_DAYS: z.coerce.number().int().min(1).max(MAX_INITIAL_LOOKBACK_DAYS).default(3),
     ...llmEnvShape,
   })
   .refine((env) => env.MAIL_TRANSPORT !== 'resend' || env.RESEND_API_KEY !== undefined, {
@@ -39,6 +53,9 @@ const envSchema = z
         path: ['HF_LOCAL_ONLY'],
         message: 'HF_LOCAL_ONLY must be true in production so the model is never downloaded at runtime',
       });
+    }
+    if (env.INGEST_ENABLED && !env.DATABASE_URL_WORKER) {
+      ctx.addIssue({ code: 'custom', path: ['DATABASE_URL_WORKER'], message: 'DATABASE_URL_WORKER is required when INGEST_ENABLED is true' });
     }
     if (!env.LLM_MODE) return;
     if (env.LLM_MODE === 'fake') {

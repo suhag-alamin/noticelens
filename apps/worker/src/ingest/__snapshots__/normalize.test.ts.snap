@@ -1,0 +1,990 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`recorded TED fixtures > normalizes 828128-2026 to a stable snapshot 1`] = `
+{
+  "hash": "84cc17f23b6e46f3382c0ceea5e5fa4b046211bb36d93fae7a570b3e0eccb1a0",
+  "notice": {
+    "buyer": {
+      "city": "Martigues cedex",
+      "country": "FR",
+      "name": "COMMUNE DE MARTIGUES",
+    },
+    "country": "FR",
+    "cpvCodes": [
+      "77231500",
+      "79311000",
+    ],
+    "currency": "EUR",
+    "deadlineAt": "2027-01-15T22:59:59.000Z",
+    "descriptionOriginal": "L'accord-cadre sera exécuté par l'émission de bons de commande. Les prestations sont réglées par des prix unitaires. Les montants estimatifs sont indicatifs et comprennent la totalité des périodes de reconduction. La Commune de Martigues s'étend sur une superficie de plus de 7 000 hectares. La municipalité, soucieuse du cadre de vie de ses habitants, souhaite veiller à la préservation de la biodiversité et instaurer un plan de gestion diversifié de ses espaces. C'est dans cette vision des espaces communaux que la Commune de Martigues désire avoir un suivi de son patrimoine arboré. Le présent Marché a pour objet la réalisation de suivi, d'expertise et de contrôle de l'état physiologique et mécanique de l'arbre, dans le but de préserver, d'assurer la santé et la sécurité de l'arbre sur la commune de Martigues",
+    "documentUrls": [
+      "https://www.marches-publics.info/mpiaws/index.cfm?fuseaction=dematEnt.login&type=DCE&IDM=1899461",
+    ],
+    "estimatedValueCents": 20000000,
+    "lots": [
+      {
+        "currency": "EUR",
+        "description": "L'accord-cadre sera exécuté par l'émission de bons de commande. Les prestations sont réglées par des prix unitaires. Les montants estimatifs sont indicatifs et comprennent la totalité des périodes de reconduction. La Commune de Martigues s'étend sur une superficie de plus de 7 000 hectares. La municipalité, soucieuse du cadre de vie de ses habitants, souhaite veiller à la préservation de la biodiversité et instaurer un plan de gestion diversifié de ses espaces. C'est dans cette vision des espaces communaux que la Commune de Martigues désire avoir un suivi de son patrimoine arboré. Le présent Marché a pour objet la réalisation de suivi, d'expertise et de contrôle de l'état physiologique et mécanique de l'arbre, dans le but de préserver, d'assurer la santé et la sécurité de l'arbre sur la commune de Martigues",
+        "id": "LOT-0000",
+        "title": "COMMUNE DE MARTIGUE - EXPERTISE DU PATRIMOINE ARBORÉ relance suite à la déclaration d'infructuosité de la consultation 26S001 Patrimoine arboré",
+        "valueCents": 20000000,
+      },
+    ],
+    "noticeType": "cn-standard",
+    "nutsCodes": [
+      "FRL04",
+    ],
+    "originalLanguage": "fr",
+    "procedureType": "open",
+    "publicationNumber": "828128-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828128-2026",
+    "titleOriginal": "COMMUNE DE MARTIGUE - EXPERTISE DU PATRIMOINE ARBORÉ relance suite à la déclaration d'infructuosité de la consultation 26S001 Patrimoine arboré",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828132-2026 to a stable snapshot 1`] = `
+{
+  "hash": "84346195788b1b54d4bced84b58115558c4f6a9be5fa305cd9c78efa75cf56bf",
+  "notice": {
+    "buyer": {
+      "city": "Rostock",
+      "country": "DE",
+      "name": "Staatliches Bau- und Liegenschaftsamt Rostock",
+    },
+    "country": "DE",
+    "cpvCodes": [
+      "79713000",
+    ],
+    "currency": null,
+    "deadlineAt": null,
+    "descriptionOriginal": "Für zwei getrennte 4-geschossige Neubauten mit jeweils 2.295 qm (Verwaltungsgebäude) und 10.969 qm (Bibliothek) Nutzfläche sowie drei getrennte 2-geschossige denkmalgeschützte Bestandsgebäude mit Steildach mit jeweils 228 qm (Arrestgebäude), 1.004 qm (Exerzierhalle) und 72 qm (Latrine) Nutzfläche werden Leistungen der Baustellenbewachung und Baustellenlogistik ausgeschrieben.",
+    "documentUrls": [],
+    "estimatedValueCents": null,
+    "lots": [
+      {
+        "currency": null,
+        "description": "Für zwei getrennte 4-geschossige Neubauten mit jeweils 2.295 qm (Verwaltungsgebäude) und 10.969 qm (Bibliothek) Nutzfläche sowie drei getrennte 2-geschossige denkmalgeschützte Bestandsgebäude mit Steildach mit jeweils 228 qm (Arrestgebäude), 1.004 qm (Exerzierhalle) und 72 qm (Latrine) Nutzfläche werden Leistungen der Baustellenbewachung und Baustellenlogistik ausgeschrieben.",
+        "id": "LOT-0000",
+        "title": "Baustellenbewachung und Baustellenlogistik",
+        "valueCents": null,
+      },
+    ],
+    "noticeType": "can-standard",
+    "nutsCodes": [
+      "DE803",
+    ],
+    "originalLanguage": "de",
+    "procedureType": "open",
+    "publicationNumber": "828132-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828132-2026",
+    "titleOriginal": "Baustellenbewachung und Baustellenlogistik",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828134-2026 to a stable snapshot 1`] = `
+{
+  "hash": "55c6802e5f4035005ab92734590232355e36f8f569750b9343898f074a60865c",
+  "notice": {
+    "buyer": {
+      "city": "Praha",
+      "country": "CZ",
+      "name": "Technologie hlavního města Prahy, a.s.",
+    },
+    "country": "CZ",
+    "cpvCodes": [
+      "31200000",
+      "31500000",
+      "31520000",
+      "31532000",
+      "31600000",
+      "32573000",
+      "34900000",
+      "34928500",
+      "34928510",
+      "34942100",
+      "34993000",
+      "39254100",
+      "44210000",
+      "44212250",
+      "45311000",
+      "50232110",
+      "50530000",
+      "50532400",
+      "51100000",
+      "51300000",
+      "51500000",
+      "71245000",
+      "71320000",
+      "79990000",
+    ],
+    "currency": "CZK",
+    "deadlineAt": null,
+    "descriptionOriginal": "Předmětem veřejných zakázek zadávaných v DNS budou dodávky dle jednotlivých kategorií. • Kategorie 1 – Ocelové konstrukce zařízení veřejného osvětlení – kulaté, kuželové a ohraněné stožáry; • Kategorie 2 – Atypické konstrukce zařízení veřejného osvětlení; • Kategorie 3 – Svítidla; • Kategorie 4 – Veřejné a věžní hodiny; • Kategorie 5 – Program historizujících konstrukcí a svítidel zařízení veřejného osvětlení včetně repase historických svítidel.",
+    "documentUrls": [],
+    "estimatedValueCents": 54500000000,
+    "lots": [
+      {
+        "currency": "CZK",
+        "description": "Předmětem Veřejné zakázky je dodávka LED svítidel včetně montážních materiálu a prací za účelem realizace projektu Poncarova a Radlická.",
+        "id": "LOT-0001",
+        "title": "Dodávka LED svítidel včetně montáže XXXII (Poncarova, Radlická)",
+        "valueCents": 108000000,
+      },
+      {
+        "currency": null,
+        "description": "Předmětem Veřejné zakázky je dodávka LED svítidel včetně montážních materiálu a prací za účelem realizace projektu Jeremiášova.",
+        "id": "LOT-0002",
+        "title": "Dodávka LED svítidel včetně montáže XXXIII (Jeremiášova)",
+        "valueCents": 179000000,
+      },
+    ],
+    "noticeType": "can-standard",
+    "nutsCodes": [
+      "CZ010",
+    ],
+    "originalLanguage": "cs",
+    "procedureType": "oth-single",
+    "publicationNumber": "828134-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828134-2026",
+    "titleOriginal": "Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828145-2026 to a stable snapshot 1`] = `
+{
+  "hash": "de2d0779de16afb637f55a7e9f982a666aba22b0840a8868b5307c986f892d02",
+  "notice": {
+    "buyer": {
+      "city": "Zoetermeer",
+      "country": "NL",
+      "name": "Dienst Wegverkeer (RDW)",
+    },
+    "country": "NL",
+    "cpvCodes": [
+      "45261210",
+      "45261910",
+      "45261920",
+      "50000000",
+      "71631000",
+    ],
+    "currency": "EUR",
+    "deadlineAt": null,
+    "descriptionOriginal": "RDW is opzoek naar één Opdrachtnemer voor de uitvoering van de nieuwe Raamovereenkomst waarbij werkzaamheden gelijk blijven aan de huidige situatie. De inspecties en keuringen worden planmatig uitgevoerd op basis van een frequentie (afhankelijk van te beoordelen element). Bevindingen worden geactualiseerd in het meer jaren onderhoudsplan (MJOP). Hierbij dient Opdrachtgever zoveel mogelijk te worden ontzorgd, met daarbij de volgende uitgangspunten en voorwaarden: • Een opdrachtnemer die een ‘partner’ is voor de RDW, die uiteraard het juiste kan leveren, plaatsen, het onderhoud en reparaties kan uitvoeren en die toegevoegde waarde biedt; • Garandeert en feitelijk in staat is de werkzaamheden uit te voeren en ook uit zal voeren; • Een overeenkomst gebaseerd op afspraken; • Een transparante opstelling inzake open begrotingen en financiële informatie, inzicht te bieden in de kosten; • Gedurende de overeenkomst wil de RDW kunnen vertrouwen op deskundigheid en expertise van de opdrachtnemer.",
+    "documentUrls": [],
+    "estimatedValueCents": 53500000,
+    "lots": [
+      {
+        "currency": "EUR",
+        "description": "RDW is opzoek naar één Opdrachtnemer voor de uitvoering van de nieuwe Raamovereenkomst waarbij werkzaamheden gelijk blijven aan de huidige situatie. De inspecties en keuringen worden planmatig uitgevoerd op basis van een frequentie (afhankelijk van te beoordelen element). Bevindingen worden geactualiseerd in het meer jaren onderhoudsplan (MJOP). Hierbij dient Opdrachtgever zoveel mogelijk te worden ontzorgd, met daarbij de volgende uitgangspunten en voorwaarden: • Een opdrachtnemer die een ‘partner’ is voor de RDW, die uiteraard het juiste kan leveren, plaatsen, het onderhoud en reparaties kan uitvoeren en die toegevoegde waarde biedt; • Garandeert en feitelijk in staat is de werkzaamheden uit te voeren en ook uit zal voeren; • Een overeenkomst gebaseerd op afspraken; • Een transparante opstelling inzake open begrotingen en financiële informatie, inzicht te bieden in de kosten; • Gedurende de overeenkomst wil de RDW kunnen vertrouwen op deskundigheid en expertise van de opdrachtnemer.",
+        "id": "LOT-0000",
+        "title": "Dakonderhoud en dakvalbeveiliging",
+        "valueCents": 53500000,
+      },
+    ],
+    "noticeType": "can-standard",
+    "nutsCodes": [],
+    "originalLanguage": "nl",
+    "procedureType": "open",
+    "publicationNumber": "828145-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828145-2026",
+    "titleOriginal": "Dakonderhoud en dakvalbeveiliging",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828152-2026 to a stable snapshot 1`] = `
+{
+  "hash": "440df1ae481bc090b8945770d73c4c6ce2f0da7fe2889f3614db9eec0477d901",
+  "notice": {
+    "buyer": {
+      "city": "гр. Пазарджик",
+      "country": "BG",
+      "name": "ОБЛАСТНО ПЪТНО УПРАВЛЕНИЕ - ПАЗАРДЖИК",
+    },
+    "country": "BG",
+    "cpvCodes": [
+      "72411000",
+    ],
+    "currency": "EUR",
+    "deadlineAt": null,
+    "descriptionOriginal": "Предметът на обществената поръчка е: „Предоставяне на достъп до интернет на школа за квалификация и преквалификация на кадрите от АПИ – База Юндола към ОПУ-Пазарджик“. Обект на настоящата обществена поръчка е „услуга“ по смисъла на чл. 3, ал. 1, т. 3 от ЗОП. Обектът на поръчката съгласно Общия терминологичен речник /CPV/ e с код 72411000 - Доставчици на интернет услуги (ISP). Обществената поръчка се провежда на основание чл. 18, ал. 1, т. 1, във връзка с чл. 20, ал. 1, т. 1, б „б" от Закона за обществените поръчки (ЗОП). Възложителят обявява настоящата процедура за възлагане на обществена поръчка на основание чл. 73, ал. 1 от ЗОП. За нерегламентираните в настоящата документация за обществената поръчка условия по провеждането на процедурата се прилагат разпоредбите на ЗОП и Правилника за прилагането му, както и приложимите национални и международни нормативни актове, с оглед предмета на поръчката. Изпълнението на обществената поръчка се финансира от бюджета на Агенция „Пътна инфраструктура“.   ИЗИСКВАНИЯ КЪМ ИЗПЪЛНЕНИЕТО:  1. Изграждане на оптична свързаност, отговаряща на следните параметри:  - Скорост на Download/Upload  - до 300Mb/s / 300Mb/s;  - Възможности за повишаване на описаните параметри;  - Висока надеждност и достъпност на Интернет услугата;  - Наличност на услугата на месечна база - 99,5%;  - Достъпът до Интернет да бъде неограничен по трафик.  2. Изпълнителят трябва да извърши следните дейности:  2.1.Осигуряване на надеждна интернет връзка на цялата територия на ШКПК – база Юндола, а именно:  - приземен етаж - барче и тенис зала;  - партерен етаж - лекционна зала, зала за хранене, телевизионна зала, офис-управител, две служебни стаи;  - 1-ви етаж - четири стаи и два апартамента;  - 2-ри етаж - четири стаи и три апартамента;  - 3-ти етаж -  четири стаи и три апартамента;  - видеонаблюдение на 4 бр. камери (в реално време). 2.2. Предоставяне на следното ниво на достъп: Скорост на Download  /  Upload  - до   300Mb/s   /   300Mb/s  - Осигуряване на не по-малко от 5 реални статични IP адреса.  - Безплатно предоставяне на крайно устройство при клиента /рутер с WiFi/.  - Изисквания към поддръжката и гарантирани параметри на услугата 2.3. Изпълнителят осигурява поддръжка за времето на предоставяне на услугата със следните минимални параметри:  - Изпълнителят трябва да осигури техническо обслужване в обекта.  - Изпълнителят трябва да осигури управлението и поддръжката на интернет достъпа в режим на работа 24 часа в денонощието, 7 дни в седмицата - бърза и сигурна оптична свързаност, която да отговори на натовареността и непрекъсваемостта на работните процеси.  - Срок за първоначална инсталация и стартиране на услугата – до 5 /пет/ работни дни, считано от датата на сключване на договора.  - В рамките на 4 часа от подаване на сигнал за проблем с Интернет достъпа, проблемът да се диагностицира и да започне отстраняването му.  - Изпълнителят да гарантира максимално време за отстраняване на технически проблеми в мрежата в рамките на 36 часа от подаване на сигнала. В случай, че поради независещи от Изпълнителя причини, този срок не може да бъде спазен, Изпълнителят посочва причината и дава прогнозен срок за отстраняване.  - Изпълнителят следва да уведомява Възложителя за предстоящите технически профилактики 24 (двадесет и четири) часа преди провеждането им.  - Да осигури контактно лице за техническа поддръжка и за подпомагане разрешаването на възникнали технически проблеми, свързани с изпълнението на договора.  - Да гарантира опазване тайната на съобщенията и защитата на личните данни.",
+    "documentUrls": [],
+    "estimatedValueCents": 204517,
+    "lots": [
+      {
+        "currency": "EUR",
+        "description": "Предметът на обществената поръчка е: „Предоставяне на достъп до интернет на школа за квалификация и преквалификация на кадрите от АПИ – База Юндола към ОПУ-Пазарджик“. Обект на настоящата обществена поръчка е „услуга“ по смисъла на чл. 3, ал. 1, т. 3 от ЗОП. Обектът на поръчката съгласно Общия терминологичен речник /CPV/ e с код 72411000 - Доставчици на интернет услуги (ISP). Обществената поръчка се провежда на основание чл. 18, ал. 1, т. 1, във връзка с чл. 20, ал. 1, т. 1, б „б" от Закона за обществените поръчки (ЗОП). Възложителят обявява настоящата процедура за възлагане на обществена поръчка на основание чл. 73, ал. 1 от ЗОП. За нерегламентираните в настоящата документация за обществената поръчка условия по провеждането на процедурата се прилагат разпоредбите на ЗОП и Правилника за прилагането му, както и приложимите национални и международни нормативни актове, с оглед предмета на поръчката. Изпълнението на обществената поръчка се финансира от бюджета на Агенция „Пътна инфраструктура“.   ИЗИСКВАНИЯ КЪМ ИЗПЪЛНЕНИЕТО:  1. Изграждане на оптична свързаност, отговаряща на следните параметри:  - Скорост на Download/Upload  - до 300Mb/s / 300Mb/s;  - Възможности за повишаване на описаните параметри;  - Висока надеждност и достъпност на Интернет услугата;  - Наличност на услугата на месечна база - 99,5%;  - Достъпът до Интернет да бъде неограничен по трафик.  2. Изпълнителят трябва да извърши следните дейности:  2.1.Осигуряване на надеждна интернет връзка на цялата територия на ШКПК – база Юндола, а именно:  - приземен етаж - барче и тенис зала;  - партерен етаж - лекционна зала, зала за хранене, телевизионна зала, офис-управител, две служебни стаи;  - 1-ви етаж - четири стаи и два апартамента;  - 2-ри етаж - четири стаи и три апартамента;  - 3-ти етаж -  четири стаи и три апартамента;  - видеонаблюдение на 4 бр. камери (в реално време). 2.2. Предоставяне на следното ниво на достъп: Скорост на Download  /  Upload  - до   300Mb/s   /   300Mb/s  - Осигуряване на не по-малко от 5 реални статични IP адреса.  - Безплатно предоставяне на крайно устройство при клиента /рутер с WiFi/.  - Изисквания към поддръжката и гарантирани параметри на услугата 2.3. Изпълнителят осигурява поддръжка за времето на предоставяне на услугата със следните минимални параметри:  - Изпълнителят трябва да осигури техническо обслужване в обекта.  - Изпълнителят трябва да осигури управлението и поддръжката на интернет достъпа в режим на работа 24 часа в денонощието, 7 дни в седмицата - бърза и сигурна оптична свързаност, която да отговори на натовареността и непрекъсваемостта на работните процеси.  - Срок за първоначална инсталация и стартиране на услугата – до 5 /пет/ работни дни, считано от датата на сключване на договора.  - В рамките на 4 часа от подаване на сигнал за проблем с Интернет достъпа, проблемът да се диагностицира и да започне отстраняването му.  - Изпълнителят да гарантира максимално време за отстраняване на технически проблеми в мрежата в рамките на 36 часа от подаване на сигнала. В случай, че поради независещи от Изпълнителя причини, този срок не може да бъде спазен, Изпълнителят посочва причината и дава прогнозен срок за отстраняване.  - Изпълнителят следва да уведомява Възложителя за предстоящите технически профилактики 24 (двадесет и четири) часа преди провеждането им.  - Да осигури контактно лице за техническа поддръжка и за подпомагане разрешаването на възникнали технически проблеми, свързани с изпълнението на договора.  - Да гарантира опазване тайната на съобщенията и защитата на личните данни.",
+        "id": "LOT-0001",
+        "title": "„Предоставяне на достъп до интернет на школа за квалификация и преквалификация на кадрите от АПИ – База Юндола към ОПУ-Пазарджик“.",
+        "valueCents": 204517,
+      },
+    ],
+    "noticeType": "can-standard",
+    "nutsCodes": [
+      "BG423",
+    ],
+    "originalLanguage": "bg",
+    "procedureType": "open",
+    "publicationNumber": "828152-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828152-2026",
+    "titleOriginal": "„Предоставяне на достъп до интернет на школа за квалификация и преквалификация на кадрите от АПИ – База Юндола към ОПУ-Пазарджик“.",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828153-2026 to a stable snapshot 1`] = `
+{
+  "hash": "3a1b806718391bcc1c0b6837bd5da82afc0171fa7afceb9a16e5d3d2c4f7edcd",
+  "notice": {
+    "buyer": {
+      "city": "Lesznowola",
+      "country": "PL",
+      "name": "Gmina Lesznowola",
+    },
+    "country": "PL",
+    "cpvCodes": [
+      "45111200",
+      "45200000",
+      "45214100",
+      "45223500",
+      "45233253",
+      "45262000",
+      "45300000",
+      "45330000",
+      "45343000",
+      "45400000",
+      "71000000",
+      "71200000",
+      "71223000",
+      "71400000",
+    ],
+    "currency": null,
+    "deadlineAt": "2026-12-17T22:59:59.000Z",
+    "descriptionOriginal": "Przedmiotem zamówienia jest realizacja budynku przedszkola gminnego w technologii modułowej stalowej wraz z infrastrukturą towarzysząca to jest: przyłączami wod-kan, elektrycznymi, teletechnicznymi, placem zabaw przedszkola, terenem zielonym ogólnodostępnym, drogami wewnętrznymi, zielenią wraz z kompletną dokumentacją powykonawczą. W trybie „zaprojektuj i buduj” po stronie Wykonawcy jest także uzyskanie pozwolenia na budowę oraz decyzji na użytkowanie obiektu. Przedmiotem zamówienia jest także projekt garażu poziemnego z funkcją Miejsca Doraźnego Schronienia oraz uzyskanie decyzji pozwolenia na budowę obiektu. Powierzchnia opracowania : 12679 m2 Powierzchnia działki 12679 m2 Powierzchnia zabudowy 2156 m2 Zakres prac szczegółowo określony jest w Programie funkcjonalno - Użytkowym oraz SWZ. Zamawiający przewiduje możliwość udzielenia zamówień polegających na powtórzeniu podobnych robót budowlanych, o których mowa w art. 214 ust. 1 pkt 7 ustawy Pzp tj. w okresie 3 lat od dnia udzielenia zamówienia podstawowego, dotychczasowemu Wykonawcy, zamówień polegających na powtórzeniu podobnych robót budowlanych o wartości nie większej niż: 2 256 571,36zł. netto. Przedmiotowe zamówienia zostały przewidziane w ogłoszeniu o zamówieniu dla zamówienia podstawowego i będą zgodne z jego przedmiotem, całkowita wartość tych zamówień została uwzględniona przy obliczeniu jego wartości, a zamówienia będą polegać w szczególności na: robotach budowlanych, robotach ziemnych, konstrukcyjnych, wykończeniowych, instalacyjnych, dostawie wyposażenia, zagospodarowaniu terenu.",
+    "documentUrls": [
+      "https://ezamowienia.gov.pl/",
+    ],
+    "estimatedValueCents": null,
+    "lots": [
+      {
+        "currency": null,
+        "description": "Przedmiotem zamówienia jest realizacja budynku przedszkola gminnego w technologii modułowej stalowej wraz z infrastrukturą towarzysząca to jest: przyłączami wod-kan, elektrycznymi, teletechnicznymi, placem zabaw przedszkola, terenem zielonym ogólnodostępnym, drogami wewnętrznymi, zielenią wraz z kompletną dokumentacją powykonawczą. W trybie „zaprojektuj i buduj” po stronie Wykonawcy jest także uzyskanie pozwolenia na budowę oraz decyzji na użytkowanie obiektu. Przedmiotem zamówienia jest także projekt garażu poziemnego z funkcją Miejsca Doraźnego Schronienia oraz uzyskanie decyzji pozwolenia na budowę obiektu. Powierzchnia opracowania : 12679 m2 Powierzchnia działki 12679 m2 Powierzchnia zabudowy 2156 m2 Zakres prac szczegółowo określony jest w Programie funkcjonalno - Użytkowym oraz SWZ",
+        "id": "LOT-0001",
+        "title": "Projekt i budowa Przedszkola Gminnego w Zamieniu wraz z salą Gminnego Ośrodka Kultury oraz infrastrukturą towarzyszącą",
+        "valueCents": null,
+      },
+    ],
+    "noticeType": "cn-standard",
+    "nutsCodes": [
+      "PL913",
+    ],
+    "originalLanguage": "pl",
+    "procedureType": "open",
+    "publicationNumber": "828153-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828153-2026",
+    "titleOriginal": "Projekt i budowa Przedszkola Gminnego w Zamieniu wraz z salą Gminnego Ośrodka Kultury oraz infrastrukturą towarzyszącą",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828154-2026 to a stable snapshot 1`] = `
+{
+  "hash": "56581d94d7c88dc2dccee0fa1559fea8c6ae5ade501de301f946254195c5da1b",
+  "notice": {
+    "buyer": {
+      "city": "Poitiers",
+      "country": "FR",
+      "name": "Département de la vienne",
+    },
+    "country": "FR",
+    "cpvCodes": [
+      "79710000",
+      "79711000",
+      "79713000",
+      "79714000",
+    ],
+    "currency": null,
+    "deadlineAt": null,
+    "descriptionOriginal": "GARDIENNAGE ET TELESURVEILLANCE D'UN ENSEMBLE DE SITES DEPARTEMENTAUX",
+    "documentUrls": [],
+    "estimatedValueCents": null,
+    "lots": [
+      {
+        "currency": null,
+        "description": "Prestation de gardiennage de sites départementaux",
+        "id": "LOT-0001",
+        "title": "GARDIENNAGE",
+        "valueCents": null,
+      },
+      {
+        "currency": null,
+        "description": "Télésurveillance d'un ensemble de sites départementaux",
+        "id": "LOT-0002",
+        "title": "TELESURVEILLANCE",
+        "valueCents": null,
+      },
+    ],
+    "noticeType": "can-social",
+    "nutsCodes": [
+      "FRI34",
+    ],
+    "originalLanguage": "fr",
+    "procedureType": "open",
+    "publicationNumber": "828154-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828154-2026",
+    "titleOriginal": "GARDIENNAGE ET TELESURVEILLANCE D'UN ENSEMBLE DE SITES DEPARTEMENTAUX",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828155-2026 to a stable snapshot 1`] = `
+{
+  "hash": "d087a225f85024944baf3b97c05fb16312cc292f8750ce7f5c490dafdcd85008",
+  "notice": {
+    "buyer": {
+      "city": "Cagliari",
+      "country": "IT",
+      "name": "Direzione Regionale Sardegna - Agenzia del Demanio",
+    },
+    "country": "IT",
+    "cpvCodes": [
+      "71221000",
+    ],
+    "currency": "EUR",
+    "deadlineAt": null,
+    "descriptionOriginal": "NUD0018, NServizio professionale di redazione del progetto di fattibilità tecnica ed economica e del progetto esecutivo. CUP: E61G23000040001 CIG: 980516996C. Determina di modifica del contratto d’appalto prot. n. 2024/16568 del 20/12/2024",
+    "documentUrls": [],
+    "estimatedValueCents": 2269888,
+    "lots": [
+      {
+        "currency": "EUR",
+        "description": "NUD0018, Nuoro, via Lamarmora, ex Palazzo Uffici Finanziari – Intervento di restauro e adeguamento funzionale. Servizio professionale di redazione del progetto di fattibilità tecnica ed economica e del progetto esecutivo. CUP: E61G23000040001 CIG: 980516996C. Determina di modifica del contratto d’appalto prot. n. 2024/16568 del 20/12/2024",
+        "id": "LOT-0001",
+        "title": "NUD0018, Nuoro, via Lamarmora, ex Palazzo Uffici Finanziari – Intervento di restauro e adeguamento funzionale. Progettazione",
+        "valueCents": 2269888,
+      },
+    ],
+    "noticeType": "cn-standard",
+    "nutsCodes": [
+      "ITG2E",
+    ],
+    "originalLanguage": "it",
+    "procedureType": null,
+    "publicationNumber": "828155-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828155-2026",
+    "titleOriginal": "uoro, via Lamarmora, ex Palazzo Uffici Finanziari – Intervento di restauro e adeguamento funzionale. Porgettazione",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828156-2026 to a stable snapshot 1`] = `
+{
+  "hash": "c30c3f6218ca6140ee6a0a8ada3cd04f95930efc5f59fd160e5bd65507cf3b41",
+  "notice": {
+    "buyer": {
+      "city": "Coimbra",
+      "country": "PT",
+      "name": "Metro Mondego, S. A.",
+    },
+    "country": "PT",
+    "cpvCodes": [
+      "71540000",
+    ],
+    "currency": null,
+    "deadlineAt": null,
+    "descriptionOriginal": "Prestação de serviços com o objeto de assegurar os serviços necessários de gestão, assessoria, fiscalização e coordenação de todas as atividades relativas com a Empreitada Geral e Complementar de Construção do Parque de Material e Oficinas do Sistema de Mobilidade do Mondego e da Empreitada de Execução dos Postos de Transformação.",
+    "documentUrls": [],
+    "estimatedValueCents": null,
+    "lots": [
+      {
+        "currency": null,
+        "description": "Prestação de serviços com o objeto de assegurar os serviços necessários de gestão, assessoria, fiscalização e coordenação de todas as atividades relativas com a Empreitada Geral e Complementar de Construção do Parque de Material e Oficinas do Sistema de Mobilidade do Mondego e da Empreitada de Execução dos Postos de Transformação.",
+        "id": "LOT-0000",
+        "title": "Aquisição de Serviços de Assessoria, Fiscalização e Coordenação de Segurança em Obra das Empreitadas de Construção do Parque de Material e Oficinas e Instalação dos Postos de Transformação do Sistema",
+        "valueCents": null,
+      },
+    ],
+    "noticeType": "can-modif",
+    "nutsCodes": [
+      "PT192",
+    ],
+    "originalLanguage": "pt",
+    "procedureType": null,
+    "publicationNumber": "828156-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828156-2026",
+    "titleOriginal": "Aquisição de Serviços de Assessoria, Fiscalização e Coordenação de Segurança em Obra das Empreitadas de Construção do Parque de Material e Oficinas e Instalação dos Postos de Transformação do Sistema",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828162-2026 to a stable snapshot 1`] = `
+{
+  "hash": "f78aaa972f867afda0ca1d993c6db5db9b0fc40fc09918198ce27d4b549093d3",
+  "notice": {
+    "buyer": {
+      "city": "Zagreb",
+      "country": "HR",
+      "name": "HRVATSKI ZAVOD ZA MIROVINSKO OSIGURANJE",
+    },
+    "country": "HR",
+    "cpvCodes": [
+      "72261000",
+    ],
+    "currency": "EUR",
+    "deadlineAt": null,
+    "descriptionOriginal": "Predmet nabave je Usluga razvoja servisa za podršku poslovanju HZMO-a, sukladno tehničkoj specifikaciji i troškovniku ove Dokumentacije o nabavi.",
+    "documentUrls": [],
+    "estimatedValueCents": 52000000,
+    "lots": [
+      {
+        "currency": "EUR",
+        "description": "Predmet nabave je Usluga razvoja servisa za podršku poslovanju HZMO-a, sukladno tehničkoj specifikaciji i troškovniku ove Dokumentacije o nabavi.",
+        "id": "LOT-0000",
+        "title": "Usluga razvoja servisa za podršku poslovanju HZMO-a",
+        "valueCents": 52000000,
+      },
+    ],
+    "noticeType": "can-standard",
+    "nutsCodes": [
+      "HR050",
+    ],
+    "originalLanguage": "hr",
+    "procedureType": "open",
+    "publicationNumber": "828162-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828162-2026",
+    "titleOriginal": "Usluga razvoja servisa za podršku poslovanju HZMO-a",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828174-2026 to a stable snapshot 1`] = `
+{
+  "hash": "5860cb4a20ab7fe9362798c7030c592f27ab8aa3636ff1093f0b69cde9573292",
+  "notice": {
+    "buyer": {
+      "city": "Bratislava - mestská časť Staré Mesto",
+      "country": "SK",
+      "name": "Národné centrum zdravotníckych informácií",
+    },
+    "country": "SK",
+    "cpvCodes": [
+      "30125100",
+      "30200000",
+      "32400000",
+      "32500000",
+      "32522000",
+      "32570000",
+      "48000000",
+      "50310000",
+      "50312600",
+      "51000000",
+      "51600000",
+      "60000000",
+      "66114000",
+      "72000000",
+      "72100000",
+      "72200000",
+      "72227000",
+      "72400000",
+      "72500000",
+      "72600000",
+      "80510000",
+    ],
+    "currency": "EUR",
+    "deadlineAt": null,
+    "descriptionOriginal": "Predmetom zákaziek zadávaných v dynamickom nákupnom systéme (ďalej ako „DNS“) je najmä dodávka vybraného IKT zariadení a príslušenstva, ktoré sú bežne dostupné na trhu a ktoré sú zaradené podľa spoločného slovníka obstarávania (ďalej ako „CPV“) najmä v rozsahu 301 - Tonerové náplne 302 - Počítačové zariadenia a spotrebný materiál 322 – Komunikačné zariadenia 324 – Siete 325 – Telekomunikačné zariadenia a spotrebný materiál 480 - Softvérové balíky a informačné systémy 503 - Údržba a opravy zariadení informačných technológií 510 - Inštalačné služby (okrem softvéru) 516 - Inštalácia počítačov a kancelárskeho vybavenia 600 - Dopravné služby (bez prepravy odpadu) 661 - Finančný lízing IT zariadení 720 - IT služby: poradenstvo, vývoj softvéru, internet a podpora 721 - Konzultačné služby v oblasti počítačov 722 - Služby programovania a poradenstva v oblasti softvéru 724 - Služby spracovania údajov 725 – Služby súvisiace s počítačmi 726 – Počítačové podporné služby a poradenstvo 805 - IT školenia Bližšie informácie sú uvedené v prílohe č. 3 súťažných podkladov.",
+    "documentUrls": [
+      "https://www.uvo.gov.sk/vyhladavanie/vyhladavanie-zakaziek/dokumenty/547761",
+    ],
+    "estimatedValueCents": 3730579474,
+    "lots": [
+      {
+        "currency": "EUR",
+        "description": "Predmetom zákaziek zadávaných v dynamickom nákupnom systéme (ďalej ako „DNS“) je najmä dodávka vybraného IKT zariadení a príslušenstva, ktoré sú bežne dostupné na trhu a ktoré sú zaradené podľa spoločného slovníka obstarávania (ďalej ako „CPV“) najmä v rozsahu 301 - Tonerové náplne 302 - Počítačové zariadenia a spotrebný materiál 322 – Komunikačné zariadenia 324 – Siete 325 – Telekomunikačné zariadenia a spotrebný materiál 480 - Softvérové balíky a informačné systémy 503 - Údržba a opravy zariadení informačných technológií 510 - Inštalačné služby (okrem softvéru) 516 - Inštalácia počítačov a kancelárskeho vybavenia 600 - Dopravné služby (bez prepravy odpadu) 661 - Finančný lízing IT zariadení 720 - IT služby: poradenstvo, vývoj softvéru, internet a podpora 721 - Konzultačné služby v oblasti počítačov 722 - Služby programovania a poradenstva v oblasti softvéru 724 - Služby spracovania údajov 725 – Služby súvisiace s počítačmi 726 – Počítačové podporné služby a poradenstvo 805 - IT školenia Bližšie informácie sú uvedené v prílohe č. 3 súťažných podkladov.",
+        "id": "LOT-0001",
+        "title": "DNS pre IKT vybavenie a súvisiace služby",
+        "valueCents": 3730579474,
+      },
+    ],
+    "noticeType": "cn-standard",
+    "nutsCodes": [
+      "SK010",
+    ],
+    "originalLanguage": "sk",
+    "procedureType": "restricted",
+    "publicationNumber": "828174-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828174-2026",
+    "titleOriginal": "DNS pre IKT vybavenie a súvisiace služby",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828191-2026 to a stable snapshot 1`] = `
+{
+  "hash": "4724b38a10c4f6e929115b8cafce1c120166c80a40a00b4d8e90fc2594f83f90",
+  "notice": {
+    "buyer": {
+      "city": "Αθήνα",
+      "country": "GR",
+      "name": "Ελληνική Εταιρεία Συμμετοχών και Περιουσίας Α.Ε. (Ε.Ε.ΣΥ.Π. A.E.) – Μονάδα Συμβάσεων Στρατηγικής Σημασίας",
+    },
+    "country": "GR",
+    "cpvCodes": [
+      "72224000",
+      "79111000",
+      "79410000",
+      "79411000",
+      "79412000",
+    ],
+    "currency": "EUR",
+    "deadlineAt": "2027-01-08T21:59:59.000Z",
+    "descriptionOriginal": "Το αντικείμενο της Σύμβασης αφορά σε υπηρεσίες υποστήριξης των υπηρεσιών της Γενικής Γραμματείας Αποκατάστασης Φυσικών Καταστροφών και Κρατικής Αρωγής, που κρίνονται απαραίτητες για την αποτελεσματικότητα με όρους βιωσιμότητας της Γενικής Διεύθυνσης Κρατικής Αρωγής και Συντονισμού και της Γενικής Διεύθυνσης Αποκατάστασης Επιπτώσεων Φυσικών Καταστροφών.",
+    "documentUrls": [
+      "https://ppf.growthfund.gr/prokhryxeis/",
+    ],
+    "estimatedValueCents": 499300000,
+    "lots": [
+      {
+        "currency": "EUR",
+        "description": "Το αντικείμενο της Σύμβασης αφορά σε υπηρεσίες υποστήριξης των υπηρεσιών της Γενικής Γραμματείας Αποκατάστασης Φυσικών Καταστροφών και Κρατικής Αρωγής, που κρίνονται απαραίτητες για την αποτελεσματικότητα με όρους βιωσιμότητας της Γενικής Διεύθυνσης Κρατικής Αρωγής και Συντονισμού και της Γενικής Διεύθυνσης Αποκατάστασης Επιπτώσεων Φυσικών Καταστροφών. Ενδεικτικά, οι εργασίες αφορούν: Την υποστήριξη της διαχείρισης αιτήσεων και φακέλων ενίσχυσης Την υποστήριξη των δράσεων κρατικής αρωγής και αποκατάστασης επιπτώσεων φυσικών καταστροφών. Την επικοινωνία και συνεργασία με πολίτες, Περιφέρειες, Δήμους και λοιπούς εμπλεκόμενους φορείς. Την οργάνωση, ψηφιοποίηση, τήρηση και διαχείριση φυσικών και ηλεκτρονικών αρχείων, βάσεων δεδομένων και πληροφοριακών συστημάτων. Την υποστήριξη της υλοποίησης, παρακολούθησης και διαχείρισης συγχρηματοδοτούμενων ή χρηματοδοτούμενων έργων. Την παροχή διοικητικής, οικονομικής και νομικής υποστήριξης Την υποστήριξη του ανασχεδιασμού, της απλούστευσης, της ψηφιοποίησης και του ελέγχου των διαδικασιών.",
+        "id": "LOT-0001",
+        "title": "Παροχή υπηρεσιών τεχνικού, χρηματοοικονομικού και νομικού συμβούλου για την ωρίμανση του έργου “ Υποστήριξη των υπηρεσιών της Γενικής Γραμματείας Αποκατάστασης Φυσικών Καταστροφών και Κρατικής Αρωγής (Γ΄ ΦΑΣΗ)”",
+        "valueCents": 499300000,
+      },
+    ],
+    "noticeType": "cn-standard",
+    "nutsCodes": [
+      "EL301",
+    ],
+    "originalLanguage": "el",
+    "procedureType": "open",
+    "publicationNumber": "828191-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828191-2026",
+    "titleOriginal": "Παροχή υπηρεσιών τεχνικού, χρηματοοικονομικού και νομικού συμβούλου για την ωρίμανση του έργου “Υποστήριξη των υπηρεσιών της Γενικής Γραμματείας Αποκατάστασης Φυσικών Καταστροφών και Κρατικής Αρωγής’’ (Γ΄ ΦΑΣΗ)",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828193-2026 to a stable snapshot 1`] = `
+{
+  "hash": "03b27e4dce9fd7692c34e63080752b7dfb145845a62741fe0cfdb0404ea780be",
+  "notice": {
+    "buyer": {
+      "city": "Ramnicu Valcea",
+      "country": "RO",
+      "name": "MUNICIPIUL RAMNICU VALCEA",
+    },
+    "country": "RO",
+    "cpvCodes": [
+      "45112710",
+      "45112720",
+      "45223300",
+      "45262600",
+      "45316100",
+      "71322000",
+      "71330000",
+      "71356200",
+    ],
+    "currency": "RON",
+    "deadlineAt": "2026-12-22T21:59:59.000Z",
+    "descriptionOriginal": "Scopul achiziției este elaborarea unei documentații tehnice (DTAC, DTOE, PT, DDE și asistență tehnică din partea proiectantului) și a execuției lucrărilor de construcții în vederea realizării obiectivului „Modernizarea infrastructurii verzi "Insula Salcioara"- Baza de Agrement Ostroveni", în deplină concordanță cu reglementările legale în vigoare și în baza Documentației de Avizare a Lucrărilor de Interventie, pusă la dispoziție de Autoritatea Contractantă și aprobată prin Hotărârea Consiliului Local nr. 77/15.03.2024. Prin Hotărârea de Consiliu Local nr.106/25.04.2025 s-au actualizat devizul general și indicatorii tehnico-economici și anexa privind descrierea sumară a investiției. Valoarea estimata totala (proiectare si executie): 26.113.936,16 lei fara TVA, din care serviciul de proiectare si asistenta tehnica din partea proiectantului 1.440.000 lei fara TVA . In conformitate cu prevederile art. 160 alin. (1) din Legea nr. 98/2016,cu modificarile si completarile ulterioare, termenul limita pana la care orice operator economic interesat are dreptul de a solicita clarificari sau informatii suplimentare in legatura cu documentatia de atribuire este de maxim 20 zile inainte de data limita de depunere a ofertelor, iar termenul limită în care autoritatea contractantă va răspunde în mod clar și complet tuturor solicitărilor de clarificare/informațiilor suplimentare este în a 12-a zi înainte de data limită de depunere a ofertelor conf. Art. 161 din Lg 98/2016. •Autoritatea Contractantă îsi rezervă dreptul de a efectua modificări ale contractului conf. prevederilor art. 221 din Lg.98/2016, cu modificările și completările ulterioare.",
+    "documentUrls": [
+      "https://e-licitatie.ro/pub/notices/c-notice/v2/view/100213056",
+    ],
+    "estimatedValueCents": 2611393616,
+    "lots": [
+      {
+        "currency": "RON",
+        "description": "Natura , cantitatile si descrierea lucrarilor se regasesc in Studiul de Fezabilitate si Caietul de Sarcini",
+        "id": "LOT-0000",
+        "title": "Default lot",
+        "valueCents": 2611393616,
+      },
+    ],
+    "noticeType": "cn-standard",
+    "nutsCodes": [
+      "RO415",
+    ],
+    "originalLanguage": "ro",
+    "procedureType": "open",
+    "publicationNumber": "828193-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828193-2026",
+    "titleOriginal": "Proiectare si excutie lucrari aferente obiectivului de investitii Modernizarea infrastructurii verzi „Insula Salcioara” – Baza de Agrement Ostroveni",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828202-2026 to a stable snapshot 1`] = `
+{
+  "hash": "2ec06252ed2882720a04a713f9eed286e925eaa3f17f13f89f0362d9b3da7a27",
+  "notice": {
+    "buyer": {
+      "city": "Almería",
+      "country": "ES",
+      "name": "Comisión Ejecutiva de la Gerencia Municipal de Urbanismo del Ayuntamiento de Almería",
+    },
+    "country": "ES",
+    "cpvCodes": [
+      "71000000",
+    ],
+    "currency": "EUR",
+    "deadlineAt": "2026-12-28T22:59:59.000Z",
+    "descriptionOriginal": "servicios para la Redacción de Proyecto de Ejecución y Dirección de Obra de Espacio Dotacional Público en Antiguo Solar de Correos y Urbanización de su Entorno (Almería)",
+    "documentUrls": [
+      "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=ZQaXKabRuUTmnwcj%2BxbdTg%3D%3D",
+    ],
+    "estimatedValueCents": 30748720,
+    "lots": [
+      {
+        "currency": null,
+        "description": "servicios para la Redacción de Proyecto de Ejecución y Dirección de Obra de Espacio Dotacional Público en Antiguo Solar de Correos y Urbanización de su Entorno (Almería)",
+        "id": "LOT-0000",
+        "title": "servicios para la Redacción de Proyecto de Ejecución y Dirección de Obra de Espacio Dotacional Público en Antiguo Solar de Correos y Urbanización de su Entorno (Almería)",
+        "valueCents": null,
+      },
+    ],
+    "noticeType": "cn-standard",
+    "nutsCodes": [
+      "ES611",
+    ],
+    "originalLanguage": "es",
+    "procedureType": "open",
+    "publicationNumber": "828202-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828202-2026",
+    "titleOriginal": "servicios para la Redacción de Proyecto de Ejecución y Dirección de Obra de Espacio Dotacional Público en Antiguo Solar de Correos y Urbanización de su Entorno (Almería)",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828217-2026 to a stable snapshot 1`] = `
+{
+  "hash": "08d134d2a52ceef4aa48e7cb26bc252b861cd3d8d7ddc05c1e6d2514fc2d0a7b",
+  "notice": {
+    "buyer": {
+      "city": "Dublin",
+      "country": "IE",
+      "name": "The Department of Enterprise Tourism and Employment",
+    },
+    "country": "IE",
+    "cpvCodes": [
+      "35721000",
+      "72000000",
+      "79000000",
+    ],
+    "currency": "EUR",
+    "deadlineAt": null,
+    "descriptionOriginal": "Call for tender for the Provision of Market Intelligence Services to Support the Operation of Ireland’s Foreign Investment Screening Mechanism- Provision of market intelligence services to support the operation of foreign investment screening in Ireland. Access to a range of market intelligence data to support the analytical and threat assessment work inherent in operating an investment screening mechanism and conducting screening reviews of individual transactions.",
+    "documentUrls": [],
+    "estimatedValueCents": 20000000,
+    "lots": [
+      {
+        "currency": "EUR",
+        "description": "Access to a range of market intelligence data to support the analytical and threat assessment work inherent in operating an investment screening mechanism and conducting screening reviews of individual transactions.",
+        "id": "LOT-0001",
+        "title": "Provision of Market Intelligence Services to Support the Operation of Ireland’s Foreign Investment Screening Mechanism",
+        "valueCents": 20000000,
+      },
+    ],
+    "noticeType": "can-standard",
+    "nutsCodes": [
+      "IE061",
+    ],
+    "originalLanguage": "en",
+    "procedureType": "open",
+    "publicationNumber": "828217-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828217-2026",
+    "titleOriginal": "Provision of Market Intelligence Services to Support the Operation of Ireland’s Foreign Investment Screening Mechanism",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828228-2026 to a stable snapshot 1`] = `
+{
+  "hash": "ae966d839f41e0efbfdd521ef16a9f3e5b68d742b10c6d5b1b3ae56fc497367a",
+  "notice": {
+    "buyer": {
+      "city": "Krško",
+      "country": "SI",
+      "name": "GEN-I, trgovanje in prodaja električne energije, d.o.o.",
+    },
+    "country": "SI",
+    "cpvCodes": [
+      "48820000",
+    ],
+    "currency": "EUR",
+    "deadlineAt": null,
+    "descriptionOriginal": "Nakup strežniške infrastrukture",
+    "documentUrls": [],
+    "estimatedValueCents": 56496079,
+    "lots": [
+      {
+        "currency": "EUR",
+        "description": "Strežnik za AI",
+        "id": "LOT-0001",
+        "title": "Strežnik za AI",
+        "valueCents": 7500000,
+      },
+      {
+        "currency": null,
+        "description": "Delovna postaja",
+        "id": "LOT-0002",
+        "title": "Delovna postaja",
+        "valueCents": 11447500,
+      },
+      {
+        "currency": null,
+        "description": "Strežnik za DWH",
+        "id": "LOT-0003",
+        "title": "Strežnik za DWH",
+        "valueCents": 2826400,
+      },
+      {
+        "currency": null,
+        "description": "Strežnik za Firewall",
+        "id": "LOT-0004",
+        "title": "Strežnik za Firewall",
+        "valueCents": 500000,
+      },
+      {
+        "currency": null,
+        "description": "Delovna postaja Lasernet",
+        "id": "LOT-0005",
+        "title": "Delovna postaja Lasernet",
+        "valueCents": 11296700,
+      },
+      {
+        "currency": null,
+        "description": "Strežnik za SAS",
+        "id": "LOT-0006",
+        "title": "Strežnik za SAS",
+        "valueCents": 14979600,
+      },
+      {
+        "currency": null,
+        "description": "Strežnik za virtualizacijo",
+        "id": "LOT-0007",
+        "title": "Strežnik za virtualizacijo",
+        "valueCents": null,
+      },
+    ],
+    "noticeType": "can-standard",
+    "nutsCodes": [
+      "SI041",
+    ],
+    "originalLanguage": "sl",
+    "procedureType": "open",
+    "publicationNumber": "828228-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828228-2026",
+    "titleOriginal": "Nakup strežniške infrastrukture",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828297-2026 to a stable snapshot 1`] = `
+{
+  "hash": "8606171d78ccf03d754ceb0af40197bc50199a782c79e6920c863428120903a0",
+  "notice": {
+    "buyer": {
+      "city": "Chisinau",
+      "country": "MD",
+      "name": "Instituția Publică „Agenția Servicii Publice”",
+    },
+    "country": "MD",
+    "cpvCodes": [
+      "72250000",
+    ],
+    "currency": "MDL",
+    "deadlineAt": null,
+    "descriptionOriginal": "Servicii de suport tehnic al produsului - program EJBCA",
+    "documentUrls": [],
+    "estimatedValueCents": 87700,
+    "lots": [],
+    "noticeType": "pin-only",
+    "nutsCodes": [],
+    "originalLanguage": "ro",
+    "procedureType": null,
+    "publicationNumber": "828297-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828297-2026",
+    "titleOriginal": "Servicii de suport tehnic al produsului - program EJBCA",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828311-2026 to a stable snapshot 1`] = `
+{
+  "hash": "3a773e91a7a219c0eb5977aaee493dc84b6dea71f3a448b7cb8e1887c686e10f",
+  "notice": {
+    "buyer": {
+      "city": "Vilnius",
+      "country": "LT",
+      "name": "Lietuvos bankas",
+    },
+    "country": "LT",
+    "cpvCodes": [
+      "72200000",
+    ],
+    "currency": "EUR",
+    "deadlineAt": null,
+    "descriptionOriginal": "Lietuvos bankas (toliau - perkančioji organizacija), siekdama užtikrinti efektyvų ir savalaikį informacinių sistemų bei sprendimų kūrimą, plėtrą ir priežiūrą, įsigyja automatizavimo platformos, finansų ir pinigų politikos sistemų kūrimo, plėtros ir priežiūros paslaugas, kurios bus teikiamos pasitelkiant atitinkamų sričių specialistų kompetenciją ir ekspertines žinias.",
+    "documentUrls": [
+      "https://viesiejipirkimai.lt/epps/dps/listDPSContractDocuments.do?resourceId=10100547",
+    ],
+    "estimatedValueCents": 869600000,
+    "lots": [
+      {
+        "currency": "EUR",
+        "description": "Lietuvos bankas (toliau - perkančioji organizacija), siekdama užtikrinti efektyvų ir savalaikį informacinių sistemų bei sprendimų kūrimą, plėtrą ir priežiūrą, įsigyja automatizavimo platformos, finansų ir pinigų politikos sistemų kūrimo, plėtros ir priežiūros paslaugas, kurios bus teikiamos pasitelkiant atitinkamų sričių specialistų kompetenciją ir ekspertines žinias.",
+        "id": "LOT-0001",
+        "title": "Kompleksinių Microsoft Power Platform informacinių sistemų kūrimo ir vystymo paslaugos",
+        "valueCents": 869600000,
+      },
+      {
+        "currency": null,
+        "description": "Lietuvos bankas (toliau - perkančioji organizacija), siekdama užtikrinti efektyvų ir savalaikį informacinių sistemų bei sprendimų kūrimą, plėtrą ir priežiūrą, įsigyja automatizavimo platformos, finansų ir pinigų politikos sistemų kūrimo, plėtros ir priežiūros paslaugas, kurios bus teikiamos pasitelkiant atitinkamų sričių specialistų kompetenciją ir ekspertines žinias.",
+        "id": "LOT-0002",
+        "title": "Microsoft Power Platform automatizavimo sprendimų kūrimo ir vystymo paslaugos",
+        "valueCents": 869600000,
+      },
+      {
+        "currency": null,
+        "description": "Lietuvos bankas (toliau - perkančioji organizacija), siekdama užtikrinti efektyvų ir savalaikį informacinių sistemų bei sprendimų kūrimą, plėtrą ir priežiūrą, įsigyja automatizavimo platformos, finansų ir pinigų politikos sistemų kūrimo, plėtros ir priežiūros paslaugas, kurios bus teikiamos pasitelkiant atitinkamų sričių specialistų kompetenciją ir ekspertines žinias.",
+        "id": "LOT-0003",
+        "title": "Pinigų politikos (PPO) ir susijusių sistemų vystymo, priežiūros ir analizės paslaugos",
+        "valueCents": 869600000,
+      },
+      {
+        "currency": null,
+        "description": "Lietuvos bankas (toliau - perkančioji organizacija), siekdama užtikrinti efektyvų ir savalaikį informacinių sistemų bei sprendimų kūrimą, plėtrą ir priežiūrą, įsigyja automatizavimo platformos, finansų ir pinigų politikos sistemų kūrimo, plėtros ir priežiūros paslaugas, kurios bus teikiamos pasitelkiant atitinkamų sričių specialistų kompetenciją ir ekspertines žinias.",
+        "id": "LOT-0004",
+        "title": "FAIS ir susijusių sistemų vystymo, priežiūros ir analizės paslaugos",
+        "valueCents": 869600000,
+      },
+      {
+        "currency": null,
+        "description": "Lietuvos bankas (toliau - perkančioji organizacija), siekdama užtikrinti efektyvų ir savalaikį informacinių sistemų bei sprendimų kūrimą, plėtrą ir priežiūrą, įsigyja automatizavimo platformos, finansų ir pinigų politikos sistemų kūrimo, plėtros ir priežiūros paslaugas, kurios bus teikiamos pasitelkiant atitinkamų sričių specialistų kompetenciją ir ekspertines žinias.",
+        "id": "LOT-0005",
+        "title": "nPRDB sistemos vystymo, priežiūros ir analizės paslaugos",
+        "valueCents": 869600000,
+      },
+    ],
+    "noticeType": "cn-standard",
+    "nutsCodes": [
+      "LT011",
+    ],
+    "originalLanguage": "lt",
+    "procedureType": "restricted",
+    "publicationNumber": "828311-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828311-2026",
+    "titleOriginal": "AUTOMATIZAVIMO PLATFORMOS, FINANSŲ IR PINIGŲ POLITIKOS SISTEMŲ KŪRIMO, PLĖTROS IR PRIEŽIŪROS PASLAUGOS",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828351-2026 to a stable snapshot 1`] = `
+{
+  "hash": "1afa99fbfc5e7db00a6318ff8d10b8b929a94dca86ee89086fe4b6675a51159f",
+  "notice": {
+    "buyer": {
+      "city": "Apeldoorn",
+      "country": "NL",
+      "name": "Gemeente Apeldoorn, team Inkoop",
+    },
+    "country": "NL",
+    "cpvCodes": [
+      "48000000",
+    ],
+    "currency": null,
+    "deadlineAt": null,
+    "descriptionOriginal": "Marktconsultatie ter voorbereiding op de aanbesteding van een Nieuwe oplossing voor uitgaande subsidies. De gemeente Apeldoorn wil de mogelijkheden van een nieuwe SaaS-oplossing onderzoeken ter ondersteuning van het proces voor uitgaande subsidies. De geschatte opdrachtwaarde bedraagt circa €185.000 excl. btw over een periode van acht jaar.",
+    "documentUrls": [
+      "https://www.tenderned.nl/aankondigingen/overzicht/451356",
+    ],
+    "estimatedValueCents": null,
+    "lots": [
+      {
+        "currency": null,
+        "description": "Marktconsultatie ter voorbereiding op de aanbesteding van een Nieuwe oplossing voor uitgaande subsidies. De gemeente Apeldoorn wil de mogelijkheden van een nieuwe SaaS-oplossing onderzoeken ter ondersteuning van het proces voor uitgaande subsidies.",
+        "id": "LOT-0000",
+        "title": "Marktconsultatie: Nieuwe oplossing voor uitgaande subsidies",
+        "valueCents": null,
+      },
+    ],
+    "noticeType": "pmc",
+    "nutsCodes": [],
+    "originalLanguage": "nl",
+    "procedureType": null,
+    "publicationNumber": "828351-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828351-2026",
+    "titleOriginal": "Marktconsultatie: Nieuwe oplossing voor uitgaande subsidies",
+  },
+}
+`;
+
+exports[`recorded TED fixtures > normalizes 828354-2026 to a stable snapshot 1`] = `
+{
+  "hash": "3b01d08d64888c0a5319c74226b937c516b1defa11722387f7899f74121e91ba",
+  "notice": {
+    "buyer": {
+      "city": "Karlskoga",
+      "country": "SE",
+      "name": "Karlskoga Kommun",
+    },
+    "country": "SE",
+    "cpvCodes": [
+      "15842310",
+      "18530000",
+      "22462000",
+      "30192121",
+      "39294100",
+      "39295200",
+      "79340000",
+    ],
+    "currency": "SEK",
+    "deadlineAt": null,
+    "descriptionOriginal": "Karlskoga kommun välkomnar till anbudsgivning avseende profilprodukter och give-aways.",
+    "documentUrls": [],
+    "estimatedValueCents": 600000000,
+    "lots": [
+      {
+        "currency": null,
+        "description": "Karlskoga kommun välkomnar till anbudsgivning avseende profilprodukter och give-aways.",
+        "id": "LOT-0001",
+        "title": "Profilprodukter och give-aways.",
+        "valueCents": null,
+      },
+    ],
+    "noticeType": "can-standard",
+    "nutsCodes": [
+      "SE124",
+    ],
+    "originalLanguage": "sv",
+    "procedureType": "open",
+    "publicationNumber": "828354-2026",
+    "publishedAt": "2026-11-29T23:00:00.000Z",
+    "tedUrl": "https://ted.europa.eu/en/notice/-/detail/828354-2026",
+    "titleOriginal": "Profilprodukter och give-aways",
+  },
+}
+`;

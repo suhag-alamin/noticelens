@@ -1,0 +1,211 @@
+{
+  "place-of-performance": [
+    "CZ010",
+    "CZE",
+    "CZ010",
+    "CZ010",
+    "CZE",
+    "CZE"
+  ],
+  "title-proc": {
+    "ces": "Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele."
+  },
+  "notice-type": "can-standard",
+  "publication-number": "828134-2026",
+  "estimated-value-lot": [
+    "1080000",
+    "1790000"
+  ],
+  "estimated-value-cur-lot": [
+    "CZK"
+  ],
+  "estimated-value-cur-proc": "CZK",
+  "buyer-country": [
+    "CZE"
+  ],
+  "description-lot": {
+    "ces": [
+      "Předmětem Veřejné zakázky je dodávka LED svítidel včetně montážních materiálu a prací za účelem realizace projektu Poncarova a Radlická.",
+      "Předmětem Veřejné zakázky je dodávka LED svítidel včetně montážních materiálu a prací za účelem realizace projektu Jeremiášova."
+    ]
+  },
+  "procedure-type": "oth-single",
+  "official-language": [
+    "CES"
+  ],
+  "classification-cpv": [
+    "31500000",
+    "39254100",
+    "31500000",
+    "34928500",
+    "31532000",
+    "44212250",
+    "44210000",
+    "34942100",
+    "34928510",
+    "32573000",
+    "31520000",
+    "31200000",
+    "31600000",
+    "34900000",
+    "34993000",
+    "45311000",
+    "51100000",
+    "51300000",
+    "51500000",
+    "50530000",
+    "50532400",
+    "50232110",
+    "71245000",
+    "71320000",
+    "79990000",
+    "31500000",
+    "31500000",
+    "31520000",
+    "34993000",
+    "34928500",
+    "31532000",
+    "31520000",
+    "34993000",
+    "34928500",
+    "31532000"
+  ],
+  "buyer-name": {
+    "ces": [
+      "Technologie hlavního města Prahy, a.s."
+    ]
+  },
+  "publication-date": "2026-11-30+01:00",
+  "estimated-value-proc": "545000000",
+  "links": {
+    "xml": {
+      "MUL": "https://ted.europa.eu/en/notice/828134-2026/xml"
+    },
+    "pdf": {
+      "BUL": "https://ted.europa.eu/bg/notice/828134-2026/pdf",
+      "SPA": "https://ted.europa.eu/es/notice/828134-2026/pdf",
+      "CES": "https://ted.europa.eu/cs/notice/828134-2026/pdf",
+      "DAN": "https://ted.europa.eu/da/notice/828134-2026/pdf",
+      "DEU": "https://ted.europa.eu/de/notice/828134-2026/pdf",
+      "EST": "https://ted.europa.eu/et/notice/828134-2026/pdf",
+      "ELL": "https://ted.europa.eu/el/notice/828134-2026/pdf",
+      "ENG": "https://ted.europa.eu/en/notice/828134-2026/pdf",
+      "FRA": "https://ted.europa.eu/fr/notice/828134-2026/pdf",
+      "GLE": "https://ted.europa.eu/ga/notice/828134-2026/pdf",
+      "HRV": "https://ted.europa.eu/hr/notice/828134-2026/pdf",
+      "ITA": "https://ted.europa.eu/it/notice/828134-2026/pdf",
+      "LAV": "https://ted.europa.eu/lv/notice/828134-2026/pdf",
+      "LIT": "https://ted.europa.eu/lt/notice/828134-2026/pdf",
+      "HUN": "https://ted.europa.eu/hu/notice/828134-2026/pdf",
+      "MLT": "https://ted.europa.eu/mt/notice/828134-2026/pdf",
+      "NLD": "https://ted.europa.eu/nl/notice/828134-2026/pdf",
+      "POL": "https://ted.europa.eu/pl/notice/828134-2026/pdf",
+      "POR": "https://ted.europa.eu/pt/notice/828134-2026/pdf",
+      "RON": "https://ted.europa.eu/ro/notice/828134-2026/pdf",
+      "SLK": "https://ted.europa.eu/sk/notice/828134-2026/pdf",
+      "SLV": "https://ted.europa.eu/sl/notice/828134-2026/pdf",
+      "FIN": "https://ted.europa.eu/fi/notice/828134-2026/pdf",
+      "SWE": "https://ted.europa.eu/sv/notice/828134-2026/pdf"
+    },
+    "pdfs": {
+      "CES": "https://ted.europa.eu/cs/notice/828134-2026/pdfs"
+    },
+    "html": {
+      "BUL": "https://ted.europa.eu/bg/notice/-/detail/828134-2026",
+      "SPA": "https://ted.europa.eu/es/notice/-/detail/828134-2026",
+      "CES": "https://ted.europa.eu/cs/notice/-/detail/828134-2026",
+      "DAN": "https://ted.europa.eu/da/notice/-/detail/828134-2026",
+      "DEU": "https://ted.europa.eu/de/notice/-/detail/828134-2026",
+      "EST": "https://ted.europa.eu/et/notice/-/detail/828134-2026",
+      "ELL": "https://ted.europa.eu/el/notice/-/detail/828134-2026",
+      "ENG": "https://ted.europa.eu/en/notice/-/detail/828134-2026",
+      "FRA": "https://ted.europa.eu/fr/notice/-/detail/828134-2026",
+      "GLE": "https://ted.europa.eu/ga/notice/-/detail/828134-2026",
+      "HRV": "https://ted.europa.eu/hr/notice/-/detail/828134-2026",
+      "ITA": "https://ted.europa.eu/it/notice/-/detail/828134-2026",
+      "LAV": "https://ted.europa.eu/lv/notice/-/detail/828134-2026",
+      "LIT": "https://ted.europa.eu/lt/notice/-/detail/828134-2026",
+      "HUN": "https://ted.europa.eu/hu/notice/-/detail/828134-2026",
+      "MLT": "https://ted.europa.eu/mt/notice/-/detail/828134-2026",
+      "NLD": "https://ted.europa.eu/nl/notice/-/detail/828134-2026",
+      "POL": "https://ted.europa.eu/pl/notice/-/detail/828134-2026",
+      "POR": "https://ted.europa.eu/pt/notice/-/detail/828134-2026",
+      "RON": "https://ted.europa.eu/ro/notice/-/detail/828134-2026",
+      "SLK": "https://ted.europa.eu/sk/notice/-/detail/828134-2026",
+      "SLV": "https://ted.europa.eu/sl/notice/-/detail/828134-2026",
+      "FIN": "https://ted.europa.eu/fi/notice/-/detail/828134-2026",
+      "SWE": "https://ted.europa.eu/sv/notice/-/detail/828134-2026"
+    },
+    "htmlDirect": {
+      "BUL": "https://ted.europa.eu/bg/notice/828134-2026/html",
+      "SPA": "https://ted.europa.eu/es/notice/828134-2026/html",
+      "CES": "https://ted.europa.eu/cs/notice/828134-2026/html",
+      "DAN": "https://ted.europa.eu/da/notice/828134-2026/html",
+      "DEU": "https://ted.europa.eu/de/notice/828134-2026/html",
+      "EST": "https://ted.europa.eu/et/notice/828134-2026/html",
+      "ELL": "https://ted.europa.eu/el/notice/828134-2026/html",
+      "ENG": "https://ted.europa.eu/en/notice/828134-2026/html",
+      "FRA": "https://ted.europa.eu/fr/notice/828134-2026/html",
+      "GLE": "https://ted.europa.eu/ga/notice/828134-2026/html",
+      "HRV": "https://ted.europa.eu/hr/notice/828134-2026/html",
+      "ITA": "https://ted.europa.eu/it/notice/828134-2026/html",
+      "LAV": "https://ted.europa.eu/lv/notice/828134-2026/html",
+      "LIT": "https://ted.europa.eu/lt/notice/828134-2026/html",
+      "HUN": "https://ted.europa.eu/hu/notice/828134-2026/html",
+      "MLT": "https://ted.europa.eu/mt/notice/828134-2026/html",
+      "NLD": "https://ted.europa.eu/nl/notice/828134-2026/html",
+      "POL": "https://ted.europa.eu/pl/notice/828134-2026/html",
+      "POR": "https://ted.europa.eu/pt/notice/828134-2026/html",
+      "RON": "https://ted.europa.eu/ro/notice/828134-2026/html",
+      "SLK": "https://ted.europa.eu/sk/notice/828134-2026/html",
+      "SLV": "https://ted.europa.eu/sl/notice/828134-2026/html",
+      "FIN": "https://ted.europa.eu/fi/notice/828134-2026/html",
+      "SWE": "https://ted.europa.eu/sv/notice/828134-2026/html"
+    }
+  },
+  "identifier-lot": [
+    "LOT-0001",
+    "LOT-0002"
+  ],
+  "notice-title": {
+    "hun": "Csehország – Világítóberendezések és villamos lámpák – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "lav": "Čehija – Apgaismes ierīces un elektriskās spuldzes – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "swe": "Tjeckien – Belysningsarmatur och elektriska lampor – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "gle": "An tSeicia – Lighting equipment and electric lamps – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "ell": "Τσεχία – Φωτιστικός εξοπλισμός και ηλεκτρικοί λαμπτήρες – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "spa": "Chequia – Material de iluminación y lámparas eléctricas – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "est": "Tšehhi – Valgustusseadmed ja elektrilambid – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "nld": "Tsjechië – Verlichtingsuitrusting en elektrische lampen – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "fin": "Tšekki – Valaistuslaitteet ja sähkölamput – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "pol": "Czechy – Urządzenia oświetleniowe i lampy elektryczne – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "hrv": "Češka – Rasvjetna oprema i električne svjetiljke – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "ces": "Česko – Elektrické zdroje světla a svítidla – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "dan": "Tjekkiet – Belysningsudstyr og elektriske lamper – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "ron": "Cehia – Aparatură de iluminat şi lămpi electrice – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "por": "Chéquia – Equipamento para iluminação e lâmpadas eléctricas – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "slk": "Česko – Osvetľovacie zariadenia a elektrické žiarovky – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "fra": "Tchéquie – Appareils d'éclairage et lampes électriques – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "mlt": "Iċ-Ċekja – Apparat tad-dawl u lampi elettriċi – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "deu": "Tschechien – Elektrische Lampen und Leuchten – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "lit": "Čekija – Apšvietimo įrenginiai ir elektros šviestuvai – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "ita": "Cechia – Apparecchi di illuminazione e lampade elettriche – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "bul": "Чехия – Осветителни уреди и електрически лампи – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "slv": "Češka – Oprema za razsvetljavo in električne svetilke – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele.",
+    "eng": "Czechia – Lighting equipment and electric lamps – Dynamický nákupní systém pro dodávku prvků pro správu a údržbu veřejného osvětlení a prvků souvisejících s dalšími veřejnými činnostmi zadavatele."
+  },
+  "title-lot": {
+    "ces": [
+      "Dodávka LED svítidel včetně montáže XXXII (Poncarova, Radlická)",
+      "Dodávka LED svítidel včetně montáže XXXIII (Jeremiášova)"
+    ]
+  },
+  "buyer-city": {
+    "mul": [
+      "Praha"
+    ]
+  },
+  "form-type": "result",
+  "description-proc": {
+    "ces": "Předmětem veřejných zakázek zadávaných v DNS budou dodávky dle jednotlivých kategorií. • Kategorie 1 – Ocelové konstrukce zařízení veřejného osvětlení – kulaté, kuželové a ohraněné stožáry; • Kategorie 2 – Atypické konstrukce zařízení veřejného osvětlení; • Kategorie 3 – Svítidla; • Kategorie 4 – Veřejné a věžní hodiny; • Kategorie 5 – Program historizujících konstrukcí a svítidel zařízení veřejného osvětlení včetně repase historických svítidel."
+  }
+}

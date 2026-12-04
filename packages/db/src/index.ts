@@ -1,6 +1,6 @@
 export { Prisma } from './generated/client';
 export { createGlobalReadClient, createWorkerClient } from './global';
-export type { GlobalReadClient, WorkerClient } from './global';
+export type { GlobalReadClient, TransactionOptions, WorkerClient } from './global';
 export { createTenantClient } from './tenant';
 export type { TenantClient, TenantContext, TenantTx } from './tenant';
 export {

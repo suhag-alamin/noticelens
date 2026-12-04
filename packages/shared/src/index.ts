@@ -7,5 +7,6 @@ export * from './errors';
 export * from './queues';
 export * from './schemas/auth';
 export * from './schemas/billing';
+export * from './schemas/ingest';
 export * from './schemas/onboarding';
 export * from './schemas/workspace';

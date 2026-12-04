@@ -111,4 +111,33 @@ describe('loadEnv', () => {
     expect(loadEnv({ ...valid, NODE_ENV: 'development', EMBEDDINGS_WARM: 'true' }).EMBEDDINGS_WARM).toBe(true);
     expect(() => loadEnv({ ...valid, EMBEDDING_REVISION: 'main' })).toThrow(/EMBEDDING_REVISION/);
   });
+
+  describe('ingestion', () => {
+    it('is off by default with the documented TED defaults', () => {
+      expect(loadEnv(valid)).toMatchObject({
+        INGEST_ENABLED: false,
+        TED_API_URL: 'https://api.ted.europa.eu/v3/notices/search',
+        TED_RATE_PER_SEC: 1,
+        INGEST_INITIAL_LOOKBACK_DAYS: 3,
+      });
+    });
+
+    it('needs the worker database url when enabled', () => {
+      expect(() => loadEnv({ ...valid, INGEST_ENABLED: 'true' })).toThrow(/DATABASE_URL_WORKER/);
+      expect(
+        loadEnv({ ...valid, INGEST_ENABLED: 'true', DATABASE_URL_WORKER: 'postgresql://u:p@localhost:5432/db' })
+          .INGEST_ENABLED,
+      ).toBe(true);
+    });
+
+    it('only accepts the TED api host', () => {
+      expect(() => loadEnv({ ...valid, TED_API_URL: 'https://evil.example.com/v3/notices/search' })).toThrow(/TED_API_URL/);
+      expect(() => loadEnv({ ...valid, TED_API_URL: 'http://api.ted.europa.eu/v3/notices/search' })).toThrow(/TED_API_URL/);
+    });
+
+    it('rejects a non positive rate and a silly lookback', () => {
+      expect(() => loadEnv({ ...valid, TED_RATE_PER_SEC: '0' })).toThrow(ConfigError);
+      expect(() => loadEnv({ ...valid, INGEST_INITIAL_LOOKBACK_DAYS: '0' })).toThrow(ConfigError);
+    });
+  });
 });

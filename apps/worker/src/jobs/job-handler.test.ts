@@ -20,7 +20,11 @@ class RecordingHandler extends JobHandler<typeof schema> {
   }
 }
 
-function setup() {
+class SchedulerHandler extends RecordingHandler {
+  protected override readonly schedulerJobs = true;
+}
+
+function setup(HandlerClass: typeof RecordingHandler = RecordingHandler) {
   const logs: Array<{ level: string; fields: Record<string, unknown>; msg: string }> = [];
   const make = (bindings: Record<string, unknown>): unknown => {
     const entry =
@@ -38,7 +42,7 @@ function setup() {
   };
   const metrics = new MetricsService();
   const runtime = { logger: make({}), metrics } as unknown as JobRuntime;
-  return { handler: new RecordingHandler(runtime), logs, metrics };
+  return { handler: new HandlerClass(runtime), logs, metrics };
 }
 
 const job = (overrides: Partial<JobLike> = {}): JobLike => ({
@@ -73,6 +77,20 @@ describe('JobHandler', () => {
     const { handler } = setup();
     await expect(handler.run(job({ id: 'other-id' }))).rejects.toThrow(/jobKey/);
     expect(handler.seen).toEqual([]);
+  });
+
+  it('accepts a scheduler generated job id when the handler opts in', async () => {
+    const { handler } = setup(SchedulerHandler);
+
+    await handler.run(job({ id: 'repeat:hourly:1767434820000' }));
+
+    expect(handler.seen).toEqual([7]);
+  });
+
+  it('still requires a valid jobKey for scheduler handlers', async () => {
+    const { handler } = setup(SchedulerHandler);
+
+    await expect(handler.run(job({ id: 'repeat:x', data: { value: 1 } }))).rejects.toThrow();
   });
 
   it('records the failure, logs it and rethrows', async () => {

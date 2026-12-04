@@ -6,6 +6,7 @@ import type { Redis } from 'ioredis';
 import { createEmailTransport } from '@noticelens/email';
 import type { Logger } from 'pino';
 import { ConfigModule } from './config/config.module';
+import { ingestProviders } from './ingest/ingest.providers.js';
 import type { Env } from './config/env';
 import { BillingProcessEventHandler } from './jobs/billing.handler';
 import { EmailSendHandler } from './jobs/email.handler';
@@ -40,7 +41,7 @@ const LLM_ACTOR_ID = 'system:llm';
 
 function dbProviders(env: Env): Provider[] {
   const databaseUrl = env.DATABASE_URL_WORKER;
-  if (!databaseUrl || !(env.STRIPE_SECRET_KEY || env.LLM_MODE)) return [];
+  if (!databaseUrl || !(env.STRIPE_SECRET_KEY || env.LLM_MODE || env.INGEST_ENABLED)) return [];
   return [
     { provide: WORKER_DB, useFactory: (): WorkerClient => createWorkerClient(databaseUrl) },
     WorkerDbShutdown,
@@ -103,6 +104,7 @@ export class WorkerModule {
         ...billingProviders(env),
         ...llmProviders(env),
         ...embeddingProviders(env),
+        ...ingestProviders(env),
         ...extraHandlers,
       ],
       exports: [WorkerHost, JobRuntime],
