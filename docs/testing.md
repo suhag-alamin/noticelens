@@ -20,6 +20,7 @@
 ### Rules
 - Tests never call real LLMs or real external APIs. Use FakeProvider, cassettes, and recorded HTTP fixtures (`msw` or `nock`).
 - Every bug fix starts with a failing test.
+- TED fixtures live in `apps/worker/test/fixtures/ted/` (`window/` holds 3 recorded days of paged responses for CPV 72 in DE, AT and NL, `varied/` holds 20 notices across languages and notice types). Refresh them with `pnpm --filter @noticelens/worker ted:record`, which calls the real API once and is never part of a test run.
 - Test data comes from factories in `packages/db/test/factories.ts`. No shared mutable fixtures.
 - Each integration test file gets its own database, copied from a template that has `db/schema.sql` loaded (`createIsolatedDatabase` in `packages/db/test`), so tests can run in parallel. Redis isolation uses a unique BullMQ prefix per test (`uniqueRedisPrefix`).
 - `packages/db/test/global-setup.ts` starts Postgres 18 + pgvector and Redis once per run. When `TEST_DATABASE_URL` and `TEST_REDIS_URL` are set (CI service containers, or local instances), it uses those instead. `TEST_SKIP_SCHEMA=1` skips loading `db/schema.sql`, for a local Postgres without pgvector.

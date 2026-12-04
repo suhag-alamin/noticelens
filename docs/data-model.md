@@ -62,7 +62,7 @@ erDiagram
 | `alerts` | saved alert config | profile_id, min_score, channel, local_time, timezone |
 | `alert_deliveries` | exactly-once delivery | unique (user_id, kind, period_key) |
 | `notifications` | in-app | read_at |
-| `outbox` | reliable job enqueue | status, available_at. Relay uses SKIP LOCKED. |
+| `outbox` | reliable job enqueue | status (`pending`, `sent`, `dead`), available_at, attempts. Relay uses SKIP LOCKED and gives up after 10 attempts. |
 | `llm_calls`, `llm_cache` | AI usage and cache | cache key unique. `llm_cache.workspace_id` is null for shared (tenant independent) entries and set, with `on delete cascade`, for entries built from tenant text. Tenant entries always carry an expiry (check constraint). RLS forces a workspace context for tenant entries; expired rows are purged by `app.purge_llm_cache(batch)`. |
 | `files` | uploads | storage_key, mime, size, sha256 |
 | `audit_events` | append only | trigger blocks update/delete |
@@ -77,6 +77,8 @@ erDiagram
 - `tender_versions using gin (cpv_codes)` (text array).
 - `matches (profile_version_id, final_score desc) where status <> 'dismissed'` for the feed.
 - `outbox (available_at) where status = 'pending'`.
+- `ingest_failures (publication_number, stage) unique where resolved_at is null and publication_number is not null`: one open failure per notice and stage.
+- `ingest_failures (id desc) where resolved_at is null` for the admin list and health counts.
 
 ## Retention
 - Archived notices (FR-ING-07): chunks deleted, `tender_versions.archived_at` set.

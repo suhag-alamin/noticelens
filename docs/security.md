@@ -36,7 +36,7 @@ Threat model lives in the threat model below. This file is the baseline both app
 | Auth failures | See `docs/security.md`. |
 | Integrity failures | Signed webhooks (Stripe). Lockfile committed. GitHub Actions pinned by commit SHA. |
 | Logging failures | Audit log, structured logs with requestId, alerts on auth spikes and 5xx rate. |
-| SSRF | Outbound fetches only through `SafeFetch`: allowlist of hosts per app, DNS resolved and checked against private ranges (10/8, 172.16/12, 192.168/16, 127/8, 169.254/16, ::1, fc00::/7), no redirects to other hosts, 10 MB limit, 15 s timeout. |
+| SSRF | Outbound fetches only through `SafeFetch`: allowlist of hosts per app, DNS resolved and checked against private ranges (10/8, 172.16/12, 192.168/16, 127/8, 169.254/16, ::1, fc00::/7), no redirects to other hosts, 10 MB limit, 15 s timeout. Implemented in `packages/safe-fetch`. It checks the resolved addresses before the request but does not pin them for the connection, so a DNS rebinding window remains until step 19 pins the address. |
 
 ### OWASP Top 10 for LLM apps (current edition)
 Prompt injection, sensitive information disclosure, supply chain, data and model poisoning, improper output handling, excessive agency, system prompt leakage, vector and embedding weaknesses, misinformation, unbounded consumption. Controls are in `docs/ai.md` and the threat model. Key rules: no tools with side effects for the model, retrieval always filtered by workspace, per-user and per-workspace LLM quotas, outputs validated by schema.

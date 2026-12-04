@@ -97,8 +97,11 @@ SSE events: `meta {threadId, messageId}`, `token {text}`, `citation {n, chunkId,
 
 ## Admin (`is_platform_admin` + 2FA)
 | GET | `/admin/overview` |
-| GET | `/admin/ingest/runs`, `/admin/ingest/failures` |
-| POST | `/admin/ingest/backfill` `{ from, to }`, `/admin/ingest/failures/:id/retry` |
+| GET | `/admin/ingest/runs?cursor=&limit=` runs with counts and window, newest first |
+| GET | `/admin/ingest/failures?state=open|dead_lettered|resolved&cursor=&limit=` |
+| GET | `/admin/ingest/health` source status, watermark, last run, open and dead lettered failures, next run |
+| POST | `/admin/ingest/backfill` `{ from, to }` (YYYY-MM-DD, at most 30 days, not in the future). 202, queues one `ingest.backfill` job that runs one window per day |
+| POST | `/admin/ingest/failures/:id/retry` 202. 404 unknown, 409 already resolved, 422 stage not retryable yet |
 | GET | `/admin/ai/usage?from=&to=&groupBy=task|provider|workspace` |
 | GET | `/admin/eval/queue?profileKey=` next unlabeled item |
 | PUT | `/admin/eval/labels` `{ tenderVersionId, profileKey, label, reason }` |

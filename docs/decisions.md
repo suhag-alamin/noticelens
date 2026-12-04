@@ -75,7 +75,7 @@ The figures are conservative ceilings, not confirmed limits: the lowest values f
 - **Context:** Ingestion is multi-step. A crash between a database commit and an enqueue would leave a notice stuck.
 - **Decision:** Handlers write results and an outbox row in one transaction. A relay moves outbox rows to BullMQ using a deterministic job key.
 - **Alternatives:** pg-boss (simpler, fewer queue features); plain BullMQ (lost-enqueue risk).
-- **Consequences:** One extra table and loop. A chaos test kills the worker between commit and enqueue.
+- **Consequences:** One extra table and loop. A chaos test kills the worker between commit and enqueue. The relay landed with step 09 (see ADR-032 and ADR-034).
 
 ### ADR-012: Hourly ingestion window with overlap and content-hash versioning
 - **Context:** TED publishes late and issues corrigenda. Re-runs must be safe.
@@ -176,10 +176,40 @@ The figures are conservative ceilings, not confirmed limits: the lowest values f
 - **Context:** The webhook must acknowledge fast and never lose an event. The outbox relay (ADR-011) does not exist yet. `stripe_events` already records every verified event and `processed_at` says whether it was applied.
 - **Decision:** The webhook inserts the event, then enqueues `billing.process-event` with the job key `stripe-<event_id>`. If the enqueue fails it returns 500 so Stripe retries, and a redelivered but unprocessed event is enqueued again. The worker role gets `select, update` on `stripe_events` and `insert, update` on `subscriptions` (writes still need the workspace context). Entitlement counters use a single conditional upsert, not a read then write.
 - **Alternatives:** Writing an outbox row in the same transaction (needs the relay first); processing inside the webhook request (slow, couples the response to Stripe API latency).
-- **Consequences:** Delivery relies on Stripe retries for the narrow gap between insert and enqueue, which the redelivery rule closes. Move billing onto the outbox when the relay lands.
+- **Consequences:** Delivery relies on Stripe retries for the narrow gap between insert and enqueue, which the redelivery rule closes. Move billing onto the outbox when the relay lands. The relay exists since step 09, so this move is now possible and still open.
 
 ### ADR-029: Rename TenderLens to NoticeLens
 - **Context:** Other live products already use the name TenderLens.
 - **Decision:** The product is now NoticeLens. Package scope, compose project, database name, image names, Stripe price lookup keys and the domain follow. Applied migrations are untouched.
 - **Alternatives:** Keeping the name and the overlap with the other products.
 - **Consequences:** Existing local databases and volumes use the old name and must be recreated. `pnpm stripe:setup` creates new prices under the new lookup keys.
+
+### ADR-030: A backfill is one job that walks the days and waits for the lock
+- **Context:** A backfill must cover a date range in day sized windows (FR-ING-05). The advisory lock (ADR-012) makes a second run skip instead of wait, so one job per day would silently drop days that start while another run holds the lock.
+- **Decision:** `POST /admin/ingest/backfill` queues one `ingest.backfill` job keyed by the range. It runs `ingest.fetch-window` once per day in order, polls the lock every 15 s for up to 10 minutes per day, and carries on after a failed day. A range is at most 30 days and cannot reach into the future.
+- **Alternatives:** One job per day (skips under the lock); holding the lock for the whole range (blocks the hourly run for hours).
+- **Consequences:** A backfill can take a while but never skips a day. A day that fails is visible as a failed run, and the job fails only if the lock stays busy or the source is disabled. Backfill runs never move the watermark.
+
+### ADR-031: The watermark advances on `succeeded` and `partial` runs
+- **Context:** One malformed notice must not stop ingestion (FR-ING-06). If a partial run kept the watermark back, the same window would be read again every hour and the notice would still fail.
+- **Decision:** The watermark moves to the window end when a run is `succeeded` or `partial`, and never when it is `failed`. Notices that failed to normalize live in `ingest_failures` and are retried from the admin page or by the overlap of later runs.
+- **Alternatives:** Advance only on full success (one bad notice blocks the watermark forever); advance per page (a crash leaves a hole that the overlap may not cover).
+- **Consequences:** A failed notice depends on its failure row, not on the window, to be retried. The 2 day overlap still covers late publications.
+
+### ADR-032: Outbox keys repeat per content, sent rows are revived, and upserts carry a fetch time
+- **Context:** The upsert job key is `ingest.upsert.{publicationNumber}.{contentHash}` (BullMQ rejects `:`). A notice that goes from content A to B and back to A would reuse A's key, and a delayed job for an older fetch could run after a newer one.
+- **Decision:** Inserting an outbox row for an existing key revives it when its status is `sent` or `dead`, and leaves a `pending` row alone. The payload carries `fetchedAt`, and `upsertNotice` skips a job fetched before the current version was stored. The fetch counts a notice as new, versioned or unchanged only when its outbox row was actually queued.
+- **Alternatives:** A run id in the key (breaks dedup of the overlap window); a TED version number (not exposed reliably); never reviving rows (silently drops reverts).
+- **Consequences:** A completed BullMQ job with the same id can still dedupe a revived row while its history is retained (1 hour). Reverts are rare and the next hourly run enqueues them again.
+
+### ADR-033: SafeFetch is its own package, with address pinning deferred
+- **Context:** The worker is the only service that calls outside hosts, and `docs/security.md` requires an allowlist and private range checks.
+- **Decision:** `packages/safe-fetch` takes an explicit host allowlist, requires https, resolves the host and rejects private, loopback, link local, mapped, NAT64 and 6to4 addresses, follows only same host redirects (3 at most), and caps the response at 10 MB and the request at 15 s. The worker allows `api.ted.europa.eu` only, and `TED_API_URL` must point there.
+- **Alternatives:** A helper inside the worker (the API will need it too); an undici agent that pins the resolved address (more code, only matters if the allowlisted DNS is hostile).
+- **Consequences:** The address is checked but not pinned, so a DNS rebinding window remains. Step 19 closes it by pinning the connection and rate limits the backfill endpoint.
+
+### ADR-034: One open failure per notice and stage, and a cap on outbox retries
+- **Context:** `ingest_failures` was written with check then insert, and concurrent writers (a fetch run and an admin retry do not share the ingest lock) could duplicate rows. A poison outbox row retried forever.
+- **Decision:** A partial unique index allows one open failure per notice and stage, and `recordFailure` is an upsert that increments `attempts` and sets `dead_lettered` at 5. A second partial index serves the admin list. The migration first resolves older duplicate open rows. The outbox relay marks a row `dead` after 10 failed enqueues and logs it, and a repeated key revives it (ADR-032).
+- **Alternatives:** An advisory lock around check then insert (works but needs every writer to use it); a dead letter table for the outbox (more moving parts for a rare case).
+- **Consequences:** Dead outbox rows are visible only in logs and the table for now. Surfacing them on the admin health card is a possible later step.

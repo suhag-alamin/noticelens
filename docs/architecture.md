@@ -129,18 +129,68 @@ flowchart LR
 Retries use exponential backoff with a 2 s base (5 s for `billing`, 3 s for `email`, none for `eval`). Concurrency, attempts and backoff live in `packages/shared/src/queues.ts` and are applied by the worker's queue module.
 
 Job rules:
-- Every job payload carries `jobKey` (deterministic, for example `enrich.{noticeVersionId}.summary.v3`). The job id is the key, so BullMQ drops duplicates. Keys cannot contain `:` (BullMQ rejects it in custom job ids) and cannot be purely numeric; `jobKeySchema` enforces this. A handler rejects a job whose id differs from its `jobKey`.
+- Every job payload carries `jobKey` (deterministic, for example `enrich.{noticeVersionId}.summary.v3`). The job id is the key, so BullMQ drops duplicates. Keys cannot contain `:` (BullMQ rejects it in custom job ids) and cannot be purely numeric; `jobKeySchema` enforces this. A handler rejects a job whose id differs from its `jobKey`, except handlers that opt in with `schedulerJobs` (BullMQ job schedulers generate their own ids, and the scheduler id already dedupes across workers).
 - Every handler is idempotent: it checks the target row's state before doing work and writes results with upserts.
-- Handlers write their result and the next job enqueue in one transaction using the outbox pattern: insert into `outbox` in the same transaction, a relay (every 1 s, `FOR UPDATE SKIP LOCKED`) pushes outbox rows to BullMQ and marks them sent. This prevents "DB committed but job never enqueued".
+- Handlers write their result and the next job enqueue in one transaction using the outbox pattern: insert into `outbox` in the same transaction, a relay (every 1 s, batch of 100, `FOR UPDATE SKIP LOCKED`) pushes outbox rows to BullMQ and marks them sent. A row whose enqueue keeps failing backs off exponentially (up to 5 minutes) and is marked `dead` after 10 attempts, with an error log. Enqueueing the same job key again revives a `sent` or `dead` row, which is how a repeated or reverted notice is delivered again. This prevents "DB committed but job never enqueued".
+
+Ingest jobs (queue `ingest`, handlers in `apps/worker/src/jobs/ingest-*.handler.ts`):
+| Job | Key | What it does |
+|---|---|---|
+| `ingest.fetch-window` | scheduled: `ingest.fetch-window.scheduled`, backfill day: `ingest.fetch-window.backfill.{yyyymmdd}` | Runs one ingestion window under the advisory lock. |
+| `ingest.upsert-notice` | `ingest.upsert.{publicationNumber}.{contentHash}` | Upserts buyer, tender and version in one transaction. Enqueued only through the outbox. |
+| `ingest.backfill` | `ingest.backfill.{yyyymmdd}.{yyyymmdd}` | Walks a date range one day at a time through `ingest.fetch-window` and waits for the lock instead of skipping. |
+| `ingest.retry-failure` | `ingest.retry.{failureId}.{attempts}` | Refetches one notice by publication number and re-runs normalize and upsert. |
 
 ### Ingestion state machine
 ```
 ingest_runs: pending -> running -> succeeded | failed | partial
-notice_versions.pipeline_state: fetched -> translated -> embedded -> summarized -> matched  (any -> failed(stage, error))
+tender_versions.pipeline_state: fetched -> translated -> embedded -> summarized -> matched  (any -> failed(stage, error))
 ```
 - Watermark: `ingest_sources.last_success_published_at`. A run covers `[watermark - 2 days overlap, now]`. The overlap catches late publications. Idempotency makes the overlap safe.
 - Only one ingestion run at a time: Postgres advisory lock `pg_try_advisory_lock(hashtext('ingest:ted'))`. A second worker skips.
-- Content hash (sha256 of the normalized JSON) decides whether a fetched notice is new, unchanged, or a new version.
+- Content hash (sha256 of the canonical normalized JSON, keys sorted, CPV and NUTS codes sorted) decides whether a fetched notice is new, unchanged, or a new version.
+- A run pages through TED. For each page it normalizes every notice, looks up the current version hash in one query, and in one transaction writes the outbox rows (`ingest.upsert-notice`, only for new or changed notices), the `ingest_failures` rows for notices that failed to normalize, and the run counters. `created_new`, `versioned` and `unchanged` are therefore decided at fetch time, and a notice that is already queued but not yet processed counts as unchanged.
+- A malformed notice is isolated: it becomes an `ingest_failures` row (stage `normalize`) and the run ends `partial`. There is at most one open failure per notice and stage (partial unique index `ingest_failures_open_unique`), recorded with an upsert, so concurrent writers cannot duplicate it. A repeat failure increments `attempts`, and at 5 attempts `dead_lettered` is set. Upsert job failures count the BullMQ attempts. A success resolves the open failures of that notice.
+- The watermark advances to the window end when the run is `succeeded` or `partial`, never when it is `failed`. Backfill runs never move it. A first run with no watermark looks back `INGEST_INITIAL_LOOKBACK_DAYS` (default 3) before applying the overlap.
+- A run that was left `running` by a dead worker is marked `failed` (abandoned) by the next run, which already holds the lock. The lock is a session level advisory lock on its own connection, so it is released if the worker dies.
+- Admin retry of a failure needs no counter change. A successful retry resolves the failure, a failed one records the error and increments `attempts`. Only stages `fetch`, `normalize` and `upsert` can be retried so far.
+
+### External APIs
+
+**TED Search API v3** (verified against the live API on 2026-12-03). `POST https://api.ted.europa.eu/v3/notices/search`, anonymous, JSON in and out. Only the host `api.ted.europa.eu` is allowlisted in SafeFetch.
+
+Request body:
+```json
+{
+  "query": "publication-date>=20261130 AND publication-date<=20261202 AND (classification-cpv=72* OR classification-cpv=48*) AND buyer-country IN (DEU AUT NLD)",
+  "fields": ["publication-number", "..."],
+  "limit": 250,
+  "paginationMode": "ITERATION",
+  "iterationNextToken": "<token from the previous page>"
+}
+```
+- Expert query syntax: dates are `YYYYMMDD` (day granularity, both bounds inclusive), CPV prefixes use a trailing `*`, countries are ISO 3166-1 alpha-3 (`DEU`, `AUT`, `NLD`) in `IN (...)`. Combine with `AND`, `OR` and parentheses.
+- `limit` is at most 250. An unknown value in `fields` returns HTTP 400 listing all supported fields.
+- ITERATION pagination: the response carries `iterationNextToken`. Send it back with the same query and fields to get the next page. Stop when a page returns no notices. `totalNoticeCount` is the total for the query and `timedOut` flags a server side timeout (treat `true` as a failed page).
+- Response: `{ notices: [...], totalNoticeCount, iterationNextToken, timedOut }`. A notice is a flat object keyed by field name. Absent fields are omitted, so every field is optional.
+- Multilingual fields are objects keyed by lowercase ISO 639-2 code (`{"deu": "..."}`), some map to arrays. List fields can contain duplicates (CPV codes repeat per lot). `buyer-name` is `{lang: [names]}`.
+- `publication-date` looks like `2026-11-30+01:00` (date with offset, not a timestamp).
+- `links` is always returned and holds `html`, `pdf`, `pdfs` and `xml` maps keyed by uppercase ISO 639-2 code, which gives the TED URL.
+- Rate limit: we send 1 request per second (`TED_RATE_PER_SEC`). On 429 or 5xx, retry with exponential backoff and honor `Retry-After`.
+
+Requested fields (all optional in the response):
+
+| Purpose | Fields |
+|---|---|
+| Identity | `publication-number`, `notice-type`, `form-type`, `procedure-type`, `official-language` |
+| Text | `notice-title`, `title-proc`, `description-proc`, `title-lot`, `description-lot` |
+| Buyer | `buyer-name`, `buyer-country`, `buyer-city` |
+| Classification and place | `classification-cpv`, `place-of-performance` (NUTS codes and country) |
+| Value | `estimated-value-proc`, `estimated-value-cur-proc`, `estimated-value-lot`, `estimated-value-cur-lot` |
+| Dates | `publication-date`, `deadline-receipt-tender-date-lot` |
+| Lots and documents | `identifier-lot`, `document-url-lot`, `links` |
+
+The raw response object is stored in `tender_versions.raw`. Field names change rarely, but the normalizer must treat every field as optional and fixtures under `apps/worker/test/fixtures/ted/` pin the shapes we rely on.
 
 ### Matching design
 1. Candidate generation in SQL (one query per profile, filtered by country, deadline in the future, value range):
@@ -173,6 +223,7 @@ notice_versions.pipeline_state: fetched -> translated -> embedded -> summarized 
 | Both LLM providers down | No chat | Circuit breakers open, chat shows a clear error, cached summaries still shown. |
 | Worker crash mid-job | Job in flight | BullMQ stalled job recovery re-runs it. Idempotent handlers make re-runs safe. |
 | Redis restart | Queues briefly unavailable | AOF persistence on. Outbox relay re-pushes unsent rows. |
+| Outbox row cannot be enqueued | One job never reaches the queue | Backoff, then `status = 'dead'` after 10 attempts and an error log. The next fetch that finds the notice still missing re-queues it. |
 | Postgres down | App down | Health check fails, nginx returns a maintenance page. Restore from backup if data loss. |
 | Stripe webhook retries / out of order | Wrong plan state | Dedup by event id, fetch the current subscription from Stripe on each event. |
 
@@ -330,10 +381,12 @@ LLM_PRIMARY_MODEL=       # see ADR-007
 LLM_FALLBACK_MODEL=      # see ADR-007
 LLM_JUDGE_MODEL=         # must differ from the generator for faithfulness checks
 EMBEDDING_MODEL=Xenova/multilingual-e5-small
-TED_API_URL=https://api.ted.europa.eu/v3/notices/search
+INGEST_ENABLED=true     # off by default: starts the scheduler, outbox relay and ingest handlers
+TED_API_URL=https://api.ted.europa.eu/v3/notices/search   # only api.ted.europa.eu is accepted
 TED_RATE_PER_SEC=1
+INGEST_INITIAL_LOOKBACK_DAYS=3
 INGEST_SCOPE_CPV=72,48,79,71
-INGEST_SCOPE_COUNTRIES=   # empty = all EU/EEA
+INGEST_SCOPE_COUNTRIES=   # empty = all EU/EEA. Read by db:seed, the scope itself lives in ingest_sources.scope
 S3_ENDPOINT=
 S3_BUCKET=
 S3_ACCESS_KEY=
@@ -344,7 +397,7 @@ SENTRY_DSN=
 ### Scheduled jobs (BullMQ repeatable, in the worker)
 | Job | Schedule (UTC) |
 |---|---|
-| `ingest.fetch-window` | every hour at :07 |
+| `ingest.fetch-window` | every hour at :07 (job scheduler `ingest.fetch-window.hourly`) |
 | `alerts.digest-due-users` | every 15 min |
 | `alerts.deadline-reminders` | daily 06:00 |
 | `insights.refresh` | every hour at :37 |
