@@ -7,8 +7,6 @@ import type {
   AuditEntryDto,
   EvalQueueItemDto,
   EvalRunDto,
-  IngestFailureDto,
-  IngestRunDto,
 } from '@noticelens/shared';
 import { addDays, MOCK_NOW } from './util';
 
@@ -29,57 +27,6 @@ export const ADMIN_OVERVIEW: AdminOverviewDto = {
     failed: FAILED[index] ?? 0,
   })),
 };
-
-export const INGEST_RUNS: readonly IngestRunDto[] = Array.from({ length: 10 }, (_, index) => {
-  const started = addDays(MOCK_NOW, -(index + 1) / 24);
-  const isRunning = index === 0;
-  const isPartial = index === 4;
-  return {
-    id: `run-${400 - index}`,
-    startedAt: started,
-    finishedAt: isRunning ? null : addDays(new Date(started), 0.004),
-    fetched: 180 + ((index * 37) % 90),
-    created: 20 + ((index * 11) % 25),
-    updated: 4 + ((index * 5) % 12),
-    failed: isPartial ? 6 : index % 5 === 2 ? 1 : 0,
-    status: isRunning ? 'running' : isPartial ? 'partial' : 'success',
-  };
-});
-
-export const INGEST_FAILURES: readonly IngestFailureDto[] = [
-  {
-    id: 'f1',
-    publicationNumber: '640259-2026',
-    stage: 'translate',
-    error: 'Provider returned 429 after 5 attempts',
-    attempts: 5,
-    at: addDays(MOCK_NOW, -0.2),
-  },
-  {
-    id: 'f2',
-    publicationNumber: '640222-2026',
-    stage: 'fetch',
-    error: 'TED notice XML missing the lots element',
-    attempts: 5,
-    at: addDays(MOCK_NOW, -0.6),
-  },
-  {
-    id: 'f3',
-    publicationNumber: '640185-2026',
-    stage: 'embed',
-    error: 'Text too short to embed (12 characters)',
-    attempts: 3,
-    at: addDays(MOCK_NOW, -1.1),
-  },
-  {
-    id: 'f4',
-    publicationNumber: '640148-2026',
-    stage: 'requirements',
-    error: 'Model output failed schema validation',
-    attempts: 5,
-    at: addDays(MOCK_NOW, -1.4),
-  },
-];
 
 export const AI_USAGE_ROWS: readonly AiUsageRowDto[] = [
   {

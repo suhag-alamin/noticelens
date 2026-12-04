@@ -8,6 +8,7 @@ import { BillingModule } from './billing/billing.module';
 import { AllExceptionsFilter } from './errors/all-exceptions.filter';
 import { HealthModule } from './health/health.module';
 import { InfraModule } from './infra/infra.module';
+import { IngestAdminModule } from './ingest-admin/ingest-admin.module';
 import { LoggerModule } from './logger/logger.module';
 import { MetricsModule } from './metrics/metrics.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
@@ -26,6 +27,7 @@ export class AppModule {
         AuthModule,
         WorkspacesModule,
         BillingModule,
+        IngestAdminModule,
       ],
       providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
     };
