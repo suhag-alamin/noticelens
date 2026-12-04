@@ -1,5 +1,6 @@
 import { type JobPayload, type QueueName, jobPayloadSchema } from '@noticelens/shared';
-import { UnrecoverableError } from 'bullmq';
+import { DelayedError, UnrecoverableError } from 'bullmq';
+import { QuotaDeferred, deferJob } from '@noticelens/llm';
 import type { z } from 'zod';
 import type { JobRuntime } from './job-runtime';
 
@@ -8,7 +9,12 @@ export interface JobLike {
   name: string;
   data: unknown;
   attemptsMade: number;
+  moveToDelayed?: ((timestamp: number, token?: string) => Promise<void>) | undefined;
 }
+
+type DelayableJob = JobLike & {
+  moveToDelayed: NonNullable<JobLike['moveToDelayed']>;
+};
 
 const NANOSECONDS_PER_MILLISECOND = 1_000_000n;
 
@@ -22,7 +28,7 @@ export abstract class JobHandler<S extends z.ZodType<JobPayload> = z.ZodType<Job
 
   protected abstract execute(payload: z.infer<S>, job: JobLike): Promise<void>;
 
-  async run(job: JobLike): Promise<void> {
+  async run(job: JobLike, token?: string): Promise<void> {
     const { logger, metrics } = this.runtime;
     const observation = { queue: this.queue, name: this.name };
     const log = logger.child({
@@ -41,11 +47,24 @@ export abstract class JobHandler<S extends z.ZodType<JobPayload> = z.ZodType<Job
       metrics.observeJob(observation, elapsedMs() / 1000);
       log.info({ durationMs: elapsedMs() }, 'job finished');
     } catch (error) {
+      if (error instanceof QuotaDeferred && job.moveToDelayed) {
+        metrics.observeJob(observation, elapsedMs() / 1000);
+        log.warn({ retryAfterMs: error.retryAfterMs }, 'job deferred by quota');
+        return this.defer(job as DelayableJob, token, error);
+      }
       metrics.observeJob(observation, elapsedMs() / 1000);
       metrics.recordJobFailure(observation);
       log.error({ err: error, durationMs: elapsedMs() }, 'job failed');
       throw error;
     }
+  }
+
+  private defer(
+    job: DelayableJob,
+    token: string | undefined,
+    deferral: QuotaDeferred,
+  ): Promise<never> {
+    return deferJob(job, token, deferral, DelayedError);
   }
 
   private parse(job: JobLike): z.infer<S> {

@@ -1,7 +1,13 @@
+import { PIPELINE_STATES } from '@noticelens/shared';
 import { describe, expect, it } from 'vitest';
 import { describeIngestionError } from './api/ingestion-errors';
 import { ApiClientError } from './api/client';
-import { RUN_STATUS_BADGE, formatDuration, validateBackfillRange } from './ingestion-view';
+import {
+  PIPELINE_STATE_LABEL,
+  RUN_STATUS_BADGE,
+  formatDuration,
+  validateBackfillRange,
+} from './ingestion-view';
 
 describe('formatDuration', () => {
   it.each([
@@ -90,5 +96,11 @@ describe('describeIngestionError', () => {
   it('falls back to a generic message', () => {
     expect(describeIngestionError(new Error('boom'))).toMatch(/try again/i);
     expect(describeIngestionError(failure(500, 'INTERNAL'))).toMatch(/try again/i);
+  });
+});
+
+describe('PIPELINE_STATE_LABEL', () => {
+  it('labels every pipeline state', () => {
+    expect(Object.keys(PIPELINE_STATE_LABEL).sort()).toEqual([...PIPELINE_STATES].sort());
   });
 });

@@ -14,6 +14,7 @@ export async function processUpsertNotice(
   payload: UpsertNoticePayload,
   attempt: number,
   logger?: Pick<Logger, 'warn'>,
+  enqueueEnrichment = false,
 ): Promise<UpsertOutcome> {
   const { notice, raw } = payload;
   try {
@@ -24,6 +25,7 @@ export async function processUpsertNotice(
         notice,
         contentHash: payload.contentHash,
         raw,
+        enqueueEnrichment,
         ...(payload.fetchedAt ? { fetchedAt: new Date(payload.fetchedAt) } : {}),
       });
       await resolveFailures(tx, notice.publicationNumber);

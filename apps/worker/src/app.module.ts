@@ -6,7 +6,9 @@ import type { Redis } from 'ioredis';
 import { createEmailTransport } from '@noticelens/email';
 import type { Logger } from 'pino';
 import { ConfigModule } from './config/config.module';
+import { enrichProviders } from './enrich/enrich.providers.js';
 import { ingestProviders } from './ingest/ingest.providers.js';
+import { OutboxRelayService } from './ingest/outbox-relay.service.js';
 import type { Env } from './config/env';
 import { BillingProcessEventHandler } from './jobs/billing.handler';
 import { EmailSendHandler } from './jobs/email.handler';
@@ -18,7 +20,14 @@ import { WorkerHost } from './jobs/worker-host';
 import { LoggerModule } from './logger/logger.module';
 import { MetricsModule } from './metrics/metrics.module';
 import { QueueModule } from './queue/queue.module';
-import { EMAIL_TRANSPORT, LLM_RUNTIME, LOGGER, REDIS, SUBSCRIPTION_SOURCE, WORKER_DB } from './tokens';
+import {
+  EMAIL_TRANSPORT,
+  LLM_RUNTIME,
+  LOGGER,
+  REDIS,
+  SUBSCRIPTION_SOURCE,
+  WORKER_DB,
+} from './tokens';
 import { WorkerDbShutdown } from './jobs/worker-db-shutdown';
 
 function buildTransport(env: Env): ReturnType<typeof createEmailTransport> {
@@ -41,7 +50,11 @@ const LLM_ACTOR_ID = 'system:llm';
 
 function dbProviders(env: Env): Provider[] {
   const databaseUrl = env.DATABASE_URL_WORKER;
-  if (!databaseUrl || !(env.STRIPE_SECRET_KEY || env.LLM_MODE || env.INGEST_ENABLED)) return [];
+  if (
+    !databaseUrl ||
+    !(env.STRIPE_SECRET_KEY || env.LLM_MODE || env.INGEST_ENABLED || env.ENRICH_ENABLED)
+  )
+    return [];
   return [
     { provide: WORKER_DB, useFactory: (): WorkerClient => createWorkerClient(databaseUrl) },
     WorkerDbShutdown,
@@ -82,6 +95,11 @@ function embeddingProviders(env: Env): Provider[] {
   return env.EMBEDDINGS_WARM ? [EmbeddingsWarmup] : [];
 }
 
+function relayProviders(env: Env): Provider[] {
+  if (!env.DATABASE_URL_WORKER || !(env.INGEST_ENABLED || env.ENRICH_ENABLED)) return [];
+  return [OutboxRelayService];
+}
+
 @Module({})
 export class WorkerModule {
   static register(env: Env, logger: Logger, extraHandlers: Provider[] = []): DynamicModule {
@@ -105,6 +123,8 @@ export class WorkerModule {
         ...llmProviders(env),
         ...embeddingProviders(env),
         ...ingestProviders(env),
+        ...enrichProviders(env),
+        ...relayProviders(env),
         ...extraHandlers,
       ],
       exports: [WorkerHost, JobRuntime],

@@ -1,5 +1,7 @@
+import { QuotaDeferred } from '@noticelens/llm';
 import { jobPayloadSchema } from '@noticelens/shared';
-import { describe, expect, it } from 'vitest';
+import { DelayedError } from 'bullmq';
+import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { MetricsService } from '../metrics/metrics.service';
 import { JobHandler, type JobLike } from './job-handler';
@@ -107,5 +109,46 @@ describe('JobHandler', () => {
     const { handler, logs } = setup();
     await handler.run(job({ data: { jobKey: 'match.t1.p1', value: 424242 } }));
     expect(JSON.stringify(logs)).not.toContain('424242');
+  });
+
+  it('moves the job to delayed on QuotaDeferred without counting a failure', async () => {
+    const { handler, logs, metrics } = setup();
+    handler.failWith = new QuotaDeferred(30_000);
+    const moveToDelayed = vi.fn().mockResolvedValue(undefined);
+    const before = Date.now();
+
+    await expect(handler.run(job({ moveToDelayed }), 'token-1')).rejects.toBeInstanceOf(
+      DelayedError,
+    );
+
+    expect(moveToDelayed).toHaveBeenCalledTimes(1);
+    const [timestamp, token] = moveToDelayed.mock.calls[0] as [number, string];
+    expect(timestamp).toBeGreaterThanOrEqual(before + 30_000);
+    expect(token).toBe('token-1');
+    expect(logs.map((l) => l.msg)).toContain('job deferred by quota');
+    expect(await metrics.registry.metrics()).not.toMatch(/job_failures_total\{[^}]*\} 1/);
+  });
+
+  it('calls moveToDelayed with the job as this, as BullMQ requires', async () => {
+    const { handler } = setup();
+    handler.failWith = new QuotaDeferred(1_000);
+    const seenThis: unknown[] = [];
+    const realJob = {
+      ...job(),
+      moveToDelayed(this: unknown): Promise<void> {
+        seenThis.push(this);
+        return Promise.resolve();
+      },
+    };
+
+    await expect(handler.run(realJob, 't')).rejects.toBeInstanceOf(DelayedError);
+
+    expect(seenThis).toEqual([realJob]);
+  });
+
+  it('rethrows QuotaDeferred when the job cannot be delayed', async () => {
+    const { handler } = setup();
+    handler.failWith = new QuotaDeferred(5_000);
+    await expect(handler.run(job())).rejects.toBeInstanceOf(QuotaDeferred);
   });
 });

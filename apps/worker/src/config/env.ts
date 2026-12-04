@@ -37,6 +37,7 @@ const envSchema = z
     HF_LOCAL_ONLY: booleanFlag.default(false),
     EMBEDDING_REVISION: z.string().regex(/^[a-f0-9]{40}$/, 'must be a 40 character commit hash').optional(),
     INGEST_ENABLED: booleanFlag.default(false),
+    ENRICH_ENABLED: booleanFlag.default(false),
     TED_API_URL: z.url().refine(isTedApiUrl, 'must be an https URL on api.ted.europa.eu').default(DEFAULT_TED_API_URL),
     TED_RATE_PER_SEC: z.coerce.number().positive().max(MAX_TED_RATE_PER_SEC).default(1),
     INGEST_INITIAL_LOOKBACK_DAYS: z.coerce.number().int().min(1).max(MAX_INITIAL_LOOKBACK_DAYS).default(3),
@@ -56,6 +57,9 @@ const envSchema = z
     }
     if (env.INGEST_ENABLED && !env.DATABASE_URL_WORKER) {
       ctx.addIssue({ code: 'custom', path: ['DATABASE_URL_WORKER'], message: 'DATABASE_URL_WORKER is required when INGEST_ENABLED is true' });
+    }
+    if (env.ENRICH_ENABLED && !env.DATABASE_URL_WORKER) {
+      ctx.addIssue({ code: 'custom', path: ['DATABASE_URL_WORKER'], message: 'DATABASE_URL_WORKER is required when ENRICH_ENABLED is true' });
     }
     if (!env.LLM_MODE) return;
     if (env.LLM_MODE === 'fake') {

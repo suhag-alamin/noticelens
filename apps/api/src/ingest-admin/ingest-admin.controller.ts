@@ -49,6 +49,11 @@ export class IngestAdminController {
     return this.service.health();
   }
 
+  @Get('pipeline')
+  pipeline() {
+    return this.service.pipelineCounts();
+  }
+
   @Post('failures/:id/retry')
   @HttpCode(ACCEPTED)
   async retry(

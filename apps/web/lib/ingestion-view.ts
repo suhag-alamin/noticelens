@@ -1,4 +1,4 @@
-import { MAX_BACKFILL_DAYS, type IngestRunStatus } from '@noticelens/shared';
+import { MAX_BACKFILL_DAYS, type IngestRunStatus, type PipelineState } from '@noticelens/shared';
 
 const SECOND_MS = 1_000;
 const MINUTE_SECONDS = 60;
@@ -12,6 +12,15 @@ export const RUN_STATUS_BADGE: Record<IngestRunStatus, { label: string; variant:
   succeeded: { label: 'Succeeded', variant: 'success' },
   partial: { label: 'Partial', variant: 'warning' },
   failed: { label: 'Failed', variant: 'danger' },
+};
+
+export const PIPELINE_STATE_LABEL: Record<PipelineState, string> = {
+  fetched: 'Fetched',
+  translated: 'Translated',
+  embedded: 'Embedded',
+  summarized: 'Summarized',
+  matched: 'Matched',
+  failed: 'Failed',
 };
 
 export function formatDuration(ms: number | null): string {

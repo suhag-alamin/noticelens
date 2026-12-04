@@ -12,6 +12,7 @@ import { describeIngestionError } from '@/lib/api/ingestion-errors';
 import { BackfillForm } from './ingestion/backfill-form';
 import { FailuresTable } from './ingestion/failures-table';
 import { HealthCard } from './ingestion/health-card';
+import { PipelineCounts } from './ingestion/pipeline-counts';
 import { RunsTable } from './ingestion/runs-table';
 import { useIngestion } from './ingestion/use-ingestion';
 
@@ -44,7 +45,7 @@ export function IngestionView() {
   }
   if (data.load.status === 'error') return <ErrorState onRetry={data.refresh} />;
 
-  const { health, runs, failures } = data.load;
+  const { health, pipeline, runs, failures } = data.load;
   return (
     <div className="flex flex-col gap-8">
       <div className="flex justify-end">
@@ -53,6 +54,7 @@ export function IngestionView() {
         </Button>
       </div>
       <HealthCard health={health} />
+      <PipelineCounts counts={pipeline} />
       <RunsTable
         runs={runs.items}
         hasMore={runs.nextCursor !== null}

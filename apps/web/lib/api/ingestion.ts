@@ -4,6 +4,7 @@ import type {
   IngestHealthDto,
   IngestRunDto,
   Page,
+  PipelineCountsDto,
 } from '@noticelens/shared';
 import { apiClient } from './client';
 
@@ -26,6 +27,7 @@ function pageQuery(cursor: string | null, extra: Record<string, string> = {}): s
 
 export const ingestionApi = {
   health: () => required(apiClient.get<IngestHealthDto>(`${BASE}/health`)),
+  pipeline: () => required(apiClient.get<PipelineCountsDto>(`${BASE}/pipeline`)),
   runs: (cursor: string | null = null) =>
     required(apiClient.get<Page<IngestRunDto>>(`${BASE}/runs${pageQuery(cursor)}`)),
   failures: (state: FailureState, cursor: string | null = null) =>

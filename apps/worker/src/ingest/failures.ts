@@ -2,6 +2,7 @@ import { Prisma, type TenantTx } from '@noticelens/db';
 import { MAX_FAILURE_ATTEMPTS, type IngestFailureStage } from '@noticelens/shared';
 
 const MAX_ERROR_LENGTH = 1_000;
+const INGESTION_STAGES: readonly IngestFailureStage[] = ['fetch', 'normalize', 'upsert'];
 
 export interface FailureInput {
   runId: string | null;
@@ -67,7 +68,19 @@ function upsertOpen(
 
 export async function resolveFailures(tx: TenantTx, publicationNumber: string): Promise<number> {
   const result = await tx.ingestFailure.updateMany({
-    where: { publicationNumber, resolvedAt: null },
+    where: { publicationNumber, stage: { in: [...INGESTION_STAGES] }, resolvedAt: null },
+    data: { resolvedAt: new Date() },
+  });
+  return result.count;
+}
+
+export async function resolveStageFailures(
+  tx: TenantTx,
+  publicationNumber: string,
+  stage: IngestFailureStage,
+): Promise<number> {
+  const result = await tx.ingestFailure.updateMany({
+    where: { publicationNumber, stage, resolvedAt: null },
     data: { resolvedAt: new Date() },
   });
   return result.count;

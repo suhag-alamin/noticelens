@@ -1,3 +1,5 @@
+import type { PipelineState } from '../enums';
+
 export interface AdminOverviewDto {
   users: number;
   workspaces: number;
@@ -48,6 +50,8 @@ export interface IngestHealthDto {
   deadLettered: number;
   nextRunAt: string;
 }
+
+export type PipelineCountsDto = Record<PipelineState, number> & { withSummary: number };
 
 export interface BackfillAcceptedDto {
   jobKey: string;

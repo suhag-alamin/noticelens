@@ -75,10 +75,10 @@ export class WorkerHost implements OnApplicationBootstrap, BeforeApplicationShut
   private createWorker(queue: QueueName, handlers: Map<string, JobHandler>): Worker {
     const worker = new Worker(
       queue,
-      async (job) => {
+      async (job, token) => {
         const handler = handlers.get(job.name);
         if (!handler) throw new UnrecoverableError(`no handler registered for ${job.name}`);
-        await handler.run(job);
+        await handler.run(job, token);
       },
       {
         connection: this.redis,

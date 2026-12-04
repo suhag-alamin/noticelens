@@ -1,11 +1,18 @@
 'use client';
 
 import * as React from 'react';
-import type { IngestFailureDto, IngestHealthDto, IngestRunDto, Page } from '@noticelens/shared';
+import type {
+  IngestFailureDto,
+  IngestHealthDto,
+  IngestRunDto,
+  Page,
+  PipelineCountsDto,
+} from '@noticelens/shared';
 import { type FailureState, ingestionApi } from '@/lib/api/ingestion';
 
 interface Loaded {
   health: IngestHealthDto;
+  pipeline: PipelineCountsDto;
   runs: Page<IngestRunDto>;
   failures: Page<IngestFailureDto>;
 }
@@ -31,9 +38,14 @@ export function useIngestion(): IngestionData {
 
   React.useEffect(() => {
     let isCancelled = false;
-    Promise.all([ingestionApi.health(), ingestionApi.runs(), ingestionApi.failures(failureState)])
-      .then(([health, runs, failures]) => {
-        if (!isCancelled) setLoad({ status: 'ready', health, runs, failures });
+    Promise.all([
+      ingestionApi.health(),
+      ingestionApi.pipeline(),
+      ingestionApi.runs(),
+      ingestionApi.failures(failureState),
+    ])
+      .then(([health, pipeline, runs, failures]) => {
+        if (!isCancelled) setLoad({ status: 'ready', health, pipeline, runs, failures });
       })
       .catch(() => {
         if (!isCancelled) setLoad({ status: 'error' });

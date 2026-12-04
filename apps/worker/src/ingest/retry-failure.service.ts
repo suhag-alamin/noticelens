@@ -16,6 +16,7 @@ export type RetryOutcome = 'resolved' | 'failed' | 'skipped';
 export interface RetryDeps {
   db: Pick<WorkerClient, 'db' | 'transaction'>;
   ted: { fetchNotice(publicationNumber: string): Promise<TedNotice | null> };
+  enqueueEnrichment?: boolean;
 }
 
 function messageOf(error: unknown): string {
@@ -33,7 +34,12 @@ export async function retryFailure(deps: RetryDeps, failureId: string): Promise<
     if (!raw) throw new Error(`notice ${publicationNumber} was not found on TED`);
     const notice = normalizeNotice(raw);
     await deps.db.transaction(async (tx) => {
-      await upsertNotice(tx, { notice, contentHash: contentHash(notice), raw });
+      await upsertNotice(tx, {
+        notice,
+        contentHash: contentHash(notice),
+        raw,
+        enqueueEnrichment: deps.enqueueEnrichment ?? false,
+      });
       await resolveFailures(tx, publicationNumber);
     });
     return 'resolved';

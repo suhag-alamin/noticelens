@@ -7,7 +7,8 @@ import {
 } from '@noticelens/shared';
 import { retryFailure } from '../ingest/retry-failure.service.js';
 import type { TedClient } from '../ingest/ted.client.js';
-import { TED_CLIENT, WORKER_DB } from '../tokens';
+import type { Env } from '../config/env';
+import { ENV, TED_CLIENT, WORKER_DB } from '../tokens';
 import { JobHandler } from './job-handler';
 import { JobRuntime } from './job-runtime';
 
@@ -21,11 +22,15 @@ export class IngestRetryFailureHandler extends JobHandler<typeof retryFailurePay
     @Inject(JobRuntime) runtime: JobRuntime,
     @Inject(WORKER_DB) private readonly db: WorkerClient,
     @Inject(TED_CLIENT) private readonly ted: TedClient,
+    @Inject(ENV) private readonly env: Env,
   ) {
     super(runtime);
   }
 
   protected async execute(payload: RetryFailurePayload): Promise<void> {
-    await retryFailure({ db: this.db, ted: this.ted }, payload.failureId);
+    await retryFailure(
+      { db: this.db, ted: this.ted, enqueueEnrichment: this.env.ENRICH_ENABLED },
+      payload.failureId,
+    );
   }
 }

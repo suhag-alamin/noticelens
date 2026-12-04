@@ -11,7 +11,6 @@ import { FETCH_WINDOW_SERVICE, LOGGER, TED_CLIENT, WORKER_DB } from '../tokens';
 import { createAdvisoryLockAcquirer } from './advisory-lock.js';
 import { FetchWindowService } from './fetch-window.service.js';
 import { IngestScheduler } from './ingest-scheduler.service.js';
-import { OutboxRelayService } from './outbox-relay.service.js';
 import { TedClient } from './ted.client.js';
 
 export function ingestProviders(env: Env): Provider[] {
@@ -45,7 +44,6 @@ export function ingestProviders(env: Env): Provider[] {
     IngestBackfillHandler,
     IngestUpsertNoticeHandler,
     IngestRetryFailureHandler,
-    OutboxRelayService,
     IngestScheduler,
   ];
 }

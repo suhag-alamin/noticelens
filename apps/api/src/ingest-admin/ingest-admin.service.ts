@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   INGEST_SOURCE_TED,
+  PIPELINE_STATES,
   backfillDays,
   ingestScopeSchema,
   type BackfillAcceptedDto,
@@ -10,6 +11,8 @@ import {
   type IngestRunDto,
   type IngestRunStatus,
   type Page,
+  type PipelineCountsDto,
+  type PipelineState,
 } from '@noticelens/shared';
 import type pg from 'pg';
 import { ApiError } from '../errors/api-error';
@@ -163,6 +166,27 @@ export class IngestAdminService {
       deadLettered: Number(counts?.dead ?? 0),
       nextRunAt: nextScheduledRun(new Date()).toISOString(),
     };
+  }
+
+  async pipelineCounts(): Promise<PipelineCountsDto> {
+    const { rows } = await this.pool.query<{
+      pipeline_state: PipelineState;
+      total: string;
+      with_summary: string;
+    }>(
+      `select pipeline_state, count(*) as total, count(summary) as with_summary
+       from tender_versions where is_current group by pipeline_state`,
+    );
+    const counts = Object.fromEntries(PIPELINE_STATES.map((state) => [state, 0])) as Record<
+      PipelineState,
+      number
+    >;
+    let withSummary = 0;
+    for (const row of rows) {
+      counts[row.pipeline_state] = Number(row.total);
+      withSummary += Number(row.with_summary);
+    }
+    return { ...counts, withSummary };
   }
 
   async retryFailure(id: string): Promise<void> {

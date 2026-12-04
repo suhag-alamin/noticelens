@@ -1,6 +1,8 @@
 import { Prisma, type TenantTx } from '@noticelens/db';
 import type { NormalizedNotice } from '@noticelens/shared';
+import { ENRICH_JOB_DETECT_TRANSLATE, detectTranslateJobKey } from '@noticelens/shared';
 import { upsertBuyer } from './buyer.js';
+import { enqueueOutbox } from './outbox.js';
 
 export type UpsertKind = 'created' | 'versioned' | 'unchanged' | 'stale';
 
@@ -15,9 +17,27 @@ export interface UpsertInput {
   contentHash: string;
   raw: Record<string, unknown>;
   fetchedAt?: Date;
+  enqueueEnrichment?: boolean;
 }
 
 export async function upsertNotice(tx: TenantTx, input: UpsertInput): Promise<UpsertOutcome> {
+  const outcome = await applyUpsert(tx, input);
+  if (input.enqueueEnrichment && (outcome.kind === 'created' || outcome.kind === 'versioned')) {
+    await enqueueOutbox(tx, [
+      {
+        queue: 'enrich',
+        jobName: ENRICH_JOB_DETECT_TRANSLATE,
+        payload: {
+          jobKey: detectTranslateJobKey(outcome.versionId),
+          tenderVersionId: outcome.versionId,
+        },
+      },
+    ]);
+  }
+  return outcome;
+}
+
+async function applyUpsert(tx: TenantTx, input: UpsertInput): Promise<UpsertOutcome> {
   const { notice, contentHash, raw, fetchedAt } = input;
   const buyerId = await upsertBuyer(tx, notice.buyer);
   const tender = await tx.tender.upsert({

@@ -108,7 +108,7 @@ flowchart LR
   fetch -->|per notice| upsert[ingest.upsert-notice]
   upsert -->|new version| lang[enrich.detect-translate]
   lang --> chunk[enrich.chunk-embed]
-  chunk --> summ[enrich.summarize-extract]
+  chunk -.->|on demand| summ[enrich.summarize-extract]
   chunk --> match[match.tender-against-profiles]
   match --> judge[match.llm-judge]
   judge --> notify[notify.high-score-match]
@@ -117,7 +117,7 @@ flowchart LR
 | Queue | Concurrency | Rate limit | Attempts | Notes |
 |---|---|---|---|---|
 | `ingest` | 2 | TED: 1 req/s | 5, exp backoff | Polite to a public API. |
-| `enrich` | 2 | via LLM gateway buckets | 5 | Translation and summary are cached by content hash. |
+| `enrich` | 2 | via LLM gateway buckets | 5 | Translation and summary are cached by content hash. A quota deferral moves the job to delayed without using an attempt. |
 | `embed` | 1 | CPU bound | 3 | Batches of 32 chunks. |
 | `match` | 4 | | 3 | Pure SQL plus scoring. |
 | `llm-judge` | 2 | via buckets, background priority | 5 | |
@@ -141,10 +141,19 @@ Ingest jobs (queue `ingest`, handlers in `apps/worker/src/jobs/ingest-*.handler.
 | `ingest.backfill` | `ingest.backfill.{yyyymmdd}.{yyyymmdd}` | Walks a date range one day at a time through `ingest.fetch-window` and waits for the lock instead of skipping. |
 | `ingest.retry-failure` | `ingest.retry.{failureId}.{attempts}` | Refetches one notice by publication number and re-runs normalize and upsert. |
 
+Enrichment jobs (handlers in `apps/worker/src/jobs/enrich-*.handler.ts`, enabled by `ENRICH_ENABLED`):
+| Job | Queue | Key | What it does |
+|---|---|---|---|
+| `enrich.detect-translate` | `enrich` | `enrich.{versionId}.translate` | Translates title and description in one call when the language is not English, checks that every number survived, stores `title_en` and `description_en`, then queues `enrich.chunk-embed`. Enqueued by `upsertNotice` for a new or reverted version. |
+| `enrich.chunk-embed` | `embed` | `enrich.{versionId}.chunk-embed` | Builds the English text from title, description and lots, chunks it (about 400 to 600 tokens, 80 overlap, never across sections), embeds in batches of 32 and replaces the version's `tender_chunks` rows in one transaction, then queues `match.tender-against-profiles`. |
+| `enrich.summarize-extract` | `enrich` | `enrich.{versionId}.summary.v1` | Runs `tender.summarize` and `tender.requirements`, drops requirements whose quote is not in the source and stores both. Queued only by `requestSummary` (ADR-035). |
+
+Each stage does nothing when its output already exists or the version has moved past it. Failures are recorded in `ingest_failures` with the stage, and the version becomes `failed` only when the last attempt of a translate or embed job fails. `pnpm --filter @noticelens/worker enrich:backlog` queues versions still in `fetched`.
+
 ### Ingestion state machine
 ```
 ingest_runs: pending -> running -> succeeded | failed | partial
-tender_versions.pipeline_state: fetched -> translated -> embedded -> summarized -> matched  (any -> failed(stage, error))
+tender_versions.pipeline_state: fetched -> translated -> embedded -> [summarized] -> matched  (any -> failed(stage), see ADR-035)
 ```
 - Watermark: `ingest_sources.last_success_published_at`. A run covers `[watermark - 2 days overlap, now]`. The overlap catches late publications. Idempotency makes the overlap safe.
 - Only one ingestion run at a time: Postgres advisory lock `pg_try_advisory_lock(hashtext('ingest:ted'))`. A second worker skips.

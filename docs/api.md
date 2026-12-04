@@ -100,6 +100,7 @@ SSE events: `meta {threadId, messageId}`, `token {text}`, `citation {n, chunkId,
 | GET | `/admin/ingest/runs?cursor=&limit=` runs with counts and window, newest first |
 | GET | `/admin/ingest/failures?state=open|dead_lettered|resolved&cursor=&limit=` |
 | GET | `/admin/ingest/health` source status, watermark, last run, open and dead lettered failures, next run |
+| GET | `/admin/ingest/pipeline` counts of current notice versions per `pipeline_state` (fetched, translated, embedded, summarized, matched, failed) and `withSummary`, the number that hold an AI summary |
 | POST | `/admin/ingest/backfill` `{ from, to }` (YYYY-MM-DD, at most 30 days, not in the future). 202, queues one `ingest.backfill` job that runs one window per day |
 | POST | `/admin/ingest/failures/:id/retry` 202. 404 unknown, 409 already resolved, 422 stage not retryable yet |
 | GET | `/admin/ai/usage?from=&to=&groupBy=task|provider|workspace` |

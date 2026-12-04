@@ -112,6 +112,17 @@ describe('loadEnv', () => {
     expect(() => loadEnv({ ...valid, EMBEDDING_REVISION: 'main' })).toThrow(/EMBEDDING_REVISION/);
   });
 
+  describe('enrichment', () => {
+    it('is off by default and needs the worker database url when enabled', () => {
+      expect(loadEnv(valid).ENRICH_ENABLED).toBe(false);
+      expect(() => loadEnv({ ...valid, ENRICH_ENABLED: 'true' })).toThrow(/DATABASE_URL_WORKER/);
+      expect(
+        loadEnv({ ...valid, ENRICH_ENABLED: 'true', DATABASE_URL_WORKER: 'postgresql://u:p@localhost:5432/db' })
+          .ENRICH_ENABLED,
+      ).toBe(true);
+    });
+  });
+
   describe('ingestion', () => {
     it('is off by default with the documented TED defaults', () => {
       expect(loadEnv(valid)).toMatchObject({

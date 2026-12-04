@@ -101,6 +101,7 @@ describe('admin ingestion endpoints', () => {
       ['GET', `${BASE}/runs`],
       ['GET', `${BASE}/failures`],
       ['GET', `${BASE}/health`],
+      ['GET', `${BASE}/pipeline`],
       ['POST', `${BASE}/backfill`],
     ] as const)('rejects anonymous %s %s', async (method, url) => {
       const res = await harness.client().send(method, url, { body: {} });
@@ -112,6 +113,7 @@ describe('admin ingestion endpoints', () => {
       ['GET', `${BASE}/runs`],
       ['GET', `${BASE}/failures`],
       ['GET', `${BASE}/health`],
+      ['GET', `${BASE}/pipeline`],
       ['POST', `${BASE}/backfill`],
     ] as const)('rejects a member who is not a platform admin for %s %s', async (method, url) => {
       const res = await member.client.send(method, url, {
@@ -226,6 +228,53 @@ describe('admin ingestion endpoints', () => {
       expect(next.getUTCMinutes()).toBe(7);
       expect(next.getTime()).toBeGreaterThan(Date.now());
       expect(next.getTime()).toBeLessThanOrEqual(Date.now() + 60 * 60 * 1000);
+    });
+  });
+
+  describe('GET /pipeline', () => {
+    it('counts current versions by pipeline state and those with a summary', async () => {
+      const buyer = await harness.admin.query(
+        `insert into buyers (country, name, normalized_name) values ('DE', 'Pipeline Buyer', 'pipeline buyer') returning id`,
+      );
+      const buyerId = (buyer.rows[0] as { id: string }).id;
+      const seeds = [
+        { state: 'fetched', summary: null, current: true },
+        { state: 'fetched', summary: null, current: true },
+        { state: 'embedded', summary: null, current: true },
+        { state: 'matched', summary: { whatTheyWant: 'x' }, current: true },
+        { state: 'failed', summary: null, current: true },
+        { state: 'embedded', summary: null, current: false },
+      ];
+      for (const [index, seed] of seeds.entries()) {
+        const tender = await harness.admin.query(
+          `insert into tenders (ted_publication_number, buyer_id) values ($1, $2) returning id`,
+          [`pipeline-${index}-2026`, buyerId],
+        );
+        await harness.admin.query(
+          `insert into tender_versions (tender_id, content_hash, raw, title_original, published_at, ted_url, pipeline_state, summary, is_current)
+           values ($1, $2, '{}', 'Pipeline tender', now(), 'https://ted.europa.eu/notice/1', $3::pipeline_state, $4::jsonb, $5)`,
+          [
+            (tender.rows[0] as { id: string }).id,
+            `pipeline-hash-${index}`,
+            seed.state,
+            seed.summary === null ? null : JSON.stringify(seed.summary),
+            seed.current,
+          ],
+        );
+      }
+
+      const res = await admin.client.send('GET', `${BASE}/pipeline`);
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({
+        fetched: 2,
+        translated: 0,
+        embedded: 1,
+        summarized: 0,
+        matched: 1,
+        failed: 1,
+        withSummary: 1,
+      });
     });
   });
 
