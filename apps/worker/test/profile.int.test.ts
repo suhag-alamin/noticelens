@@ -14,8 +14,9 @@ import {
 } from '@noticelens/db/test';
 import { LlmOutputInvalid, LlmUnavailable } from '@noticelens/llm';
 import {
-  MATCH_JOB_PROFILE_BATCH,
+  MATCH_JOB_PROFILE_AGAINST_TENDERS,
   PROFILE_EXTRACT_JOB,
+  matchProfileJobKey,
   profileExtractJobKey,
   type JobEventDto,
   type ProfileExtraction,
@@ -237,7 +238,7 @@ describe('FR-PRF profile jobs', () => {
       profileVersionId: refs.profileVersionId,
     });
 
-    it('embeds the canonical text with the query prefix path and enqueues batched match jobs', async () => {
+    it('embeds the canonical text with the query prefix path and enqueues one profile match job', async () => {
       const result = await embedProfileVersion(deps(), embedPayload());
 
       expect(result).toBe('embedded');
@@ -250,30 +251,33 @@ describe('FR-PRF profile jobs', () => {
       );
       expect(stored.rows[0]?.has).toBe(true);
 
-      const batches = await admin.query<{ payload: { tenderVersionIds: string[]; batch: number } }>(
-        'select payload from outbox where job_name = $1',
-        [MATCH_JOB_PROFILE_BATCH],
+      const jobs = await admin.query<{ job_key: string; payload: { profileVersionId: string; workspaceId: string } }>(
+        'select job_key, payload from outbox where job_name = $1',
+        [MATCH_JOB_PROFILE_AGAINST_TENDERS],
       );
-      expect(batches.rows.length).toBeGreaterThanOrEqual(1);
-      expect(batches.rows[0]?.payload.batch).toBe(0);
-      expect(batches.rows[0]?.payload.tenderVersionIds).toContain(refs.tenderVersionId);
+      expect(jobs.rows).toHaveLength(1);
+      expect(jobs.rows[0]?.job_key).toBe(matchProfileJobKey(refs.profileVersionId));
+      expect(jobs.rows[0]?.payload).toMatchObject({
+        profileVersionId: refs.profileVersionId,
+        workspaceId: refs.workspaceId,
+      });
     });
 
     it('is idempotent when the job runs twice', async () => {
       await embedProfileVersion(deps(), embedPayload());
-      const before = await admin.query('select 1 from outbox where job_name = $1', [MATCH_JOB_PROFILE_BATCH]);
+      const before = await admin.query('select 1 from outbox where job_name = $1', [MATCH_JOB_PROFILE_AGAINST_TENDERS]);
       await embedProfileVersion(deps(), embedPayload());
-      const after = await admin.query('select 1 from outbox where job_name = $1', [MATCH_JOB_PROFILE_BATCH]);
+      const after = await admin.query('select 1 from outbox where job_name = $1', [MATCH_JOB_PROFILE_AGAINST_TENDERS]);
       expect(after.rowCount).toBe(before.rowCount);
     });
 
     it('does not enqueue matching for a version that is no longer current', async () => {
-      await admin.query("delete from outbox where job_name = $1", [MATCH_JOB_PROFILE_BATCH]);
+      await admin.query("delete from outbox where job_name = $1", [MATCH_JOB_PROFILE_AGAINST_TENDERS]);
       await admin.query('update company_profiles set current_version_id = null where id = $1', [refs.profileId]);
 
       await embedProfileVersion(deps(), embedPayload());
 
-      const rows = await admin.query('select 1 from outbox where job_name = $1', [MATCH_JOB_PROFILE_BATCH]);
+      const rows = await admin.query('select 1 from outbox where job_name = $1', [MATCH_JOB_PROFILE_AGAINST_TENDERS]);
       expect(rows.rowCount).toBe(0);
       await admin.query('update company_profiles set current_version_id = $1 where id = $2', [refs.profileVersionId, refs.profileId]);
     });

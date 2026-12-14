@@ -7,6 +7,7 @@ import { createEmailTransport } from '@noticelens/email';
 import type { Logger } from 'pino';
 import { ConfigModule } from './config/config.module';
 import { enrichProviders } from './enrich/enrich.providers.js';
+import { matchProviders } from './match/match.providers';
 import { profileProviders } from './profile/profile.providers';
 import { ingestProviders } from './ingest/ingest.providers.js';
 import { OutboxRelayService } from './ingest/outbox-relay.service.js';
@@ -58,7 +59,8 @@ function dbProviders(env: Env): Provider[] {
       env.LLM_MODE ||
       env.INGEST_ENABLED ||
       env.ENRICH_ENABLED ||
-      env.PROFILES_ENABLED
+      env.PROFILES_ENABLED ||
+      env.MATCH_ENABLED
     )
   )
     return [];
@@ -103,7 +105,7 @@ function embeddingProviders(env: Env): Provider[] {
 }
 
 function relayProviders(env: Env): Provider[] {
-  if (!env.DATABASE_URL_WORKER || !(env.INGEST_ENABLED || env.ENRICH_ENABLED)) return [];
+  if (!env.DATABASE_URL_WORKER || !(env.INGEST_ENABLED || env.ENRICH_ENABLED || env.MATCH_ENABLED || env.PROFILES_ENABLED)) return [];
   return [OutboxRelayService];
 }
 
@@ -132,6 +134,7 @@ export class WorkerModule {
         ...ingestProviders(env),
         ...enrichProviders(env),
         ...profileProviders(env),
+        ...matchProviders(env),
         ...relayProviders(env),
         ...extraHandlers,
       ],

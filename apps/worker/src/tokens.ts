@@ -10,3 +10,4 @@ export const TED_CLIENT = Symbol('TED_CLIENT');
 export const FETCH_WINDOW_SERVICE = Symbol('FETCH_WINDOW_SERVICE');
 export const ENRICH_DEPS = Symbol('ENRICH_DEPS');
 export const PROFILE_DEPS = Symbol('PROFILE_DEPS');
+export const MATCH_DEPS = Symbol('MATCH_DEPS');

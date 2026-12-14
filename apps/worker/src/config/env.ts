@@ -39,6 +39,7 @@ const envSchema = z
     INGEST_ENABLED: booleanFlag.default(false),
     ENRICH_ENABLED: booleanFlag.default(false),
     PROFILES_ENABLED: booleanFlag.default(false),
+    MATCH_ENABLED: booleanFlag.default(false),
     S3_ENDPOINT: z.url().optional(),
     S3_BUCKET: z.string().min(1).optional(),
     S3_ACCESS_KEY: z.string().min(1).optional(),
@@ -69,6 +70,9 @@ const envSchema = z
     }
     if (env.PROFILES_ENABLED && !(env.S3_ENDPOINT && env.S3_BUCKET && env.S3_ACCESS_KEY && env.S3_SECRET_KEY)) {
       ctx.addIssue({ code: 'custom', path: ['S3_ENDPOINT'], message: 'S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY and S3_SECRET_KEY are required when PROFILES_ENABLED is true' });
+    }
+    if (env.MATCH_ENABLED && !env.DATABASE_URL_WORKER) {
+      ctx.addIssue({ code: 'custom', path: ['DATABASE_URL_WORKER'], message: 'DATABASE_URL_WORKER is required when MATCH_ENABLED is true' });
     }
     if (env.ENRICH_ENABLED && !env.DATABASE_URL_WORKER) {
       ctx.addIssue({ code: 'custom', path: ['DATABASE_URL_WORKER'], message: 'DATABASE_URL_WORKER is required when ENRICH_ENABLED is true' });
