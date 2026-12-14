@@ -7,6 +7,7 @@ import { createEmailTransport } from '@noticelens/email';
 import type { Logger } from 'pino';
 import { ConfigModule } from './config/config.module';
 import { enrichProviders } from './enrich/enrich.providers.js';
+import { profileProviders } from './profile/profile.providers';
 import { ingestProviders } from './ingest/ingest.providers.js';
 import { OutboxRelayService } from './ingest/outbox-relay.service.js';
 import type { Env } from './config/env';
@@ -52,7 +53,13 @@ function dbProviders(env: Env): Provider[] {
   const databaseUrl = env.DATABASE_URL_WORKER;
   if (
     !databaseUrl ||
-    !(env.STRIPE_SECRET_KEY || env.LLM_MODE || env.INGEST_ENABLED || env.ENRICH_ENABLED)
+    !(
+      env.STRIPE_SECRET_KEY ||
+      env.LLM_MODE ||
+      env.INGEST_ENABLED ||
+      env.ENRICH_ENABLED ||
+      env.PROFILES_ENABLED
+    )
   )
     return [];
   return [
@@ -124,6 +131,7 @@ export class WorkerModule {
         ...embeddingProviders(env),
         ...ingestProviders(env),
         ...enrichProviders(env),
+        ...profileProviders(env),
         ...relayProviders(env),
         ...extraHandlers,
       ],

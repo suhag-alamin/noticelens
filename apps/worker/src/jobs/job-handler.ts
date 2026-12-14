@@ -26,9 +26,9 @@ export abstract class JobHandler<S extends z.ZodType<JobPayload> = z.ZodType<Job
 
   constructor(private readonly runtime: JobRuntime) {}
 
-  protected abstract execute(payload: z.infer<S>, job: JobLike): Promise<void>;
+  protected abstract execute(payload: z.infer<S>, job: JobLike): Promise<unknown>;
 
-  async run(job: JobLike, token?: string): Promise<void> {
+  async run(job: JobLike, token?: string): Promise<unknown> {
     const { logger, metrics } = this.runtime;
     const observation = { queue: this.queue, name: this.name };
     const log = logger.child({
@@ -43,9 +43,10 @@ export abstract class JobHandler<S extends z.ZodType<JobPayload> = z.ZodType<Job
 
     log.info('job started');
     try {
-      await this.execute(this.parse(job), job);
+      const result = await this.execute(this.parse(job), job);
       metrics.observeJob(observation, elapsedMs() / 1000);
       log.info({ durationMs: elapsedMs() }, 'job finished');
+      return result;
     } catch (error) {
       if (error instanceof QuotaDeferred && job.moveToDelayed) {
         metrics.observeJob(observation, elapsedMs() / 1000);

@@ -109,7 +109,7 @@ describe('billing.process-event handler', () => {
     return eventId;
   }
 
-  function run(eventId: string): Promise<void> {
+  function run(eventId: string): Promise<unknown> {
     const jobKey = stripeEventJobKey(eventId);
     return handler.run({
       id: jobKey,

@@ -78,7 +78,7 @@ export class WorkerHost implements OnApplicationBootstrap, BeforeApplicationShut
       async (job, token) => {
         const handler = handlers.get(job.name);
         if (!handler) throw new UnrecoverableError(`no handler registered for ${job.name}`);
-        await handler.run(job, token);
+        return handler.run(job, token);
       },
       {
         connection: this.redis,
