@@ -12,9 +12,10 @@ import { DeadlineChip } from '@/components/tl/deadline-chip';
 import { ScoreBadge } from '@/components/tl/score-badge';
 import { useAppStore } from '@/components/app/app-store';
 import { useIsPartial } from '@/components/app/state/state-boundary';
+import { useMatchActions } from '@/components/app/tenders/use-feed';
 import { formatEurFull } from '@/lib/format';
+import { daysLeft } from '@/lib/feed-params';
 import { languageName } from '@/lib/mock/tenders';
-import { daysUntil } from '@/lib/mock/util';
 
 const BREAKDOWN_LABELS = {
   semantic: 'Semantic similarity',
@@ -31,9 +32,11 @@ interface TenderCardProps {
 
 export function TenderCard({ item, isCompact = false }: TenderCardProps) {
   const { tender, match } = item;
-  const { state, setMatchStatus, saveToPipeline } = useAppStore();
+  const { state, saveToPipeline } = useAppStore();
+  const { setStatus } = useMatchActions();
   const isPartial = useIsPartial();
-  const status = state.matchStatus[tender.id] ?? match.status;
+  const status = match.status;
+  const remaining = daysLeft(tender.deadline);
   const isSaved = state.pipeline.some((entry) => entry.tenderId === tender.id);
   const isDismissed = status === 'dismissed';
   const isPending = tender.aiStatus === 'pending' || isPartial;
@@ -60,7 +63,7 @@ export function TenderCard({ item, isCompact = false }: TenderCardProps) {
               {tender.title}
             </Link>
           </h3>
-          <DeadlineChip daysLeft={daysUntil(tender.deadline)} />
+          {remaining === null ? null : <DeadlineChip daysLeft={remaining} />}
         </div>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-ink-muted">
           <span>{tender.buyer.name}</span>
@@ -85,7 +88,7 @@ export function TenderCard({ item, isCompact = false }: TenderCardProps) {
               <CpvTag key={cpv.code} code={cpv.code} label={cpv.label} />
             ))}
             <Badge variant={match.aiChecked ? 'accent' : 'neutral'}>
-              {match.aiChecked ? 'AI checked' : 'Score only'}
+              {match.aiChecked ? 'AI judged' : 'Feature score only'}
             </Badge>
             {status === 'new' ? <Badge variant="outline">New</Badge> : null}
           </div>
@@ -97,20 +100,23 @@ export function TenderCard({ item, isCompact = false }: TenderCardProps) {
                 </Link>
               </Button>
             ) : (
-              <Button variant="secondary" size="sm" onClick={() => saveToPipeline(tender.id)}>
+              <Button variant="secondary" size="sm" onClick={() => {
+                  saveToPipeline(tender.id);
+                  setStatus(match.id, 'saved');
+                }}>
                 <Bookmark aria-hidden /> Save
                 <span className="sr-only"> {tender.title} to pipeline</span>
               </Button>
             )}
             {isDismissed ? (
-              <Button variant="ghost" size="sm" onClick={() => setMatchStatus(tender.id, 'seen')}>
+              <Button variant="ghost" size="sm" onClick={() => setStatus(match.id, 'seen')}>
                 <Undo2 aria-hidden /> Undo<span className="sr-only"> dismiss {tender.title}</span>
               </Button>
             ) : (
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setMatchStatus(tender.id, 'dismissed')}
+                onClick={() => setStatus(match.id, 'dismissed')}
               >
                 <EyeOff aria-hidden /> Dismiss<span className="sr-only"> {tender.title}</span>
               </Button>

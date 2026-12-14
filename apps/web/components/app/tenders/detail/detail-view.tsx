@@ -187,19 +187,24 @@ export function DetailView({ tenderId, initialTab }: { tenderId: string; initial
                 />
                 {match.aiChecked && !isPending ? (
                   <ul className="mt-4 flex flex-col gap-3">
-                    {match.reasons.map((reason, index) => (
-                      <li key={reason.passageId} className="text-base">
-                        {reason.text}{' '}
-                        <CitationChip
-                          index={index + 1}
-                          href={`#${reason.passageId}`}
-                          onClick={(event) => {
-                            event.preventDefault();
-                            openPassage(reason.passageId);
-                          }}
-                        />
-                      </li>
-                    ))}
+                    {match.reasons.map((reason, index) => {
+                      const passageId = reason.passageId;
+                      return (
+                        <li key={passageId ?? index} className="text-base">
+                          {reason.text}{' '}
+                          {passageId === null ? null : (
+                            <CitationChip
+                              index={index + 1}
+                              href={`#${passageId}`}
+                              onClick={(event) => {
+                                event.preventDefault();
+                                openPassage(passageId);
+                              }}
+                            />
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
                   <p className="mt-4 text-sm text-ink-muted">

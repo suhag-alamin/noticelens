@@ -3,7 +3,6 @@
 import * as React from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, SlidersHorizontal } from 'lucide-react';
-import type { MatchStatus } from '@noticelens/shared';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
@@ -24,12 +23,9 @@ import {
 } from '@/components/ui/sheet';
 import { BlockSkeleton, ListSkeleton, PageHeader } from '@/components/app/page-header';
 import { TenderCard } from '@/components/app/tender-card';
-import { useAppStore } from '@/components/app/app-store';
-import { getFeed } from '@/lib/mock/matches';
-import { getProfile } from '@/lib/mock/profiles';
+import { useActiveProfile } from '@/components/app/profile/use-active-profile';
 import { cn } from '@/lib/utils';
 import {
-  applyFilters,
   countActiveFilters,
   DEFAULT_FILTERS,
   parseFilters,
@@ -39,9 +35,7 @@ import {
   type SortKey,
 } from './feed-filters';
 import { FilterRail } from './filter-rail';
-
-const PAGE_SIZE = 10;
-const LOAD_DELAY_MS = 500;
+import { useFeed } from './use-feed';
 
 export function FeedSkeleton() {
   return (
@@ -65,55 +59,39 @@ export function FeedView() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const { state } = useAppStore();
-  const profile = getProfile(state.profileId);
+  const { profile, isLoading: isProfileLoading, isError: isProfileError } = useActiveProfile();
   const filters = React.useMemo(
     () => parseFilters(new URLSearchParams(params.toString())),
     [params],
   );
   const [queryText, setQueryText] = React.useState(filters.q);
-  const [visible, setVisible] = React.useState(PAGE_SIZE);
-  const [isLoadingMore, setIsLoadingMore] = React.useState(false);
   const sentinelRef = React.useRef<HTMLDivElement | null>(null);
 
-  const feed = React.useMemo(() => getFeed(state.profileId), [state.profileId]);
-  const statusOf = React.useCallback(
-    (item: (typeof feed)[number]): MatchStatus =>
-      state.matchStatus[item.tender.id] ?? item.match.status,
-    [state.matchStatus],
-  );
+  const feed = useFeed(profile?.id ?? null, filters);
   const results = React.useMemo(
-    () => applyFilters(feed, filters, statusOf),
-    [feed, filters, statusOf],
+    () => feed.data?.pages.flatMap((page) => page.items) ?? [],
+    [feed.data],
   );
   const countryCounts = React.useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const item of feed)
+    for (const item of results)
       counts[item.tender.buyer.country] = (counts[item.tender.buyer.country] ?? 0) + 1;
     return counts;
-  }, [feed]);
+  }, [results]);
 
   const update = React.useCallback(
     (patch: Partial<FeedFilters>) => {
       const next = toParams({ ...filters, ...patch }, new URLSearchParams(params.toString()));
       const query = next.toString();
       router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-      setVisible(PAGE_SIZE);
     },
     [filters, params, pathname, router],
   );
 
-  const shown = results.slice(0, visible);
-  const hasMore = visible < results.length;
-
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = feed;
   const loadMore = React.useCallback(() => {
-    if (isLoadingMore || !hasMore) return;
-    setIsLoadingMore(true);
-    window.setTimeout(() => {
-      setVisible((current) => current + PAGE_SIZE);
-      setIsLoadingMore(false);
-    }, LOAD_DELAY_MS);
-  }, [hasMore, isLoadingMore]);
+    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   React.useEffect(() => {
     const node = sentinelRef.current;
@@ -142,7 +120,11 @@ export function FeedView() {
     <div>
       <PageHeader
         title="Tenders"
-        description={`${results.length} open tenders match ${profile.name}`}
+        description={
+          profile
+            ? `${results.length}${hasNextPage ? '+' : ''} open tenders match ${profile.name}`
+            : 'Create a company profile to see matching tenders.'
+        }
       />
       <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
         <div className="hidden lg:block">{rail}</div>
@@ -247,7 +229,24 @@ export function FeedView() {
               </p>
             ) : null}
           </div>
-          {shown.length === 0 ? (
+          {isProfileLoading || (feed.isPending && profile) ? (
+            <ListSkeleton rows={6} />
+          ) : isProfileError || feed.isError ? (
+            <EmptyState
+              title="We could not load your tenders"
+              description="Check your connection and try again."
+              action={
+                <Button variant="secondary" onClick={() => void feed.refetch()}>
+                  Try again
+                </Button>
+              }
+            />
+          ) : !profile ? (
+            <EmptyState
+              title="No company profile yet"
+              description="Add a profile so NoticeLens can match tenders to what you do."
+            />
+          ) : results.length === 0 ? (
             <EmptyState
               title="No tenders match these filters"
               description="Lower the minimum score or widen the countries."
@@ -265,7 +264,7 @@ export function FeedView() {
             />
           ) : (
             <ul className="flex flex-col gap-3" aria-label="Tender results">
-              {shown.map((item) => (
+              {results.map((item) => (
                 <li key={item.tender.id}>
                   <TenderCard item={item} />
                 </li>
@@ -273,16 +272,16 @@ export function FeedView() {
             </ul>
           )}
           <div ref={sentinelRef} className="flex min-h-16 items-center justify-center py-4">
-            {isLoadingMore ? (
+            {isFetchingNextPage ? (
               <p role="status" className="flex items-center gap-2 text-sm text-ink-muted">
                 <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />{' '}
                 Loading more tenders
               </p>
-            ) : hasMore ? (
+            ) : hasNextPage ? (
               <Button variant="secondary" onClick={loadMore}>
-                Load more ({results.length - shown.length} left)
+                Load more
               </Button>
-            ) : shown.length > 0 ? (
+            ) : results.length > 0 ? (
               <p className="text-sm text-ink-muted">You have reached the end of the list.</p>
             ) : null}
           </div>

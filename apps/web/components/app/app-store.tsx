@@ -108,7 +108,7 @@ function reducer(state: StoreState, action: Action): StoreState {
 }
 
 const INITIAL_STATE: StoreState = {
-  profileId: 'p1',
+  profileId: '',
   pipeline: PIPELINE_ITEMS,
   matchStatus: {},
   readNotifications: NOTIFICATIONS.filter((entry) => entry.isRead).map((entry) => entry.id),

@@ -13,8 +13,8 @@ import { useAppStore } from '@/components/app/app-store';
 import { BlockSkeleton, PageHeader } from '@/components/app/page-header';
 import { buttonVariants } from '@/components/ui/button';
 import { formatRelative, stageLabel } from '@/lib/format';
-import { getFeed } from '@/lib/mock/matches';
-import { getProfile } from '@/lib/mock/profiles';
+import { useActiveProfile } from '@/components/app/profile/use-active-profile';
+import { useTopMatches } from '@/components/app/tenders/use-feed';
 import { getActivity } from '@/lib/mock/pipeline';
 import { getTender } from '@/lib/mock/tenders';
 import { daysUntil } from '@/lib/mock/util';
@@ -40,19 +40,13 @@ export function DashboardSkeleton() {
 
 export function DashboardView() {
   const { state } = useAppStore();
-  const profile = getProfile(state.profileId);
-  const feed = getFeed(state.profileId).map((item) => ({
-    ...item,
-    match: { ...item.match, status: state.matchStatus[item.tender.id] ?? item.match.status },
-  }));
-  const open = feed.filter((item) => item.match.status !== 'dismissed');
+  const { profile } = useActiveProfile();
+  const top = useTopMatches(profile?.id ?? null);
+  const open = top.data?.items ?? [];
   const newMatches = open.filter(
     (item) => item.match.status === 'new' && item.match.score >= STRONG_SCORE,
   );
-  const topMatches = [...open]
-    .filter((item) => item.match.status !== 'saved')
-    .sort((a, b) => b.match.score - a.match.score)
-    .slice(0, TOP_MATCH_COUNT);
+  const topMatches = open.filter((item) => item.match.status !== 'saved').slice(0, TOP_MATCH_COUNT);
   const pipelineDeadlines = state.pipeline
     .filter((item) => item.stage !== 'won' && item.stage !== 'lost' && item.stage !== 'no-bid')
     .map((item) => ({ item, tender: getTender(item.tenderId) }))
@@ -73,7 +67,11 @@ export function DashboardView() {
     <div>
       <PageHeader
         title="Dashboard"
-        description={`Matches for ${profile.name}. Updated from today's TED publications.`}
+        description={
+          profile
+            ? `Matches for ${profile.name}. Updated from today's TED publications.`
+            : 'Add a company profile to see matches.'
+        }
         actions={
           <Link href="/app/tenders" className={buttonVariants({ variant: 'primary' })}>
             Browse all tenders <ArrowRight aria-hidden />
@@ -99,11 +97,21 @@ export function DashboardView() {
           <h2 id="top-matches" className="mb-3 text-lg font-semibold">
             Top matches today
           </h2>
-          <div className="flex flex-col gap-3">
-            {topMatches.map((item) => (
-              <TenderCard key={item.tender.id} item={item} />
-            ))}
-          </div>
+          {top.isPending && profile ? (
+            <BlockSkeleton className="h-64" />
+          ) : top.isError ? (
+            <p className="text-sm text-ink-muted">We could not load your matches. Reload to try again.</p>
+          ) : topMatches.length === 0 ? (
+            <p className="text-sm text-ink-muted">
+              No matches yet. New notices are matched to your profile every hour.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {topMatches.map((item) => (
+                <TenderCard key={item.tender.id} item={item} />
+              ))}
+            </div>
+          )}
         </section>
         <div className="flex min-w-0 flex-col gap-6">
           <Card>

@@ -8,20 +8,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { PROFILES } from '@/lib/mock/profiles';
-import { useAppStore } from '@/components/app/app-store';
+import { useActiveProfile } from '@/components/app/profile/use-active-profile';
 
 export function ProfileSelector({ className }: { className?: string }) {
-  const { state, setProfile } = useAppStore();
+  const { profile, profiles, select } = useActiveProfile();
   return (
-    <Select value={state.profileId} onValueChange={setProfile}>
+    <Select value={profile?.id ?? ''} onValueChange={select} disabled={profiles.length === 0}>
       <SelectTrigger aria-label="Active company profile" className={className}>
-        <SelectValue />
+        <SelectValue placeholder="No profile" />
       </SelectTrigger>
       <SelectContent>
-        {PROFILES.map((profile) => (
-          <SelectItem key={profile.id} value={profile.id}>
-            {profile.name}
+        {profiles.map((entry) => (
+          <SelectItem key={entry.id} value={entry.id}>
+            {entry.name}
           </SelectItem>
         ))}
       </SelectContent>
