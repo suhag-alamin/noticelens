@@ -1,21 +1,21 @@
-export const MATCH_WEIGHTS_VERSION = 'mw-v1';
+export const MATCH_WEIGHTS_VERSION = 'mw-v2';
 
 export const MATCH_WEIGHTS = {
-  semantic: 0.45,
+  semantic: 0.35,
   cpv: 0.25,
-  keywords: 0.15,
+  keywords: 0.25,
   value: 0.1,
   country: 0.05,
 } as const;
 
 export const MATCH_CONFIG = {
-  semFloor: 0.72,
-  semCeil: 0.88,
-  kwRef: 0.3,
+  semFloor: 0.79,
+  semCeil: 0.85,
+  kwRef: 0.4,
   valueSlack: 2,
   unknownValueFit: 0.5,
   minScore: 25,
-  judgeMinScore: 40,
+  judgeMinScore: 35,
   highScore: 80,
   featureShare: 0.6,
   candidateCap: 400,

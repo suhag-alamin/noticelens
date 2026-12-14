@@ -234,7 +234,7 @@ The figures are conservative ceilings, not confirmed limits: the lowest values f
 
 ### ADR-038: One profile match job instead of tender batches
 - **Context:** Step 11 queued `match.profile-batch` jobs, each with 200 open tender ids. The candidate SQL of ADR-009 ranks the whole open set, so a batch cannot produce a top 200.
-- **Decision:** `profile.embed` queues one `match.profile-against-tenders` job per profile version (key `match.profile.{profileVersionId}.mw-v1`). It runs the candidate SQL, scores, and upserts. The batch job, payload schema and batch size are removed.
+- **Decision:** `profile.embed` queues one `match.profile-against-tenders` job per profile version (key `match.profile.{profileVersionId}.{weightsVersion}`). It runs the candidate SQL, scores, and upserts. The batch job, payload schema and batch size are removed.
 - **Alternatives:** Scoring every open tender in batches (no retrieval, no RRF, load grows with the tender count).
 - **Consequences:** Retrieval is capped at 400 candidates per profile version. A tender that never reaches the top 400 is still matched when it is new, by `match.tender-against-profiles`.
 
@@ -242,7 +242,7 @@ The figures are conservative ceilings, not confirmed limits: the lowest values f
 - **Context:** An exact value range filter would make the value feature dead (everything inside the range scores 1). e5 similarities between 0.7 and 0.9 give almost no spread.
 - **Decision:** The value filter is the preferred range widened by a factor of 2 on each side and the value feature decays to 0 at that edge. Tenders without a EUR value pass the filter and score 0.5. The similarity is rescaled between 0.72 and 0.88. Matches below a feature score of 25 are not stored. All constants are in `MATCH_CONFIG` and change only with a new weights version.
 - **Alternatives:** Exact range filter; raw similarity; storing every candidate.
-- **Consequences:** No currency conversion yet, so non-EUR tenders are always "unknown value". The constants are starting points to calibrate on the eval profiles.
+- **Consequences:** No currency conversion yet, so non-EUR tenders are always "unknown value". The constants were first calibrated in ADR-042.
 
 ### ADR-040: Judge budget is a Redis counter claimed at call time
 - **Context:** The judge is limited to 30 candidates per profile per day, and jobs can be retried, deferred by the quota scheduler or run twice.
@@ -255,3 +255,9 @@ The figures are conservative ceilings, not confirmed limits: the lowest values f
 - **Decision:** `@noticelens/embeddings` is imported on the first semantic query only, with an LRU of 100 query vectors. A load failure returns 503 `LLM_UNAVAILABLE` for that request and keyword search keeps working.
 - **Alternatives:** An embed job and polling (two step search); a separate embedding service.
 - **Consequences:** The first semantic query pays the model load, and an API instance that serves semantic search holds the ONNX model in memory. The worker is still the only place that writes embeddings.
+
+### ADR-042: Keyword query by words and mw-v2 calibration
+- **Context:** The first run on the dev data (277 tender versions, 3 eval profiles) returned no keyword hit at all: the tsquery required whole services as phrases and the TED descriptions are short. Real similarities of notices to a profile sit between 0.79 and 0.85, so the 0.72 to 0.88 rescale left the semantic feature with little spread. Against the LLM judge verdicts on 41 matches the old feature score had no signal (mean 45.9 for relevant, 46.1 for not relevant).
+- **Decision:** The tsquery is the distinct words (3 letters or more) of the services, technologies and sectors, ORed, and `ts_rank_cd` still ranks tenders that hold several of them close together. Weights `mw-v2`: semantic 0.35, cpv 0.25, keywords 0.25, value 0.10, country 0.05. Similarity is rescaled between 0.79 and 0.85, the keyword reference is 0.4 and the judge threshold is 35. The high score threshold (80), the persist floor (25) and the judge blend are unchanged.
+- **Alternatives:** Phrase queries with a prefix match; a stoplist of generic words; more weight on the judge.
+- **Consequences:** Generic words such as "data" or "management" produce keyword hits, which the judge then filters. The AUC of the feature score against the judge is 0.73 on 41 labelled matches, which is in sample and small, so it is a sanity check, not a measurement. A feature score of 80 or more needs an exact CPV hit as well as a strong text match, so `match_high` notifications will be rare. Recalibrate in the eval step.
