@@ -4,14 +4,12 @@ import { profileStepSchema } from './onboarding';
 
 export const PROFILE_EXTRACT_JOB = 'profile.extract';
 export const PROFILE_EMBED_JOB = 'profile.embed';
-export const MATCH_JOB_PROFILE_BATCH = 'match.profile-batch';
 
 export const PROFILE_EXTRACT_PROMPT_VERSION = 'v1';
 export const PROFILE_EXTRACT_TASK = 'profile.extract';
 export const PROFILE_TEXT_MAX_CHARS = 40_000;
 export const PROFILE_TEXT_MIN_CHARS = 50;
 export const PROFILE_CANONICAL_MAX_CHARS = 7_900;
-export const PROFILE_MATCH_BATCH_SIZE = 200;
 const JOB_KEY_SHA_CHARS = 32;
 export const UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
 export const UPLOAD_MAX_PAGES = 50;
@@ -104,14 +102,6 @@ export const profileEmbedPayloadSchema = jobPayloadSchema.extend({
 });
 export type ProfileEmbedPayload = z.infer<typeof profileEmbedPayloadSchema>;
 
-export const profileMatchBatchPayloadSchema = jobPayloadSchema.extend({
-  workspaceId: z.uuid(),
-  profileVersionId: z.uuid(),
-  batch: z.number().int().min(0),
-  tenderVersionIds: z.array(z.uuid()).min(1).max(PROFILE_MATCH_BATCH_SIZE),
-});
-export type ProfileMatchBatchPayload = z.infer<typeof profileMatchBatchPayloadSchema>;
-
 export const JOB_STATUSES = ['queued', 'running', 'completed', 'failed'] as const;
 export type JobStatus = (typeof JOB_STATUSES)[number];
 
@@ -134,10 +124,6 @@ export function profileExtractJobKey(workspaceId: string, sha256: string): strin
 
 export function profileEmbedJobKey(profileVersionId: string): string {
   return `profile.embed.${profileVersionId}`;
-}
-
-export function matchProfileJobKey(profileVersionId: string, batch: number): string {
-  return `match.profile.${profileVersionId}.b${batch}`;
 }
 
 export function workspaceEventsChannel(workspaceId: string): string {

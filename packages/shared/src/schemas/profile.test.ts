@@ -4,7 +4,6 @@ import {
   createProfileSchema,
   extractRequestSchema,
   jobKeySchema,
-  matchProfileJobKey,
   profileEmbedJobKey,
   profileExtractJobKey,
   profileExtractionSchema,
@@ -105,7 +104,6 @@ describe('profile job keys', () => {
     const keys = [
       profileExtractJobKey(workspaceId, 'a'.repeat(64)),
       profileEmbedJobKey(versionId),
-      matchProfileJobKey(versionId, 3),
     ];
     for (const key of keys) {
       expect(jobKeySchema.safeParse(key).success).toBe(true);

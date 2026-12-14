@@ -61,7 +61,7 @@ export interface ScoreBreakdownDto {
 export interface MatchReason {
   text: string;
   quote: string;
-  passageId: string;
+  passageId: string | null;
 }
 
 export interface MatchDto {

@@ -12,7 +12,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "devDependencies": {
-    "@noticelens/config": "workspace:*"
+    "@noticelens/config": "workspace:*",
+    "fast-check": "4.11.0"
   },
   "dependencies": {
     "zod": "4.6.7"
