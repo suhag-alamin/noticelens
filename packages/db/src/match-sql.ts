@@ -2,9 +2,8 @@ import { z } from 'zod';
 import { Prisma } from './generated/client';
 import { toVectorLiteral, type VectorExecutor } from './vector';
 
-const MAX_TERMS = 40;
-const MAX_WORDS_PER_TERM = 5;
-const MIN_WORD_LENGTH = 2;
+const MAX_WORDS = 60;
+const MIN_WORD_LENGTH = 3;
 const MAX_LIMIT = 1_000;
 const MAX_COUNTRIES = 60;
 const OPEN_STATES = ['embedded', 'summarized', 'matched'] as const;
@@ -63,18 +62,15 @@ const candidateSchema = z.object({
 const uuidSchema = z.uuid();
 
 export function buildKeywordTsQuery(terms: readonly string[]): string {
-  const phrases: string[] = [];
+  const words = new Set<string>();
   for (const term of terms) {
-    const words = term
-      .toLowerCase()
-      .split(/[^\p{L}\p{N}]+/u)
-      .filter((word) => word.length >= MIN_WORD_LENGTH)
-      .slice(0, MAX_WORDS_PER_TERM);
-    if (words.length === 0) continue;
-    phrases.push(words.map((word) => `'${word}'`).join(' <-> '));
-    if (phrases.length >= MAX_TERMS) break;
+    for (const word of term.toLowerCase().split(/[^\p{L}\p{N}]+/u)) {
+      if (word.length >= MIN_WORD_LENGTH) words.add(word);
+      if (words.size >= MAX_WORDS) break;
+    }
+    if (words.size >= MAX_WORDS) break;
   }
-  return phrases.join(' | ');
+  return [...words].map((word) => `'${word}'`).join(' | ');
 }
 
 function openTenders(filter: TenderFilter): Prisma.Sql {

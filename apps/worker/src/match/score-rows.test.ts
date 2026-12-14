@@ -48,8 +48,8 @@ function row(patch: Partial<MatchInputRow> = {}): MatchInputRow {
 
 describe('buildProfileContext', () => {
   it('builds a tsquery from services, technologies and sectors', () => {
-    expect(profile().tsQuery).toContain("'web' <-> 'development'");
-    expect(profile().tsQuery).toContain("'next' <-> 'js'");
+    const words = profile().tsQuery.split(' | ');
+    expect(words).toEqual(expect.arrayContaining(["'web'", "'development'", "'accessibility'", "'next'", "'public'"]));
   });
 
   it('widens the value filter by the slack', () => {

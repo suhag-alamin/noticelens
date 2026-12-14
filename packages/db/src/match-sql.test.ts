@@ -11,21 +11,21 @@ const filter = { countries: ['DE', 'AT'], minValueCents: 1_000, maxValueCents: 9
 const limits = { vectorLimit: 200, keywordLimit: 200, candidateCap: 400, rrfK: 60 };
 
 describe('buildKeywordTsQuery', () => {
-  it('turns each term into a phrase and ORs the phrases', () => {
-    expect(buildKeywordTsQuery(['Web development', 'Next.js'])).toBe(
-      "'web' <-> 'development' | 'next' <-> 'js'",
+  it('ORs the distinct words of all terms', () => {
+    expect(buildKeywordTsQuery(['Web development', 'Next.js', 'Web design'])).toBe(
+      "'web' | 'development' | 'next' | 'design'",
     );
   });
 
   it('strips tsquery syntax and quotes', () => {
     const query = buildKeywordTsQuery(["a'; drop table x; --", '!(foo & bar | baz):*', '<->']);
-    expect(query).not.toMatch(/[;&!():*]/);
+    expect(query).not.toMatch(/[;!():*&<>]/);
     expect(query).not.toContain('drop table x;');
-    expect(query.replace(/'[\p{L}\p{N}]+'/gu, '')).toMatch(/^[\s|<>-]*$/);
+    expect(query.replace(/'[\p{L}\p{N}]+'/gu, '')).toMatch(/^[\s|]*$/);
   });
 
-  it('keeps non latin letters and drops one letter words', () => {
-    expect(buildKeywordTsQuery(['Straßenbau', 'a'])).toBe("'straßenbau'");
+  it('keeps non latin letters and drops words shorter than three letters', () => {
+    expect(buildKeywordTsQuery(['Straßenbau', 'it', 'bi'])).toBe("'straßenbau'");
   });
 
   it('returns an empty string when nothing is usable', () => {
@@ -33,11 +33,9 @@ describe('buildKeywordTsQuery', () => {
     expect(buildKeywordTsQuery(['', '  ', '---'])).toBe('');
   });
 
-  it('caps the number of terms and words', () => {
-    const many = Array.from({ length: 100 }, (_, i) => `term${i} alpha beta gamma delta epsilon zeta eta`);
-    const query = buildKeywordTsQuery(many);
-    expect(query.split(' | ')).toHaveLength(40);
-    expect(query.split(' | ')[0]?.split(' <-> ')).toHaveLength(5);
+  it('caps the number of words', () => {
+    const many = Array.from({ length: 100 }, (_, i) => `term${i} alpha`);
+    expect(buildKeywordTsQuery(many).split(' | ')).toHaveLength(60);
   });
 });
 
