@@ -6,11 +6,15 @@ import type { Env } from './config/env';
 import { AuthModule } from './auth/auth.module';
 import { BillingModule } from './billing/billing.module';
 import { AllExceptionsFilter } from './errors/all-exceptions.filter';
+import { EventsModule } from './events/events.module';
+import { FilesModule } from './files/files.module';
 import { HealthModule } from './health/health.module';
 import { InfraModule } from './infra/infra.module';
 import { IngestAdminModule } from './ingest-admin/ingest-admin.module';
 import { LoggerModule } from './logger/logger.module';
 import { MetricsModule } from './metrics/metrics.module';
+import { ProfilesModule } from './profiles/profiles.module';
+import { StorageModule } from './storage/storage.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
 
 @Module({})
@@ -22,12 +26,16 @@ export class AppModule {
         ConfigModule.forRoot(env),
         LoggerModule.forRoot(logger),
         InfraModule,
+        StorageModule,
         MetricsModule,
         HealthModule,
         AuthModule,
         WorkspacesModule,
         BillingModule,
         IngestAdminModule,
+        FilesModule,
+        ProfilesModule,
+        EventsModule,
       ],
       providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
     };

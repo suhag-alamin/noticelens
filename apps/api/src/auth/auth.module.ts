@@ -152,6 +152,7 @@ const redisPrefix = (env: Env): string => `${env.QUEUE_PREFIX}:auth`;
     TENANT_CLIENT,
     AUDIT_SERVICE,
     EMAIL_QUEUE,
+    IP_RATE_LIMITER,
     AuthHttp,
     AuthGuard,
     PlatformAdminGuard,

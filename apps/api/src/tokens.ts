@@ -16,3 +16,5 @@ export const TWO_FACTOR_LOCKOUT = Symbol('TWO_FACTOR_LOCKOUT');
 export const STRIPE_GATEWAY = Symbol('STRIPE_GATEWAY');
 export const BILLING_QUEUE = Symbol('BILLING_QUEUE');
 export const INGEST_QUEUE = Symbol('INGEST_QUEUE');
+export const OBJECT_STORAGE = Symbol('OBJECT_STORAGE');
+export const PROFILE_QUEUE = Symbol('PROFILE_QUEUE');

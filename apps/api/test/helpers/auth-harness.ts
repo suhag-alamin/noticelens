@@ -70,7 +70,7 @@ export class TestClient {
     url: string,
     options: {
       body?: unknown;
-      rawBody?: string;
+      rawBody?: string | Buffer;
       csrf?: boolean;
       headers?: Record<string, string>;
     } = {},

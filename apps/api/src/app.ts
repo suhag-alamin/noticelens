@@ -1,4 +1,6 @@
 import type { IncomingMessage } from 'node:http';
+import multipart from '@fastify/multipart';
+import { UPLOAD_MAX_BYTES } from '@noticelens/shared';
 import { LogController } from 'fastify';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
@@ -56,6 +58,7 @@ export function configureApp(app: NestFastifyApplication, env: Env): void {
   });
 
   app.get(AuthHttp).register(fastify);
+  void fastify.register(multipart, { limits: { fileSize: UPLOAD_MAX_BYTES, files: 1, fields: 5 } });
 
   if (env.NODE_ENV === 'development') {
     const document = SwaggerModule.createDocument(
