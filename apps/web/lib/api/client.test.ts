@@ -185,4 +185,44 @@ describe('api client', () => {
     expect(calls[0]?.init.method).toBe(verb);
     expect(new Headers(calls[0]?.init.headers).get('x-csrf-token')).toBe('token-1');
   });
+  it('sends multipart bodies without forcing a json content type', async () => {
+    const { client, calls } = clientWith([{ body: { id: 'f1' } }], 'nonce.sig');
+    const form = new FormData();
+    form.set('file', new Blob(['%PDF-1.4'], { type: 'application/pdf' }), 'a.pdf');
+
+    await client.postForm('/api/v1/w/w1/files', form);
+
+    const headers = new Headers(calls[0]?.init.headers);
+    expect(calls[0]?.init.body).toBe(form);
+    expect(headers.get('x-csrf-token')).toBe('nonce.sig');
+    expect(headers.has('content-type')).toBe(false);
+  });
+
+  it('retries a multipart upload once after a csrf rejection', async () => {
+    const { client, calls } = clientWith(
+      [
+        { status: 403, body: { error: { code: 'FORBIDDEN', message: 'csrf' } } },
+        { body: { csrfToken: 'fresh.token' } },
+        { body: { id: 'f1' } },
+      ],
+      'stale',
+    );
+
+    const result = await client.postForm('/api/v1/w/w1/files', new FormData());
+
+    expect(result).toEqual({ id: 'f1' });
+    expect(calls).toHaveLength(3);
+  });
+
+  it('surfaces api errors from a multipart upload', async () => {
+    const { client } = clientWith(
+      [{ status: 422, body: { error: { code: 'UPLOAD_INVALID', message: 'Upload a PDF or DOCX file.' } } }],
+      'nonce.sig',
+    );
+
+    await expect(client.postForm('/api/v1/w/w1/files', new FormData())).rejects.toMatchObject({
+      code: 'UPLOAD_INVALID',
+      status: 422,
+    });
+  });
 });

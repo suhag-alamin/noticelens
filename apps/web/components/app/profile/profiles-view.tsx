@@ -1,21 +1,35 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus } from 'lucide-react';
 import { profileFormSchema, type CompanyProfileDto } from '@noticelens/shared';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
+import { Field, fieldAria } from '@/components/ui/field';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
 import { BlockSkeleton, PageHeader } from '@/components/app/page-header';
-import { PlanLimitBanner } from '@/components/app/state/state-boundary';
-import { useAppStore } from '@/components/app/app-store';
+import { ErrorState, PlanLimitBanner } from '@/components/app/state/state-boundary';
+import { useWorkspace } from '@/components/app/workspace-context';
+import { ApiClientError } from '@/lib/api/client';
+import { describeProfileError } from '@/lib/api/profile-errors';
+import { profilesApi } from '@/lib/api/profiles';
 import { formatDate } from '@/lib/format';
-import { PROFILES } from '@/lib/mock/profiles';
+import {
+  EMPTY_EXTRAS,
+  EMPTY_PROFILE_FORM,
+  buildProfileInput,
+  profileToExtras,
+  profileToForm,
+} from '@/lib/profile-view';
 import { cn } from '@/lib/utils';
 import { ProfileFields, type ProfileFormValues } from './profile-fields';
+import { useProfiles } from './use-profiles';
+
+const MIN_NAME_LENGTH = 2;
 
 export function ProfilesSkeleton() {
   return (
@@ -27,23 +41,27 @@ export function ProfilesSkeleton() {
   );
 }
 
-function toFormValues(profile: CompanyProfileDto): ProfileFormValues {
-  return {
-    summary: profile.summary,
-    services: profile.services,
-    sectors: profile.sectors,
-    technologies: profile.technologies,
-    certifications: profile.certifications,
-    countries: profile.countries,
-    valueMinEur: profile.valueMinEur,
-    valueMaxEur: profile.valueMaxEur,
-    cpvCodes: profile.cpvCodes,
-  };
+interface ProfileEditorProps {
+  workspaceId: string;
+  profile: CompanyProfileDto | null;
+  onSaved: (profile: CompanyProfileDto) => void;
+  onLimit: () => void;
+  onReload: () => void;
+  onCancel?: () => void;
 }
 
-function ProfileEditor({ profile }: { profile: CompanyProfileDto }) {
+function ProfileEditor({
+  workspaceId,
+  profile,
+  onSaved,
+  onLimit,
+  onReload,
+  onCancel,
+}: ProfileEditorProps) {
   const { toast } = useToast();
-  const [version, setVersion] = React.useState(profile.version);
+  const [name, setName] = React.useState(profile?.name ?? '');
+  const [nameError, setNameError] = React.useState<string | undefined>();
+  const initial = profile ? profileToForm(profile) : EMPTY_PROFILE_FORM;
   const {
     control,
     register,
@@ -52,23 +70,49 @@ function ProfileEditor({ profile }: { profile: CompanyProfileDto }) {
     formState: { errors, isDirty, isSubmitting },
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
-    defaultValues: toFormValues(profile),
+    defaultValues: initial,
   });
 
   React.useEffect(() => {
-    reset(toFormValues(profile));
-    setVersion(profile.version);
+    reset(profile ? profileToForm(profile) : EMPTY_PROFILE_FORM);
+    setName(profile?.name ?? '');
+    setNameError(undefined);
   }, [profile, reset]);
 
+  const isNameChanged = name.trim() !== (profile?.name ?? '');
+  const canSave = profile === null || isDirty || isNameChanged;
+
   const onSubmit = async (values: ProfileFormValues) => {
-    await new Promise((resolve) => window.setTimeout(resolve, 600));
-    setVersion((current) => current + 1);
-    reset(values);
-    toast({
-      title: 'New profile version saved',
-      description: 'Matching re-runs for open tenders.',
-      tone: 'success',
+    const trimmed = name.trim();
+    if (trimmed.length < MIN_NAME_LENGTH) {
+      setNameError('Name the profile.');
+      return;
+    }
+    setNameError(undefined);
+    const input = buildProfileInput({
+      name: trimmed,
+      values,
+      extras: profile ? profileToExtras(profile) : EMPTY_EXTRAS,
     });
+    try {
+      const saved = profile
+        ? await profilesApi.update(workspaceId, profile.id, {
+            ...input,
+            expectedVersion: profile.version,
+          })
+        : await profilesApi.create(workspaceId, input);
+      reset(profileToForm(saved));
+      onSaved(saved);
+      toast({
+        title: profile ? 'New profile version saved' : 'Profile created',
+        description: 'Matching re-runs for open tenders.',
+        tone: 'success',
+      });
+    } catch (error) {
+      if (error instanceof ApiClientError && error.code === 'PLAN_LIMIT_REACHED') onLimit();
+      if (error instanceof ApiClientError && error.code === 'CONFLICT_STALE') onReload();
+      toast({ title: 'Profile not saved', description: describeProfileError(error), tone: 'danger' });
+    }
   };
 
   return (
@@ -81,57 +125,100 @@ function ProfileEditor({ profile }: { profile: CompanyProfileDto }) {
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="edit-heading" className="text-lg font-semibold">
-            Edit {profile.name}
+            {profile ? `Edit ${profile.name}` : 'New profile'}
           </h2>
-          <Badge variant="neutral">Version {version}</Badge>
+          {profile ? <Badge variant="neutral">Version {profile.version}</Badge> : null}
         </div>
+        <Field id="edit-name" label="Profile name" error={nameError}>
+          <Input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            {...fieldAria('edit-name', nameError)}
+          />
+        </Field>
         <ProfileFields
           section="all"
           control={control}
           register={register}
           errors={errors}
-          idPrefix={`edit-${profile.id}`}
+          idPrefix={`edit-${profile?.id ?? 'new'}`}
         />
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={!isDirty || isSubmitting}>
-            {isSubmitting ? 'Saving' : 'Save as new version'}
+          <Button type="submit" disabled={!canSave || isSubmitting}>
+            {isSubmitting ? 'Saving' : profile ? 'Save as new version' : 'Create profile'}
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={!isDirty}
-            onClick={() => reset(toFormValues(profile))}
-          >
-            Discard changes
-          </Button>
+          {profile ? (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={!isDirty && !isNameChanged}
+              onClick={() => {
+                reset(profileToForm(profile));
+                setName(profile.name);
+              }}
+            >
+              Discard changes
+            </Button>
+          ) : (
+            <Button type="button" variant="ghost" onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
         </div>
       </form>
-      <section
-        aria-labelledby="history-heading"
-        className="h-fit rounded-lg border border-border bg-card p-5"
-      >
-        <h2 id="history-heading" className="mb-3 text-lg font-semibold">
-          Version history
-        </h2>
-        <ol className="flex flex-col gap-3">
-          {profile.versions.map((entry) => (
-            <li key={entry.version} className="text-sm">
-              <span className="font-medium">Version {entry.version}</span>
-              <span className="text-ink-muted"> · {formatDate(entry.updatedAt)}</span>
-              <span className="block text-ink-muted">{entry.note}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {profile ? (
+        <section
+          aria-labelledby="history-heading"
+          className="h-fit rounded-lg border border-border bg-card p-5"
+        >
+          <h2 id="history-heading" className="mb-3 text-lg font-semibold">
+            Version history
+          </h2>
+          <ol className="flex flex-col gap-3">
+            {profile.versions.map((entry) => (
+              <li key={entry.version} className="text-sm">
+                <span className="font-medium">Version {entry.version}</span>
+                <span className="text-ink-muted"> · {formatDate(entry.updatedAt)}</span>
+                <span className="block text-ink-muted">{entry.note}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
     </div>
   );
 }
 
 export function ProfilesView() {
-  const { state, setProfile } = useAppStore();
-  const [selectedId, setSelectedId] = React.useState(state.profileId);
-  const selected = PROFILES.find((profile) => profile.id === selectedId) ?? PROFILES[0];
-  const atLimit = PROFILES.length >= 3;
+  const { current } = useWorkspace();
+  const workspaceId = current.workspaceId;
+  const { state, reload, save } = useProfiles(workspaceId);
+  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const [isCreating, setIsCreating] = React.useState(false);
+  const [isLimitReached, setIsLimitReached] = React.useState(false);
+
+  if (state.status === 'loading') return <ProfilesSkeleton />;
+  if (state.status === 'error') return <ErrorState onRetry={reload} />;
+
+  const profiles = state.profiles;
+  if (profiles.length === 0 && !isCreating) {
+    return (
+      <EmptyState
+        title="No company profile yet"
+        description="A profile tells NoticeLens what you do, so it can match the right tenders."
+        action={<Button onClick={() => setIsCreating(true)}>Create a profile</Button>}
+      />
+    );
+  }
+  const selected = isCreating
+    ? null
+    : (profiles.find((profile) => profile.id === selectedId) ?? profiles[0] ?? null);
+
+  const handleSaved = (profile: CompanyProfileDto) => {
+    save(profile);
+    setSelectedId(profile.id);
+    setIsCreating(false);
+  };
 
   return (
     <div>
@@ -139,19 +226,20 @@ export function ProfilesView() {
         title="Company profiles"
         description="Each profile has its own matches. Editing creates a new version and re-runs matching."
         actions={
-          atLimit ? null : (
-            <Link href="/onboarding" className={buttonVariants()}>
-              <Plus aria-hidden /> New profile
-            </Link>
-          )
+          <Button onClick={() => setIsCreating(true)} disabled={isCreating}>
+            <Plus aria-hidden /> New profile
+          </Button>
         }
       />
-      {atLimit ? (
-        <PlanLimitBanner className="mb-4" message="Pro plans include 3 profiles." />
+      {isLimitReached ? (
+        <PlanLimitBanner
+          className="mb-4"
+          message="Your plan includes a limited number of company profiles."
+        />
       ) : null}
       <ul className="mb-6 grid gap-3 md:grid-cols-2" aria-label="Profiles">
-        {PROFILES.map((profile) => {
-          const isSelected = profile.id === selectedId;
+        {profiles.map((profile) => {
+          const isSelected = !isCreating && profile.id === selected?.id;
           return (
             <li
               key={profile.id}
@@ -160,10 +248,7 @@ export function ProfilesView() {
                 isSelected ? 'border-2 border-accent' : 'border-border',
               )}
             >
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="text-base font-semibold">{profile.name}</h2>
-                {profile.id === state.profileId ? <Badge variant="accent">Active</Badge> : null}
-              </div>
+              <h2 className="text-base font-semibold">{profile.name}</h2>
               <p className="text-sm text-ink-muted">
                 Version {profile.version}, updated {formatDate(profile.updatedAt)}
               </p>
@@ -179,22 +264,30 @@ export function ProfilesView() {
                   size="sm"
                   variant={isSelected ? 'primary' : 'secondary'}
                   aria-pressed={isSelected}
-                  onClick={() => setSelectedId(profile.id)}
+                  onClick={() => {
+                    setIsCreating(false);
+                    setSelectedId(profile.id);
+                  }}
                 >
                   {isSelected ? 'Editing' : 'Edit'}
                   <span className="sr-only"> {profile.name}</span>
                 </Button>
-                {profile.id === state.profileId ? null : (
-                  <Button size="sm" variant="ghost" onClick={() => setProfile(profile.id)}>
-                    Use for matches<span className="sr-only"> {profile.name}</span>
-                  </Button>
-                )}
               </div>
             </li>
           );
         })}
       </ul>
-      {selected ? <ProfileEditor profile={selected} /> : null}
+      {selected || isCreating ? (
+        <ProfileEditor
+          key={selected?.id ?? 'new'}
+          workspaceId={workspaceId}
+          profile={selected}
+          onSaved={handleSaved}
+          onLimit={() => setIsLimitReached(true)}
+          onReload={reload}
+          onCancel={() => setIsCreating(false)}
+        />
+      ) : null}
     </div>
   );
 }

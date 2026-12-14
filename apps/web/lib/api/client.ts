@@ -80,7 +80,9 @@ export function createApiClient(options: ApiClientOptions = {}) {
     const headers = new Headers();
     if (method !== 'GET') headers.set(CSRF_HEADER, await csrfToken(forceRefresh));
     const init: RequestInit = { method, headers, credentials: 'same-origin' };
-    if (body !== undefined) {
+    if (body instanceof FormData) {
+      init.body = body;
+    } else if (body !== undefined) {
       headers.set('content-type', 'application/json');
       init.body = JSON.stringify(body);
     }
@@ -101,6 +103,8 @@ export function createApiClient(options: ApiClientOptions = {}) {
   return {
     get: <T = unknown>(path: string) => request<T>('GET', path),
     post: <T = unknown>(path: string, body?: unknown) => request<T>('POST', path, body),
+    postForm: <T = unknown>(path: string, form: FormData) => request<T>('POST', path, form),
+    put: <T = unknown>(path: string, body?: unknown) => request<T>('PUT', path, body),
     patch: <T = unknown>(path: string, body?: unknown) => request<T>('PATCH', path, body),
     delete: <T = unknown>(path: string) => request<T>('DELETE', path),
   };
