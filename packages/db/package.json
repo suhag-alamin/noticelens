@@ -17,6 +17,7 @@
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx --env-file-if-exists=../../.env prisma/seed.ts",
+    "db:load-eval-profiles": "tsx --env-file-if-exists=../../.env prisma/load-eval-profiles.ts",
     "db:reset": "tsx --env-file-if-exists=../../.env prisma/reset.ts && prisma migrate deploy && pnpm db:seed"
   },
   "devDependencies": {

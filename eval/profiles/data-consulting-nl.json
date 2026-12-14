@@ -1,0 +1,18 @@
+{
+  "name": "data-consulting-nl",
+  "fields": {
+    "summary": "A 25 person data consultancy in the Netherlands delivering data platforms, business intelligence and cloud migration.",
+    "services": ["Data platform engineering", "Business intelligence", "Cloud migration", "Data analytics"],
+    "sectors": ["Public administration", "Healthcare", "Utilities"],
+    "technologies": ["Python", "SQL", "Azure", "Power BI", "dbt"],
+    "certifications": ["ISO 27001"],
+    "pastClients": []
+  },
+  "preferences": {
+    "countries": ["NL", "BE", "DE"],
+    "languages": ["nl", "en"],
+    "valueMinEur": 50000,
+    "valueMaxEur": 1000000,
+    "cpvCodes": ["72300000", "72310000", "72316000", "72320000", "72600000", "72700000"]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "civil-engineering-pl",
+  "fields": {
+    "summary": "A 40 person civil engineering firm in Poland designing and supervising road and bridge construction.",
+    "services": ["Road design", "Bridge design", "Construction supervision", "Geotechnical surveys"],
+    "sectors": ["Transport infrastructure", "Municipal works"],
+    "technologies": ["AutoCAD Civil 3D", "BIM"],
+    "certifications": ["ISO 9001"],
+    "pastClients": []
+  },
+  "preferences": {
+    "countries": ["PL", "CZ", "SK"],
+    "languages": ["pl", "en"],
+    "valueMinEur": 100000,
+    "valueMaxEur": 5000000,
+    "cpvCodes": ["71311000", "71322000", "71300000", "45233120", "45221100", "71520000"]
+  }
+}

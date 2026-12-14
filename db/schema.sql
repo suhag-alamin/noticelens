@@ -140,6 +140,8 @@ create table notifications (
   created_at timestamptz not null default now()
 );
 create index on notifications (user_id, created_at desc) where read_at is null;
+create unique index notifications_match_high_unique on notifications (user_id, (payload ->> 'matchId'))
+  where kind = 'match_high';
 
 create table outbox (
   id bigint generated always as identity primary key,

@@ -1,0 +1,18 @@
+{
+  "name": "web-agency-berlin",
+  "fields": {
+    "summary": "A 12 person web agency in Berlin building accessible public sector websites and web applications.",
+    "services": ["Web development", "Accessibility audits", "Content management systems", "UX design"],
+    "sectors": ["Public administration", "Education", "Culture"],
+    "technologies": ["Next.js", "React", "Node.js", "TypeScript"],
+    "certifications": ["ISO 27001"],
+    "pastClients": []
+  },
+  "preferences": {
+    "countries": ["DE", "AT", "CH"],
+    "languages": ["de", "en"],
+    "valueMinEur": 20000,
+    "valueMaxEur": 300000,
+    "cpvCodes": ["72212000", "72413000", "72414000", "72210000", "79411000"]
+  }
+}
