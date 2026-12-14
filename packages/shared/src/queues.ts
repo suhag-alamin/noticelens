@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const QUEUE_NAMES = [
   'ingest',
   'enrich',
+  'profile',
   'embed',
   'match',
   'llm-judge',
@@ -23,6 +24,7 @@ export interface QueueConfig {
 export const QUEUE_CONFIG: Readonly<Record<QueueName, QueueConfig>> = {
   ingest: { concurrency: 2, attempts: 5, backoffDelayMs: 2_000 },
   enrich: { concurrency: 2, attempts: 5, backoffDelayMs: 2_000 },
+  profile: { concurrency: 2, attempts: 3, backoffDelayMs: 2_000 },
   embed: { concurrency: 1, attempts: 3, backoffDelayMs: 2_000 },
   match: { concurrency: 4, attempts: 3, backoffDelayMs: 2_000 },
   'llm-judge': { concurrency: 2, attempts: 5, backoffDelayMs: 2_000 },

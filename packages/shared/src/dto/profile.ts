@@ -23,3 +23,17 @@ export interface CompanyProfileDto {
   updatedAt: string;
   versions: ProfileVersionDto[];
 }
+
+export interface FileDto {
+  id: string;
+  originalName: string;
+  mime: string;
+  sizeBytes: number;
+  sha256: string;
+  createdAt: string;
+}
+
+export interface SignedUrlDto {
+  url: string;
+  expiresInSeconds: number;
+}

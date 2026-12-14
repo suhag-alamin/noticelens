@@ -18,6 +18,10 @@ export const AUDIT_ACTIONS = {
   inviteCreated: 'invite.created',
   inviteRevoked: 'invite.revoked',
   inviteAccepted: 'invite.accepted',
+  profileCreated: 'profile.created',
+  profileUpdated: 'profile.updated',
+  profileDeleted: 'profile.deleted',
+  fileUploaded: 'file.uploaded',
   billingCheckoutStarted: 'billing.checkout_started',
   billingPlanChanged: 'billing.plan_changed',
 } as const;

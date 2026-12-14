@@ -14,6 +14,7 @@ describe('queue config', () => {
         'ingest',
         'llm-judge',
         'match',
+        'profile',
       ].sort(),
     );
     for (const name of QUEUE_NAMES) {
@@ -26,6 +27,7 @@ describe('queue config', () => {
     expect(QUEUE_CONFIG.ingest).toMatchObject({ concurrency: 2, attempts: 5 });
     expect(QUEUE_CONFIG.embed).toMatchObject({ concurrency: 1, attempts: 3 });
     expect(QUEUE_CONFIG.match).toMatchObject({ concurrency: 4, attempts: 3 });
+    expect(QUEUE_CONFIG.profile).toMatchObject({ concurrency: 2, attempts: 3 });
     expect(QUEUE_CONFIG.billing).toMatchObject({ concurrency: 1, attempts: 10 });
     expect(QUEUE_CONFIG.eval).toMatchObject({ concurrency: 1, attempts: 1 });
     expect(QUEUE_CONFIG.email).toMatchObject({ concurrency: 4, attempts: 5 });

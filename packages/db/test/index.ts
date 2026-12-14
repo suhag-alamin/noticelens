@@ -48,3 +48,4 @@ export async function createIsolatedDatabase(
 export function uniqueRedisPrefix(): string {
   return `t:${randomBytes(6).toString('hex')}`;
 }
+export * from './factories';

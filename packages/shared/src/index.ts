@@ -10,4 +10,5 @@ export * from './schemas/billing';
 export * from './schemas/enrich';
 export * from './schemas/ingest';
 export * from './schemas/onboarding';
+export * from './schemas/profile';
 export * from './schemas/workspace';
