@@ -17,10 +17,10 @@
   },
   "devDependencies": {
     "@nestjs/testing": "12.6.3",
-    "@swc/core": "1.16.22",
     "@noticelens/config": "workspace:*",
     "@noticelens/db": "workspace:*",
     "@noticelens/shared": "workspace:*",
+    "@swc/core": "1.16.22",
     "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
     "otplib": "13.6.0",
@@ -28,6 +28,9 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1188.0",
+    "@aws-sdk/s3-request-presigner": "3.1188.0",
+    "@fastify/multipart": "10.1.9",
     "@fastify/static": "10.1.12",
     "@nestjs/common": "12.6.3",
     "@nestjs/core": "12.6.3",
