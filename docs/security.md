@@ -59,7 +59,7 @@ Over limit returns 429 with a `Retry-After` header.
 ### File uploads
 - PDF and DOCX only. Check magic bytes, not the extension. Max 10 MB. Max 50 pages.
 - Stored under a random key, never under the user's filename. Served only through a signed URL that expires in 5 minutes.
-- Parsing happens in the worker with a timeout and memory limit. Never in the API process.
+- Parsing happens in the worker with a 30 s timeout and the 50 page cap. Never in the API process. A memory cap is not enforced yet.
 - Text is extracted with `pdfjs-dist` or `mammoth`. No macros, no external links followed.
 
 ### Secrets and config

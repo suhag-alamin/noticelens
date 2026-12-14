@@ -58,13 +58,14 @@ Audit actions written by these routes: `workspace.created|updated|deleted`, `mem
 Over a plan limit, entitled routes answer `402` with `{ error: { code: 'PLAN_LIMIT_REACHED', details: { metric, limit, upgradeUrl } } }`.
 
 ## Profiles
-| POST | `/w/:id/files` | multipart upload, returns fileId |
-| POST | `/w/:id/profiles/extract` | `{ fileId }` or `{ text }`. Queues extraction, returns `jobId`. |
-| GET | `/w/:id/jobs/:jobId` | status and result (polling fallback for SSE) |
-| POST | `/w/:id/profiles` | create with reviewed fields, creates version 1, enqueues matching |
-| GET | `/w/:id/profiles`, `/w/:id/profiles/:pid` | |
-| PUT | `/w/:id/profiles/:pid` | creates a new version |
-| DELETE | `/w/:id/profiles/:pid` | soft (active=false) |
+| POST | `/w/:id/files` | member. Multipart field `file`. PDF or DOCX by magic bytes, 10 MB. Returns `{ id, originalName, mime, sizeBytes, sha256, createdAt }`. 422 `UPLOAD_INVALID`, 429 after 10 uploads per user per hour. |
+| GET | `/w/:id/files/:fileId/url` | member. `{ url, expiresInSeconds: 300 }`. |
+| POST | `/w/:id/profiles/extract` | member. `{ fileId }` or `{ text }` (50 to 40000 characters), not both. 202 `{ jobId }`. The job key is derived from the workspace and the content hash, so the same input returns the same job. 20 per minute per user. |
+| GET | `/w/:id/jobs/:jobId` | member. `{ jobId, status: queued\|running\|completed\|failed, result, error: { code, message } }`. `result` is the extraction. Read from the BullMQ job (ADR-036), so it expires after about an hour. 404 for a job of another workspace. Failure codes: `TOO_MANY_PAGES`, `EMPTY`, `UNREADABLE`, `TIMEOUT`, `FILE_NOT_FOUND`, `EXTRACTION_FAILED`, `LLM_UNAVAILABLE`. |
+| POST | `/w/:id/profiles` | member. `{ name, fields, preferences, sourceFileId? }`. Creates version 1 and queues `profile.embed` through the outbox. 402 `PLAN_LIMIT_REACHED` with `metric: 'profiles'`. |
+| GET | `/w/:id/profiles`, `/w/:id/profiles/:pid` | viewer. Active profiles with the current version flattened and the version history. |
+| PUT | `/w/:id/profiles/:pid` | member. Same body plus `expectedVersion`. Creates the next version, 409 `CONFLICT_STALE` when it is not the latest. |
+| DELETE | `/w/:id/profiles/:pid` | member. Soft (active=false). Frees the plan slot. |
 
 ## Tenders and matches
 | GET | `/w/:id/tenders` | feed. Query: `profileId, minScore, country[], cpv[], valueMin, valueMax, deadlineBefore, status, q, mode=keyword|semantic, sort` |
@@ -92,7 +93,7 @@ SSE events: `meta {threadId, messageId}`, `token {text}`, `citation {n, chunkId,
 | GET | `/w/:id/alerts/preview` | what tomorrow's digest would contain |
 | GET | `/unsubscribe/:token` | public, signed token |
 | GET | `/w/:id/notifications`, POST `/w/:id/notifications/read` | |
-| GET | `/w/:id/events` | SSE stream for notifications and job progress |
+| GET | `/w/:id/events` | SSE stream for notifications and job progress. Event `job` with `{ type: 'job', workspaceId, job: JobStatusDto }`. A `: ping` comment every 15 s. Published through Redis channel `ws.{workspaceId}.events`. |
 | GET | `/w/:id/insights?metric=...&from=&to=` | from materialized views |
 
 ## Admin (`is_platform_admin` + 2FA)

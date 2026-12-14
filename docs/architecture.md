@@ -24,7 +24,7 @@ Key choices and their reasons are recorded in `docs/decisions.md`.
 | Email | Resend (prod) / Mailpit (dev) | | React Email templates. Check the Resend free tier. |
 | LLM | Gemini (primary) + Groq (fallback) | | Free tiers only. See `docs/ai.md`. |
 | Embeddings | `multilingual-e5-small` run locally in the worker | | 384 dims, MIT license, no quota. Alternative: `gemini-embedding-001`. |
-| File storage | Local volume (dev) / S3-compatible bucket (prod) | | Oracle Object Storage (Always Free, S3-compatible API) or Cloudflare R2. |
+| File storage | MinIO (dev) / S3-compatible bucket (prod) | | Oracle Object Storage (Always Free, S3-compatible API) or Cloudflare R2. |
 | Proxy | nginx | stable | TLS, load balancing, rate limits, security headers. |
 | Containers | Docker + Docker Compose | latest | One compose file per environment. |
 | CI/CD | GitHub Actions + GHCR | | Build, test, push images, deploy over SSH. |
@@ -118,6 +118,7 @@ flowchart LR
 |---|---|---|---|---|
 | `ingest` | 2 | TED: 1 req/s | 5, exp backoff | Polite to a public API. |
 | `enrich` | 2 | via LLM gateway buckets | 5 | Translation and summary are cached by content hash. A quota deferral moves the job to delayed without using an attempt. |
+| `profile` | 2 | via LLM gateway buckets | 3 | Profile extraction (interactive priority) and profile embedding. |
 | `embed` | 1 | CPU bound | 3 | Batches of 32 chunks. |
 | `match` | 4 | | 3 | Pure SQL plus scoring. |
 | `llm-judge` | 2 | via buckets, background priority | 5 | |
@@ -147,6 +148,12 @@ Enrichment jobs (handlers in `apps/worker/src/jobs/enrich-*.handler.ts`, enabled
 | `enrich.detect-translate` | `enrich` | `enrich.{versionId}.translate` | Translates title and description in one call when the language is not English, checks that every number survived, stores `title_en` and `description_en`, then queues `enrich.chunk-embed`. Enqueued by `upsertNotice` for a new or reverted version. |
 | `enrich.chunk-embed` | `embed` | `enrich.{versionId}.chunk-embed` | Builds the English text from title, description and lots, chunks it (about 400 to 600 tokens, 80 overlap, never across sections), embeds in batches of 32 and replaces the version's `tender_chunks` rows in one transaction, then queues `match.tender-against-profiles`. |
 | `enrich.summarize-extract` | `enrich` | `enrich.{versionId}.summary.v1` | Runs `tender.summarize` and `tender.requirements`, drops requirements whose quote is not in the source and stores both. Queued only by `requestSummary` (ADR-035). |
+
+Profile jobs (handlers in `apps/worker/src/jobs/profile-*.handler.ts`, enabled by `PROFILES_ENABLED`, which also needs `LLM_MODE` and the `S3_*` settings):
+| Job | Queue | Key | What it does |
+|---|---|---|---|
+| `profile.extract` | `profile` | `profile.extract.{workspaceId}.{sha32}.v1` | Added by the API. Reads the uploaded file from object storage (or uses pasted text), extracts text with `pdfjs-dist` or `mammoth` (50 pages, 30 s), calls `profile.extract` with workspace cache scope and returns the result as the job's return value. Publishes a `job` event on completion and on the last failed attempt. |
+| `profile.embed` | `profile` | `profile.embed.{profileVersionId}` | Queued through the outbox by the API in the same transaction as the version. Embeds the canonical profile text with the `query: ` prefix, writes the vector, and when the version is still current queues `match.profile-batch` jobs (200 open tenders each, key `match.profile.{profileVersionId}.b{n}`). The match handler arrives in step 12. |
 
 Each stage does nothing when its output already exists or the version has moved past it. Failures are recorded in `ingest_failures` with the stage, and the version becomes `failed` only when the last attempt of a translate or embed job fails. `pnpm --filter @noticelens/worker enrich:backlog` queues versions still in `fetched`.
 

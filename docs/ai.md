@@ -55,7 +55,7 @@ Gateway, retries, quotas and safety rules: `docs/ai.md`.
 ### AI tasks
 | Task | Input | Output (zod schemas in `packages/shared/src/schemas`) | When | Cache |
 |---|---|---|---|---|
-| `profile.extract` | capability statement text | `{ services[], sectors[], technologies[], certifications[], pastClients[], typicalContractValue{min,max,currency}, countries[], languages[], suggestedCpv[] }` | onboarding, profile edit | by file sha256 |
+| `profile.extract` | capability statement text | `{ services[], sectors[], technologies[], certifications[], pastClients[], typicalContractValue{min,max,currency}, countries[], languages[], suggestedCpv[] }` | onboarding, profile edit | by file sha256 (workspace scope). Prompt: `packages/llm/prompts/profile.extract/v1.md` |
 | `tender.translate` | title + description, source language | `{ titleEn, descriptionEn }` | enrichment, non-English only | by content hash, forever |
 | `tender.summarize` | English text + lots + criteria | `{ whatTheyWant, scope[], duration, keyDates[{label,date}], awardCriteria[{name,weight}], eligibility[] }` | on demand: opened, saved or any match of 40 or more (ADR-007, ADR-035) | by version, forever |
 | `tender.requirements` | English text | `{ requirements[{id, text, category, mandatory, quote}] }` | on demand, together with the summary | by version |
