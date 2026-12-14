@@ -68,10 +68,10 @@ Over a plan limit, entitled routes answer `402` with `{ error: { code: 'PLAN_LIM
 | DELETE | `/w/:id/profiles/:pid` | member. Soft (active=false). Frees the plan slot. |
 
 ## Tenders and matches
-| GET | `/w/:id/tenders` | feed. Query: `profileId, minScore, country[], cpv[], valueMin, valueMax, deadlineBefore, status, q, mode=keyword|semantic, sort` |
+| GET | `/w/:id/tenders` | viewer. Feed of the profile's current matches, open tenders only. Query: `profileId` (required), `minScore`, `country` (comma list), `cpv` (comma list of 2 to 8 digit prefixes), `valueMin`, `valueMax` (EUR, tenders without a EUR value are excluded when set), `deadlineBefore` (ISO datetime), `status` (default hides `dismissed`), `q`, `mode=keyword|semantic`, `sort=score|deadline|published`, `cursor`, `limit` (default 20, max 100). Keyword mode uses `websearch_to_tsquery('english', q)`. Semantic mode embeds `q` and orders the profile's matches by best chunk similarity (ignores `sort`, offset cursor, at most 200 results, 503 `LLM_UNAVAILABLE` when the embedding model cannot load). Returns `{ items: [{ tender, match }], nextCursor }`. |
 | GET | `/w/:id/tenders/:tenderId` | detail with current version, summary, requirements, match for selected profile, pipeline item if saved |
-| PATCH | `/w/:id/matches/:matchId` | `{ status }` seen, saved, dismissed |
-| POST | `/w/:id/matches/:matchId/feedback` | `{ vote, comment }` |
+| PATCH | `/w/:id/matches/:matchId` | member. `{ status }` seen, saved, dismissed. `seen` only applies to a `new` or `dismissed` match. Returns `{ status }`. |
+| POST | `/w/:id/matches/:matchId/feedback` | member. `{ vote: 1 or -1, comment? }`, one vote per user (replaced on repeat), 204. |
 | GET | `/w/:id/tenders/:tenderId/similar` | top 5 |
 | POST | `/w/:id/tenders/:tenderId/bid-assist` | `{ profileId }`. Entitlement checked. Returns jobId or cached result. |
 

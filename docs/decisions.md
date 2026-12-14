@@ -228,7 +228,30 @@ The figures are conservative ceilings, not confirmed limits: the lowest values f
 
 ### ADR-037: The API inserts profile versions and the worker embeds them
 - **Context:** `app_worker` can only update `profile_versions.embedding`, and the API does not load the embedding model.
-- **Decision:** `POST` and `PUT` on profiles insert the version, move `current_version_id` and insert a `profile.embed` outbox row in one transaction. The worker computes the embedding of the canonical text (`query: ` prefix), sets it, and queues the match batches only when the version is still the profile's current one and the profile is active. The API writes the outbox with `on conflict do nothing` and no conflict target, because `app_user` has insert only (a conflict target needs select on the column). The worker handler also checks that the row belongs to the payload workspace, because `worker_read` (ADR-020) lets it read every workspace.
+- **Decision:** `POST` and `PUT` on profiles insert the version, move `current_version_id` and insert a `profile.embed` outbox row in one transaction. The worker computes the embedding of the canonical text (`query: ` prefix), sets it, and queues the profile match job (ADR-038) only when the version is still the profile's current one and the profile is active. The API writes the outbox with `on conflict do nothing` and no conflict target, because `app_user` has insert only (a conflict target needs select on the column). The worker handler also checks that the row belongs to the payload workspace, because `worker_read` (ADR-020) lets it read every workspace.
 - **Alternatives:** Loading the model in the API (breaks the stateless API); granting the worker insert on `profile_versions` (widens the grant for no gain).
 - **Consequences:** A new version has a null embedding until the worker runs, and matching waits for it. The profile count limit is checked under a lock on the subscription row, like seats.
 
+### ADR-038: One profile match job instead of tender batches
+- **Context:** Step 11 queued `match.profile-batch` jobs, each with 200 open tender ids. The candidate SQL of ADR-009 ranks the whole open set, so a batch cannot produce a top 200.
+- **Decision:** `profile.embed` queues one `match.profile-against-tenders` job per profile version (key `match.profile.{profileVersionId}.mw-v1`). It runs the candidate SQL, scores, and upserts. The batch job, payload schema and batch size are removed.
+- **Alternatives:** Scoring every open tender in batches (no retrieval, no RRF, load grows with the tender count).
+- **Consequences:** Retrieval is capped at 400 candidates per profile version. A tender that never reaches the top 400 is still matched when it is new, by `match.tender-against-profiles`.
+
+### ADR-039: Match filters, persist floor and score calibration
+- **Context:** An exact value range filter would make the value feature dead (everything inside the range scores 1). e5 similarities between 0.7 and 0.9 give almost no spread.
+- **Decision:** The value filter is the preferred range widened by a factor of 2 on each side and the value feature decays to 0 at that edge. Tenders without a EUR value pass the filter and score 0.5. The similarity is rescaled between 0.72 and 0.88. Matches below a feature score of 25 are not stored. All constants are in `MATCH_CONFIG` and change only with a new weights version.
+- **Alternatives:** Exact range filter; raw similarity; storing every candidate.
+- **Consequences:** No currency conversion yet, so non-EUR tenders are always "unknown value". The constants are starting points to calibrate on the eval profiles.
+
+### ADR-040: Judge budget is a Redis counter claimed at call time
+- **Context:** The judge is limited to 30 candidates per profile per day, and jobs can be retried, deferred by the quota scheduler or run twice.
+- **Decision:** The match jobs queue at most `30 - used` judge jobs, best feature score first. The judge job claims one slot atomically (Lua script, 2 day expiry) right before the model call and releases it when the call throws, including quota deferral. A stored judgement with the current prompt version makes the job a no-op. A judgement is blended as `0.6 * feature + 0.4 * (50 + 50 * confidence * (relevant ? 1 : -1))`.
+- **Alternatives:** Counting in Postgres (a write per call); queueing all candidates and cutting off later.
+- **Consequences:** A cached gateway answer still uses a slot. A day boundary crossed while jobs wait uses the new day's budget.
+
+### ADR-041: The API loads the embedding model lazily for semantic search
+- **Context:** ADR-037 keeps the model out of the API. Semantic feed search embeds the user's search text on request.
+- **Decision:** `@noticelens/embeddings` is imported on the first semantic query only, with an LRU of 100 query vectors. A load failure returns 503 `LLM_UNAVAILABLE` for that request and keyword search keeps working.
+- **Alternatives:** An embed job and polling (two step search); a separate embedding service.
+- **Consequences:** The first semantic query pays the model load, and an API instance that serves semantic search holds the ONNX model in memory. The worker is still the only place that writes embeddings.

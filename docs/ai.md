@@ -59,7 +59,7 @@ Gateway, retries, quotas and safety rules: `docs/ai.md`.
 | `tender.translate` | title + description, source language | `{ titleEn, descriptionEn }` | enrichment, non-English only | by content hash, forever |
 | `tender.summarize` | English text + lots + criteria | `{ whatTheyWant, scope[], duration, keyDates[{label,date}], awardCriteria[{name,weight}], eligibility[] }` | on demand: opened, saved or any match of 40 or more (ADR-007, ADR-035) | by version, forever |
 | `tender.requirements` | English text | `{ requirements[{id, text, category, mandatory, quote}] }` | on demand, together with the summary | by version |
-| `match.judge` | profile fields + tender summary + top chunks | `{ relevant: boolean, confidence: 0..1, reasons[{text, quote}] }` | top 30 candidates per profile per day | by profile version x tender version x prompt version |
+| `match.judge` | profile fields + tender summary + top chunks | `{ relevant: boolean, confidence: 0..1, reasons[{text, quote}] }` | matches with feature score 40 or more, top 30 per profile per UTC day (Redis budget) | stored in `matches.judge` with its prompt version, plus the gateway cache. Prompt: `packages/llm/prompts/match.judge/v1.md`. Input: `profile` and `notice` documents. |
 | `tender.checklist` | requirements + profile | `{ items[{requirementId, status: met|unclear|not_met, explanation}] }` | detail page open, cached | same key style |
 | `bid.assist` | summary, checklist, profile | `{ choice: bid|maybe|no_bid, strengths[], gaps[], risks[], effort: low|medium|high, rationale }` | user click | per profile version x tender version |
 | `chat.answer` | question + top 5 chunks + short history | streamed text with `[n]` citations | user | no cache (history dependent) |

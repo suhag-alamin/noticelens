@@ -153,7 +153,7 @@ Profile jobs (handlers in `apps/worker/src/jobs/profile-*.handler.ts`, enabled b
 | Job | Queue | Key | What it does |
 |---|---|---|---|
 | `profile.extract` | `profile` | `profile.extract.{workspaceId}.{sha32}.v1` | Added by the API. Reads the uploaded file from object storage (or uses pasted text), extracts text with `pdfjs-dist` or `mammoth` (50 pages, 30 s), calls `profile.extract` with workspace cache scope and returns the result as the job's return value. Publishes a `job` event on completion and on the last failed attempt. |
-| `profile.embed` | `profile` | `profile.embed.{profileVersionId}` | Queued through the outbox by the API in the same transaction as the version. Embeds the canonical profile text with the `query: ` prefix, writes the vector, and when the version is still current queues `match.profile-batch` jobs (200 open tenders each, key `match.profile.{profileVersionId}.b{n}`). The match handler arrives in step 12. |
+| `profile.embed` | `profile` | `profile.embed.{profileVersionId}` | Queued through the outbox by the API in the same transaction as the version. Embeds the canonical profile text with the `query: ` prefix, writes the vector, and when the version is still current queues one `match.profile-against-tenders` job (key `match.profile.{profileVersionId}.mw-v1`). |
 
 Each stage does nothing when its output already exists or the version has moved past it. Failures are recorded in `ingest_failures` with the stage, and the version becomes `failed` only when the last attempt of a translate or embed job fails. `pnpm --filter @noticelens/worker enrich:backlog` queues versions still in `fetched`.
 
@@ -209,14 +209,22 @@ Requested fields (all optional in the response):
 The raw response object is stored in `tender_versions.raw`. Field names change rarely, but the normalizer must treat every field as optional and fixtures under `apps/worker/test/fixtures/ted/` pin the shapes we rely on.
 
 ### Matching design
-1. Candidate generation in SQL (one query per profile, filtered by country, deadline in the future, value range):
-   - Vector: top 200 tender chunks by cosine distance to the profile embedding (HNSW, `ef_search = 100`), grouped to tenders by best chunk.
-   - Keyword: `ts_rank` over English text against profile keywords.
-   - Combine with Reciprocal Rank Fusion (k = 60).
-2. Feature score: `score = w1*semantic + w2*cpv_overlap + w3*country + w4*value_fit + w5*keyword`, normalized 0 to 100. Weights version `mw-v1`.
-3. LLM judge for the top 30 candidates per profile per day (budgeted): returns `{relevant, confidence, reasons[{text, quote}]}`. Quotes are verified to exist in the notice text (string match after normalization). Reasons with a fake quote are dropped.
-4. Final score: `0.6 * feature + 0.4 * judge` if judged, otherwise feature only. The UI shows which.
-5. Stored in `matches` (unique on profile_version_id, tender_version_id).
+1. Candidate generation in SQL (`matchCandidatesQuery` in `packages/db/src/vector.ts`, one query per profile version). Filters: current, not archived, deadline in the future, state `embedded`, `summarized` or `matched`, country in the profile preferences, value inside the preferred range widened by a factor of 2 on each side (value null or not in EUR is allowed).
+   - Vector: top 200 chunks by cosine distance to the profile embedding, grouped to the best chunk per tender. The transaction sets `hnsw.ef_search = 100` and `hnsw.iterative_scan = relaxed_order` so the filters cannot starve the scan (pgvector 0.8).
+   - Keyword: top 200 tenders by `ts_rank_cd(search_tsv, tsquery, 32)`. The tsquery is built in code from the profile services, technologies and sectors (each a phrase, phrases ORed, letters and digits only).
+   - Reciprocal Rank Fusion (k = 60) picks and orders at most 400 candidates. The exact best chunk similarity and keyword rank of every candidate come from one lateral join, so a keyword only hit still has a real similarity.
+2. Feature score (`packages/shared/src/scoring.ts`, weights `mw-v1`): `100 * (0.45 semantic + 0.25 cpv + 0.15 keywords + 0.10 value + 0.05 country)`, every feature in [0, 1].
+   - semantic: best chunk similarity rescaled between 0.72 and 0.88 (e5 similarities cluster high).
+   - cpv: best pair of profile and tender codes, by common prefix length of the 8 digit codes (2: 0.2, 3: 0.4, 4: 0.6, 5: 0.8, 6 or 7: 0.9, 8: 1).
+   - keywords: `ts_rank_cd` divided by 0.3, capped at 1.
+   - value: 1 inside the range, linear to 0 at half the minimum or twice the maximum, 0.5 when unknown.
+   - country: 1 when in the preferred list. The SQL filter already enforces it, so it is a flat offset for candidates.
+   Only matches with a feature score of 25 or more are stored.
+3. Two jobs write `matches`, both through the same scoring code so one pair gets one score: `match.profile-against-tenders` (new profile version, candidate SQL) and `match.tender-against-profiles` (new tender version against every active current profile version, same filters, one tender). Writes are `insert ... on conflict (profile_version_id, tender_version_id) do update` and never touch `status` or `judge`.
+4. LLM judge (`match.llm-judge`, queue `llm-judge`) for matches with a feature score of 40 or more that have no judgement yet, at most 30 per profile per UTC day. The budget is a Redis counter (`judge:budget:{profileId}:{day}`) claimed atomically just before the call and released when the call fails. The match jobs only queue as many judge jobs as budget is left, best feature score first. The judge returns `{relevant, confidence, reasons[{text, quote}]}`. Quotes are verified against the notice text (normalized string match) and reasons with a fake quote are dropped. When no reason survives, the judgement is discarded and the match stays feature only.
+5. Final score: `0.6 * feature + 0.4 * judge`, where `judge = 50 + (relevant ? 1 : -1) * 50 * confidence`. Without a judgement it is the feature score. The UI shows "AI judged" or "Feature score only".
+6. A match with a final score of 80 or more notifies every owner, admin and member once (unique index `notifications_match_high_unique`).
+7. Matches with a feature score of 40 or more also request the tender summary (ADR-035).
 
 ### RAG (Ask this tender)
 - Chunking: by section headings from the notice structure (description, lots, criteria, conditions), then 400 to 600 tokens with 80 overlap. Each chunk stores section name and character offsets.
