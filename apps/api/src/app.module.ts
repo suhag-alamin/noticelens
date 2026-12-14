@@ -14,6 +14,7 @@ import { IngestAdminModule } from './ingest-admin/ingest-admin.module';
 import { LoggerModule } from './logger/logger.module';
 import { MetricsModule } from './metrics/metrics.module';
 import { ProfilesModule } from './profiles/profiles.module';
+import { TendersModule } from './tenders/tenders.module';
 import { StorageModule } from './storage/storage.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
 
@@ -35,6 +36,7 @@ export class AppModule {
         IngestAdminModule,
         FilesModule,
         ProfilesModule,
+        TendersModule,
         EventsModule,
       ],
       providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
