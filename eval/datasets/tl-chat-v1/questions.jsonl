@@ -1,0 +1,40 @@
+{"id": "q01", "noticeId": "n01", "question": "How long does the contract run and can it be extended?", "answerable": true, "expectedNotes": "Contract runs 24 months from signature, with two possible 12 month extensions.", "expectedSection": "description"}
+{"id": "q02", "noticeId": "n01", "question": "What references do tenderers have to provide?", "answerable": true, "expectedNotes": "Two references for comparable public sector websites completed in the last three years.", "expectedSection": "conditions"}
+{"id": "q03", "noticeId": "n01", "question": "Which accessibility standard must the portal meet?", "answerable": true, "expectedNotes": "WCAG 2.2 level AA.", "expectedSection": "description"}
+{"id": "q04", "noticeId": "n01", "question": "Does the buyer require a performance bond or insurance?", "answerable": false, "expectedNotes": "Not mentioned in the notice.", "expectedSection": null}
+{"id": "q05", "noticeId": "n02", "question": "What are the lots and their estimated values?", "answerable": true, "expectedNotes": "Lot 1 data platform EUR 400,000; Lot 2 BI dashboards EUR 250,000.", "expectedSection": "lots"}
+{"id": "q06", "noticeId": "n02", "question": "Is a security certification required?", "answerable": true, "expectedNotes": "Yes, a valid ISO 27001 certificate.", "expectedSection": "conditions"}
+{"id": "q07", "noticeId": "n02", "question": "Where must the data be hosted?", "answerable": true, "expectedNotes": "In data centres inside the European Union.", "expectedSection": "description"}
+{"id": "q08", "noticeId": "n02", "question": "What is the penalty for late delivery?", "answerable": false, "expectedNotes": "Not mentioned in the notice.", "expectedSection": null}
+{"id": "q09", "noticeId": "n03", "question": "How much is the bid security?", "answerable": true, "expectedNotes": "EUR 60,000.", "expectedSection": "conditions"}
+{"id": "q10", "noticeId": "n03", "question": "When is the site visit?", "answerable": true, "expectedNotes": "8 January 2027.", "expectedSection": "description"}
+{"id": "q11", "noticeId": "n03", "question": "How long is the road that is to be rehabilitated?", "answerable": true, "expectedNotes": "14 km (regional road DW 786).", "expectedSection": "description"}
+{"id": "q12", "noticeId": "n03", "question": "Is there a limit on how much work may be subcontracted?", "answerable": false, "expectedNotes": "Not mentioned in the notice.", "expectedSection": null}
+{"id": "q13", "noticeId": "n04", "question": "What is the minimum professional liability insurance?", "answerable": true, "expectedNotes": "At least EUR 2 million.", "expectedSection": "conditions"}
+{"id": "q14", "noticeId": "n04", "question": "What experience must the chartered engineer have?", "answerable": true, "expectedNotes": "At least 10 years of experience in bridge works.", "expectedSection": "conditions"}
+{"id": "q15", "noticeId": "n04", "question": "In which language must tenders be written?", "answerable": true, "expectedNotes": "Czech only.", "expectedSection": "conditions"}
+{"id": "q16", "noticeId": "n04", "question": "Is there a minimum annual turnover requirement?", "answerable": false, "expectedNotes": "Not mentioned in the notice.", "expectedSection": null}
+{"id": "q17", "noticeId": "n05", "question": "How many desks and chairs are being bought?", "answerable": true, "expectedNotes": "1,200 desks and 2,400 chairs.", "expectedSection": "description"}
+{"id": "q18", "noticeId": "n05", "question": "What warranty is required?", "answerable": true, "expectedNotes": "At least five years.", "expectedSection": "conditions"}
+{"id": "q19", "noticeId": "n05", "question": "Do tenderers have to provide samples, and by when?", "answerable": true, "expectedNotes": "Yes, one sample desk and one sample chair by 20 January 2027.", "expectedSection": "conditions"}
+{"id": "q20", "noticeId": "n05", "question": "What is the estimated contract value?", "answerable": false, "expectedNotes": "Not mentioned in the notice.", "expectedSection": null}
+{"id": "q21", "noticeId": "n06", "question": "How many test campaigns are included?", "answerable": true, "expectedNotes": "Four test campaigns within 12 months.", "expectedSection": "description"}
+{"id": "q22", "noticeId": "n06", "question": "Which certification must the testers hold?", "answerable": true, "expectedNotes": "OSCP or an equivalent certification.", "expectedSection": "conditions"}
+{"id": "q23", "noticeId": "n06", "question": "Is security clearance required?", "answerable": true, "expectedNotes": "Yes, security clearance level SU2 for all staff.", "expectedSection": "conditions"}
+{"id": "q24", "noticeId": "n06", "question": "Are variant bids allowed?", "answerable": false, "expectedNotes": "Not mentioned in the notice.", "expectedSection": null}
+{"id": "q25", "noticeId": "n07", "question": "How many employees transfer to the new contractor?", "answerable": true, "expectedNotes": "34 employees.", "expectedSection": "conditions"}
+{"id": "q26", "noticeId": "n07", "question": "What label must the cleaning products carry?", "answerable": true, "expectedNotes": "The EU Ecolabel.", "expectedSection": "conditions"}
+{"id": "q27", "noticeId": "n07", "question": "How long is the contract?", "answerable": true, "expectedNotes": "Three years.", "expectedSection": "description"}
+{"id": "q28", "noticeId": "n07", "question": "What working hours must the cleaners cover?", "answerable": false, "expectedNotes": "Not mentioned in the notice.", "expectedSection": null}
+{"id": "q29", "noticeId": "n08", "question": "What response time is required for critical incidents?", "answerable": true, "expectedNotes": "Within 2 hours, 24 hours a day, every day of the year.", "expectedSection": "description"}
+{"id": "q30", "noticeId": "n08", "question": "Is source code escrow required?", "answerable": true, "expectedNotes": "Yes, the source code of customisations must be placed in escrow.", "expectedSection": "conditions"}
+{"id": "q31", "noticeId": "n08", "question": "Which procedure is used?", "answerable": true, "expectedNotes": "Negotiated procedure with prior publication.", "expectedSection": "description"}
+{"id": "q32", "noticeId": "n08", "question": "Which ERP product does the province use?", "answerable": false, "expectedNotes": "Not mentioned in the notice.", "expectedSection": null}
+{"id": "q33", "noticeId": "n09", "question": "How long does the study last?", "answerable": true, "expectedNotes": "14 months.", "expectedSection": "description"}
+{"id": "q34", "noticeId": "n09", "question": "Can companies bid together?", "answerable": true, "expectedNotes": "Yes, groups may submit a joint tender and are jointly and severally liable.", "expectedSection": "conditions"}
+{"id": "q35", "noticeId": "n09", "question": "When does the fieldwork take place?", "answerable": true, "expectedNotes": "Two seasons: spring 2027 and autumn 2027.", "expectedSection": "description"}
+{"id": "q36", "noticeId": "n09", "question": "Will the agency provide existing monitoring data?", "answerable": false, "expectedNotes": "Not mentioned in the notice.", "expectedSection": null}
+{"id": "q37", "noticeId": "n10", "question": "How many meals must be served per day?", "answerable": true, "expectedNotes": "About 1,800 meals per day.", "expectedSection": "description"}
+{"id": "q38", "noticeId": "n10", "question": "What share of the produce must be organic?", "answerable": true, "expectedNotes": "At least 30 percent.", "expectedSection": "conditions"}
+{"id": "q39", "noticeId": "n10", "question": "What are the award criteria?", "answerable": true, "expectedNotes": "Price 45 percent, quality 40 percent, local sourcing 15 percent.", "expectedSection": "criteria"}
+{"id": "q40", "noticeId": "n10", "question": "Are vegan options required?", "answerable": false, "expectedNotes": "Not mentioned in the notice.", "expectedSection": null}

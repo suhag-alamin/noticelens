@@ -229,7 +229,7 @@ The raw response object is stored in `tender_versions.raw`. Field names change r
 
 ### RAG (Ask this tender)
 - Chunking: by section headings from the notice structure (description, lots, criteria, conditions), then 400 to 600 tokens with 80 overlap. Each chunk stores section name and character offsets.
-- Retrieval: hybrid (vector + keyword) restricted to `tender_version_id`, top 8, then a lightweight rerank by the LLM is skipped in v1 to save quota. Top 5 go into the prompt.
+- Retrieval: hybrid (vector + keyword) restricted to `tender_version_id` in one query (`apps/api/src/chat/chat-sql.ts`): the notice's chunks are scoped first, so the vector leg is an exact scan and never loses chunks to the global HNSW post filter. Each leg returns 8, Reciprocal Rank Fusion (k = 60) orders them, and a LLM rerank is skipped in v1 to save quota. Top 5 go into the prompt.
 - Answer: streamed over SSE. Citations `[1]` map to chunk ids. The UI highlights the passage.
 - Refusal: if the best chunk similarity is below a threshold or the model answers "not in notice", show "The notice does not say. Check the documents on TED."
 - SSE across 2 API instances: the stream is served by whichever instance received the request (no fan-out needed). Notifications use Redis pub/sub so either instance can push to a connected client.
@@ -313,6 +313,7 @@ server {
   include /etc/nginx/snippets/security-headers.conf;
   client_max_body_size 12m;
   location /api/events { proxy_pass http://api_upstream; proxy_http_version 1.1; proxy_set_header Connection ""; proxy_buffering off; proxy_read_timeout 3600s; }
+  location ~ ^/api/v1/w/[^/]+/tenders/[^/]+/chat$ { proxy_pass http://api_upstream; proxy_http_version 1.1; proxy_set_header Connection ""; proxy_buffering off; proxy_read_timeout 300s; }
   location /api/ { limit_req zone=public burst=60 nodelay; proxy_pass http://api_upstream; proxy_set_header X-Request-Id $request_id; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto $scheme; }
   location /_next/static/ { proxy_pass http://web:3000; expires 1y; add_header Cache-Control "public, immutable"; }
   location / { limit_req zone=public burst=60 nodelay; proxy_pass http://web:3000; }

@@ -275,3 +275,8 @@ The figures are conservative ceilings, not confirmed limits: the lowest values f
 
 ### ADR-045: Bid assist quotes are verified and the allowance counts at queue time
 - **Decision:** Strengths, gaps and risks carry an optional quote that must be found in the notice, which gives the recommendation sources. The entitlement is consumed when a new run is queued and is not refunded when the job fails. Cached results and repeats of a queued run never count. The recommendation never sets the decision.
+
+### ADR-046: The API streams chat itself, with its own LLM runtime
+- **Context:** Chat answers stream token by token and must stop when the client leaves. A queue hop through the worker would add latency and make cancellation awkward.
+- **Decision:** The API builds the LLM runtime (`createLlmRuntime`) when `LLM_MODE` and `DATABASE_URL_WORKER` are set, because the gateway writes `llm_calls` and `llm_cache` through the worker role. Without them chat returns 503 `LLM_UNAVAILABLE`. A question counts against `chat_questions` once it passes validation, also when it is refused or the model is unavailable (no refund). A per user, per workspace limit of `CHAT_QUESTIONS_PER_MINUTE` (default 12) is checked first. Retrieval refuses without a model call when the best chunk similarity is below `CHAT_MIN_SIMILARITY` (default 0.8, to be calibrated with the `tl-chat-v1` questions).
+- **Consequences:** The API holds a second database pool and the LLM provider keys. A thread belongs to one user and stays on the tender version it started on.

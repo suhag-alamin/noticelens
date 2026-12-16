@@ -76,9 +76,9 @@ Over a plan limit, entitled routes answer `402` with `{ error: { code: 'PLAN_LIM
 | POST | `/w/:id/tenders/:tenderId/bid-assist` | member. `{ profileId }`. Returns 200 `{ status: 'ready', result }` for a cached result (no entitlement used) or `{ status: 'queued', jobId }`. A new run checks the `bid_assist` entitlement first (402 `PLAN_LIMIT_REACHED`) and counts when it is queued, with no refund when the job fails. A repeat while the job is queued returns the same `jobId` without counting. The result arrives as a `tender` event with kind `bid_assist`. |
 
 ## Chat (Ask this tender)
-| POST | `/w/:id/tenders/:tenderId/chat` | `{ threadId?, message }` returns `text/event-stream` |
-SSE events: `meta {threadId, messageId}`, `token {text}`, `citation {n, chunkId, quote, section}`, `done {refused, usage}`, `error {code, message}`.
-| GET | `/w/:id/chat/threads/:threadId` | history |
+| POST | `/w/:id/tenders/:tenderId/chat` | member. `{ threadId?, message }` (message 1 to 2000 characters) returns `text/event-stream`. Errors before the stream starts are normal JSON errors: 404 unknown tender or thread, 429 `RATE_LIMITED` with `Retry-After` (per user and workspace, `CHAT_QUESTIONS_PER_MINUTE`), 402 `PLAN_LIMIT_REACHED` (`chat_questions`), 503 `LLM_UNAVAILABLE`. A thread belongs to the user who started it. |
+SSE events, in order: `meta {threadId, messageId}`, `token {text}` (many), `citation {n, chunkId, quote, section}` (after the last token, only for markers that map to a chunk of the prompt), `done {refused, usage}`. `error {code, message}` replaces `done` when the stream fails after it started. A `: ping` comment is sent every 15 s. A refused answer carries one `token` with the refusal text and no citations. When the client disconnects the provider stream is cancelled and no assistant message is stored.
+| GET | `/w/:id/chat/threads/:threadId` | viewer. The caller's own thread: `{ id, tenderId, messages: [{ id, role, text, citations: [{ n, passageId, quote, section }], refused }] }`. 404 for anyone else's thread. |
 
 ## Pipeline
 | GET | `/w/:id/pipeline` | items grouped by stage |

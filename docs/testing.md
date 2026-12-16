@@ -49,7 +49,7 @@ Baseline: `docs/testing.md`.
 | FR-MAT-02 | Judge cache hit on the same key, miss after profile edit | integration |
 | FR-PIP-02 | Two concurrent PATCHes with the same version: one 200, one 409 | integration |
 | FR-ALR-03 | Digest job runs twice (simulated crash after send): one email in Mailpit | integration |
-| FR-TDR-02 | Chat with an unanswerable question returns refused=true | eval + integration with FakeProvider |
+| FR-TDR-02 | Chat with an unanswerable question returns refused=true | eval + integration with a scripted provider behind the real gateway (`apps/api/test/chat.int.test.ts`: refusal, citation mapping, abort, injection, limits). Two API instances on one database and Redis: `apps/api/test/chat-two-instances.int.test.ts` |
 | SSE | Stream completes, client disconnect cancels the LLM call (AbortController) | integration |
 | Billing | Bad signature, duplicate and out-of-order Stripe events, entitlement limits under 50 concurrent requests, seat limits on invites | integration |
 | RLS | Every tenant table and every repository method, plus the semantic search path | integration |
