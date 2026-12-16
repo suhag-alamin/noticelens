@@ -1,3 +1,4 @@
+import { llmEnvShape } from '@noticelens/llm';
 import { z } from 'zod';
 
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
@@ -30,6 +31,10 @@ const envSchema = z
     S3_REGION: z.string().min(1).default('us-east-1'),
     UPLOADS_PER_HOUR: z.coerce.number().int().positive().default(10),
     EXTRACTS_PER_MINUTE: z.coerce.number().int().positive().default(20),
+    DATABASE_URL_WORKER: z.url().optional(),
+    CHAT_MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.8),
+    CHAT_QUESTIONS_PER_MINUTE: z.coerce.number().int().positive().default(12),
+    ...llmEnvShape,
   })
   .superRefine((env, ctx) => {
     const s3 = [env.S3_ENDPOINT, env.S3_BUCKET, env.S3_ACCESS_KEY, env.S3_SECRET_KEY];
@@ -38,6 +43,13 @@ const envSchema = z
         code: 'custom',
         path: ['S3_ENDPOINT'],
         message: 'S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY and S3_SECRET_KEY must be set together',
+      });
+    }
+    if (env.LLM_MODE && !env.DATABASE_URL_WORKER) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['DATABASE_URL_WORKER'],
+        message: 'required when LLM_MODE is set',
       });
     }
     if (env.GOOGLE_CLIENT_ID && !env.GOOGLE_CLIENT_SECRET) {

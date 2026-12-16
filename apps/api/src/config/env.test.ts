@@ -79,4 +79,24 @@ describe('loadEnv', () => {
     expect(loadEnv({ ...valid, AUTH_IP_RATE_LIMIT: '200' }).AUTH_IP_RATE_LIMIT).toBe(200);
     expect(() => loadEnv({ ...valid, AUTH_IP_RATE_LIMIT: '0' })).toThrow(/AUTH_IP_RATE_LIMIT/);
   });
+
+  it('defaults the chat settings and leaves the LLM off', () => {
+    const env = loadEnv(valid);
+    expect(env.CHAT_MIN_SIMILARITY).toBe(0.8);
+    expect(env.CHAT_QUESTIONS_PER_MINUTE).toBe(12);
+    expect(env.LLM_MODE).toBeUndefined();
+    expect(env.DATABASE_URL_WORKER).toBeUndefined();
+  });
+
+  it('rejects a similarity threshold outside 0 to 1', () => {
+    expect(() => loadEnv({ ...valid, CHAT_MIN_SIMILARITY: '1.5' })).toThrow(/CHAT_MIN_SIMILARITY/);
+  });
+
+  it('needs the worker database url when an LLM mode is set', () => {
+    expect(() => loadEnv({ ...valid, LLM_MODE: 'fake' })).toThrow(/DATABASE_URL_WORKER/);
+    expect(
+      loadEnv({ ...valid, LLM_MODE: 'fake', DATABASE_URL_WORKER: 'postgresql://w:pw@localhost:5432/noticelens' })
+        .LLM_MODE,
+    ).toBe('fake');
+  });
 });

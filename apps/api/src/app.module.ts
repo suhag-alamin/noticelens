@@ -5,6 +5,7 @@ import { ConfigModule } from './config/config.module';
 import type { Env } from './config/env';
 import { AuthModule } from './auth/auth.module';
 import { BillingModule } from './billing/billing.module';
+import { ChatModule } from './chat/chat.module';
 import { AllExceptionsFilter } from './errors/all-exceptions.filter';
 import { EventsModule } from './events/events.module';
 import { FilesModule } from './files/files.module';
@@ -38,6 +39,7 @@ export class AppModule {
         FilesModule,
         ProfilesModule,
         TendersModule,
+        ChatModule,
         PipelineModule,
         EventsModule,
       ],

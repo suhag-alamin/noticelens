@@ -20,3 +20,4 @@ export const OBJECT_STORAGE = Symbol('OBJECT_STORAGE');
 export const PROFILE_QUEUE = Symbol('PROFILE_QUEUE');
 export const QUERY_EMBEDDER = Symbol('QUERY_EMBEDDER');
 export const TENDER_AI_QUEUE = Symbol('TENDER_AI_QUEUE');
+export const CHAT_LLM = Symbol('CHAT_LLM');
