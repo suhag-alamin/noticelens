@@ -67,7 +67,9 @@ interface DecideTabProps {
 export function DecideTab({ detail, profileId, canWrite, onOpenPassage }: DecideTabProps) {
   const { bidAssist, decide } = useDetailActions(detail.tender.id, profileId);
   const assist = detail.bidAssist ?? detail.pipeline?.aiRecommendation ?? null;
-  const [decision, setDecision] = React.useState<BidAssistChoice | null>(detail.pipeline?.decision ?? null);
+  const [decision, setDecision] = React.useState<BidAssistChoice | null>(
+    detail.pipeline?.decision ?? null,
+  );
   const [reason, setReason] = React.useState(detail.pipeline?.decisionReason ?? '');
   const [error, setError] = React.useState<string | null>(null);
   const isWaiting = detail.bidAssistPending || (bidAssist.isSuccess && assist === null);
@@ -122,7 +124,9 @@ export function DecideTab({ detail, profileId, canWrite, onOpenPassage }: Decide
               </Button>
             ) : (
               <p className="text-sm text-ink-muted">
-                {canWrite ? 'Select a profile to get a suggestion.' : 'Members can request a suggestion.'}
+                {canWrite
+                  ? 'Select a profile to get a suggestion.'
+                  : 'Members can request a suggestion.'}
               </p>
             )}
             {bidAssist.isError && !isPlanLimitError(bidAssist.error) ? (

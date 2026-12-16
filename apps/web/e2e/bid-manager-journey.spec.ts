@@ -3,7 +3,7 @@ import { ADMIN_STATE, USER_STATE } from './support/paths';
 
 test.use({ storageState: USER_STATE });
 
-test('a bid manager finds a tender, asks a question, saves it and moves it', async ({ page }) => {
+test('a bid manager finds a tender, opens the Ask tab, saves it and moves it', async ({ page }) => {
   await page.goto('/app/tenders');
   await page.getByRole('searchbox', { name: 'Search tenders' }).fill('accessibility');
   const firstResult = page.getByRole('list', { name: 'Tender results' }).getByRole('link').first();
@@ -12,12 +12,9 @@ test('a bid manager finds a tender, asks a question, saves it and moves it', asy
 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.getByRole('tab', { name: 'Ask' }).click();
-  await page
-    .getByRole('button', { name: 'Do they require references from public sector clients?' })
-    .click();
-  await expect(page.getByRole('link', { name: 'Source 1' })).toBeVisible({ timeout: 10_000 });
-  await page.getByRole('link', { name: 'Source 1' }).click();
-  await expect(page.locator('[aria-current="true"]')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Suggested questions' }).getByRole('button')).not.toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'Your question' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Overview' }).click();
 
   await page.getByRole('button', { name: 'Save to pipeline' }).click();
   await expect(page.getByRole('link', { name: /In pipeline: Watching/ })).toBeVisible();

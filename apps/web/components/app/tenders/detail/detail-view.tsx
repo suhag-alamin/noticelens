@@ -19,10 +19,12 @@ import { useWorkspace } from '@/components/app/workspace-context';
 import { daysLeft } from '@/lib/detail-view';
 import { formatDate, formatEurFull, stageLabel } from '@/lib/format';
 import { countryName, languageName } from '@/lib/mock/tenders';
+import { AskTab } from './ask-tab';
 import { ChecklistSection } from './checklist-section';
 import { DecideTab } from './decide-tab';
 import { PassagePanel } from './passage-panel';
 import { SimilarRail } from './similar-rail';
+import { useChat } from './use-chat';
 import { useDetailActions, useTenderDetail, useTenderEvents } from './use-tender-detail';
 
 const BAND_LABELS = { high: 'Strong fit', mid: 'Possible fit', low: 'Weak fit' } as const;
@@ -33,7 +35,7 @@ const BREAKDOWN_LABELS = [
   ['value', 'Value in range'],
   ['keywords', 'Keywords'],
 ] as const;
-const TABS = ['overview', 'decide'] as const;
+const TABS = ['overview', 'ask', 'decide'] as const;
 type TabKey = (typeof TABS)[number];
 
 export function DetailSkeleton() {
@@ -76,9 +78,12 @@ interface DetailBodyProps {
 function DetailBody({ detail, profileId, profileName, initialTab }: DetailBodyProps) {
   const { current } = useWorkspace();
   const { save } = useDetailActions(detail.tender.id, profileId);
+  const chat = useChat(detail.tender.id);
   const { tender, match, pipeline } = detail;
   const canWrite = current.role !== 'viewer';
-  const [tab, setTab] = React.useState<TabKey>(TABS.find((key) => key === initialTab) ?? 'overview');
+  const [tab, setTab] = React.useState<TabKey>(
+    TABS.find((key) => key === initialTab) ?? 'overview',
+  );
   const [highlightedId, setHighlightedId] = React.useState<string | null>(null);
   const [isOriginal, setIsOriginal] = React.useState(false);
   const isSummaryPending = tender.summary === null;
@@ -156,9 +161,7 @@ function DetailBody({ detail, profileId, profileName, initialTab }: DetailBodyPr
       <Tabs value={tab} onValueChange={(value) => setTab(value as TabKey)} className="mt-4">
         <TabsList className="w-full overflow-x-auto">
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="ask" disabled title="Available in a later release">
-            Ask
-          </TabsTrigger>
+          <TabsTrigger value="ask">Ask</TabsTrigger>
           <TabsTrigger value="decide">Decide</TabsTrigger>
           <TabsTrigger value="activity" disabled title="Available in a later release">
             Activity
@@ -270,6 +273,9 @@ function DetailBody({ detail, profileId, profileName, initialTab }: DetailBodyPr
                 isOriginal={isOriginal}
                 highlightedId={highlightedId}
               />
+            </TabsContent>
+            <TabsContent value="ask" className="pt-0">
+              <AskTab detail={detail} chat={chat} canAsk={canWrite} onOpenPassage={openPassage} />
             </TabsContent>
             <TabsContent value="decide" className="pt-0">
               <DecideTab

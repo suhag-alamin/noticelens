@@ -76,10 +76,12 @@ export function createApiClient(options: ApiClientOptions = {}) {
     path: string,
     body: unknown,
     forceRefresh: boolean,
+    signal?: AbortSignal,
   ): Promise<Response> {
     const headers = new Headers();
     if (method !== 'GET') headers.set(CSRF_HEADER, await csrfToken(forceRefresh));
     const init: RequestInit = { method, headers, credentials: 'same-origin' };
+    if (signal) init.signal = signal;
     if (body instanceof FormData) {
       init.body = body;
     } else if (body !== undefined) {
@@ -100,7 +102,18 @@ export function createApiClient(options: ApiClientOptions = {}) {
     return text ? (JSON.parse(text) as T) : null;
   }
 
+  async function stream(path: string, body: unknown, signal: AbortSignal): Promise<Response> {
+    let response = await send('POST', path, body, false, signal);
+    if (response.status === FORBIDDEN) {
+      const error = await toError(response.clone());
+      if (error.code === 'FORBIDDEN') response = await send('POST', path, body, true, signal);
+    }
+    if (!response.ok) throw await toError(response);
+    return response;
+  }
+
   return {
+    postStream: stream,
     get: <T = unknown>(path: string) => request<T>('GET', path),
     post: <T = unknown>(path: string, body?: unknown) => request<T>('POST', path, body),
     postForm: <T = unknown>(path: string, form: FormData) => request<T>('POST', path, form),

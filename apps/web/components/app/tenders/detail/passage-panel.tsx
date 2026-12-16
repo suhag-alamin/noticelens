@@ -11,7 +11,12 @@ interface PassagePanelProps {
   highlightedId: string | null;
 }
 
-export function PassagePanel({ passages, originalText, isOriginal, highlightedId }: PassagePanelProps) {
+export function PassagePanel({
+  passages,
+  originalText,
+  isOriginal,
+  highlightedId,
+}: PassagePanelProps) {
   const refs = React.useRef<Record<string, HTMLElement | null>>({});
 
   React.useEffect(() => {

@@ -1,5 +1,4 @@
 export * from './admin';
-export * from './chat';
 export * from './insights';
 export * from './matches';
 export * from './passages';
