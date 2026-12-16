@@ -40,6 +40,7 @@ const envSchema = z
     ENRICH_ENABLED: booleanFlag.default(false),
     PROFILES_ENABLED: booleanFlag.default(false),
     MATCH_ENABLED: booleanFlag.default(false),
+    DETAIL_ENABLED: booleanFlag.default(false),
     S3_ENDPOINT: z.url().optional(),
     S3_BUCKET: z.string().min(1).optional(),
     S3_ACCESS_KEY: z.string().min(1).optional(),
@@ -73,6 +74,9 @@ const envSchema = z
     }
     if (env.MATCH_ENABLED && !env.DATABASE_URL_WORKER) {
       ctx.addIssue({ code: 'custom', path: ['DATABASE_URL_WORKER'], message: 'DATABASE_URL_WORKER is required when MATCH_ENABLED is true' });
+    }
+    if (env.DETAIL_ENABLED && !env.DATABASE_URL_WORKER) {
+      ctx.addIssue({ code: 'custom', path: ['DATABASE_URL_WORKER'], message: 'DATABASE_URL_WORKER is required when DETAIL_ENABLED is true' });
     }
     if (env.ENRICH_ENABLED && !env.DATABASE_URL_WORKER) {
       ctx.addIssue({ code: 'custom', path: ['DATABASE_URL_WORKER'], message: 'DATABASE_URL_WORKER is required when ENRICH_ENABLED is true' });

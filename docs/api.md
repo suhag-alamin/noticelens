@@ -69,11 +69,11 @@ Over a plan limit, entitled routes answer `402` with `{ error: { code: 'PLAN_LIM
 
 ## Tenders and matches
 | GET | `/w/:id/tenders` | viewer. Feed of the profile's current matches, open tenders only. Query: `profileId` (required), `minScore`, `country` (comma list), `cpv` (comma list of 2 to 8 digit prefixes), `valueMin`, `valueMax` (EUR, tenders without a EUR value are excluded when set), `deadlineBefore` (ISO datetime), `status` (default hides `dismissed`), `q`, `mode=keyword|semantic`, `sort=score|deadline|published`, `cursor`, `limit` (default 20, max 100). Keyword mode uses `websearch_to_tsquery('english', q)`. Semantic mode embeds `q` and orders the profile's matches by best chunk similarity (ignores `sort`, offset cursor, at most 200 results, 503 `LLM_UNAVAILABLE` when the embedding model cannot load). Returns `{ items: [{ tender, match }], nextCursor }`. |
-| GET | `/w/:id/tenders/:tenderId` | detail with current version, summary, requirements, match for selected profile, pipeline item if saved |
+| GET | `/w/:id/tenders/:tenderId` | viewer. Query `profileId`. Returns the current version (English and original text, passages, summary, requirements with `passageId`), the match for the profile with breakdown and judge reasons, the checklist (`checklistStatus` ready, pending or none), the cached bid assist, `bidAssistPending` and the pipeline item with the decision if saved. Opening it queues the summary when it is missing (outbox, deduped) and the checklist once per profile version x tender version. 404 for an unknown id. Progress arrives on `/w/:id/events` as a `tender` event. |
 | PATCH | `/w/:id/matches/:matchId` | member. `{ status }` seen, saved, dismissed. `seen` only applies to a `new` or `dismissed` match. Returns `{ status }`. |
 | POST | `/w/:id/matches/:matchId/feedback` | member. `{ vote: 1 or -1, comment? }`, one vote per user (replaced on repeat), 204. |
-| GET | `/w/:id/tenders/:tenderId/similar` | top 5 |
-| POST | `/w/:id/tenders/:tenderId/bid-assist` | `{ profileId }`. Entitlement checked. Returns jobId or cached result. |
+| GET | `/w/:id/tenders/:tenderId/similar` | viewer. Top 5 open tenders closest to the mean chunk embedding of the tender, excluding itself, expired, archived and not yet embedded ones. Returns `[{ tender, similarity }]`. |
+| POST | `/w/:id/tenders/:tenderId/bid-assist` | member. `{ profileId }`. Returns 200 `{ status: 'ready', result }` for a cached result (no entitlement used) or `{ status: 'queued', jobId }`. A new run checks the `bid_assist` entitlement first (402 `PLAN_LIMIT_REACHED`) and counts when it is queued, with no refund when the job fails. A repeat while the job is queued returns the same `jobId` without counting. The result arrives as a `tender` event with kind `bid_assist`. |
 
 ## Chat (Ask this tender)
 | POST | `/w/:id/tenders/:tenderId/chat` | `{ threadId?, message }` returns `text/event-stream` |
@@ -82,10 +82,10 @@ SSE events: `meta {threadId, messageId}`, `token {text}`, `citation {n, chunkId,
 
 ## Pipeline
 | GET | `/w/:id/pipeline` | items grouped by stage |
-| POST | `/w/:id/pipeline` | `{ tenderId, profileId?, stage? }` (idempotent on tenderId) |
+| POST | `/w/:id/pipeline` | member. `{ tenderId, profileId?, stage? }` (idempotent on tenderId, returns the existing item). The board in step 15 adds stages. |
 | PATCH | `/w/:id/pipeline/:itemId` | `{ stage?, position?, assigneeId?, version }`. 409 `CONFLICT_STALE` if version is old. |
 | GET, POST | `/w/:id/pipeline/:itemId/comments` | |
-| PUT | `/w/:id/pipeline/:itemId/decision` | `{ decision, reason }` |
+| PUT | `/w/:id/pipeline/:itemId/decision` | member. `{ decision: bid|maybe|no_bid, reason }`, upserts `bid_decisions` and keeps `ai_recommendation`. |
 | GET | `/w/:id/pipeline/:itemId/events` | |
 
 ## Alerts, notifications, insights

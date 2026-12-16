@@ -57,6 +57,7 @@ erDiagram
 | `matches` | score per profile version x tender version | unique (profile_version_id, tender_version_id). feature_score, judge jsonb, final_score, weights_version, status (new, seen, saved, dismissed) |
 | `pipeline_items` | tender in a workspace pipeline | unique (workspace_id, tender_id), stage enum, assignee_id, `version` int for optimistic locking |
 | `pipeline_events` | stage changes and activity | append only |
+| `tender_ai_results` | cached checklist and bid assist per workspace | PK (workspace_id, kind, profile_version_id, tender_version_id, prompt_version), result jsonb, requested_by. Append only for the worker (select and insert), read only for the API. |
 | `bid_decisions` | AI recommendation + human decision | ai_recommendation jsonb, decision enum, reason, decided_by |
 | `chat_threads`, `chat_messages` | Ask this tender | messages store citations jsonb |
 | `alerts` | saved alert config | profile_id, min_score, channel, local_time, timezone |

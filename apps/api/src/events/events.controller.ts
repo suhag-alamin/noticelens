@@ -7,6 +7,17 @@ import { EventsHub } from './events.hub';
 
 export const HEARTBEAT_INTERVAL_MS = 15_000;
 
+const KNOWN_EVENTS: ReadonlySet<string> = new Set(['job', 'tender']);
+
+function eventName(payload: string): string {
+  try {
+    const type = (JSON.parse(payload) as { type?: unknown }).type;
+    return typeof type === 'string' && KNOWN_EVENTS.has(type) ? type : 'job';
+  } catch {
+    return 'job';
+  }
+}
+
 @Controller()
 export class EventsController {
   constructor(@Inject(EventsHub) private readonly hub: EventsHub) {}
@@ -27,7 +38,7 @@ export class EventsController {
     raw.write(': connected\n\n');
 
     const unsubscribe = await this.hub.subscribe(workspaceId, (payload) => {
-      raw.write(`event: job\ndata: ${payload}\n\n`);
+      raw.write(`event: ${eventName(payload)}\ndata: ${payload}\n\n`);
     });
     const heartbeat = setInterval(() => raw.write(': ping\n\n'), HEARTBEAT_INTERVAL_MS);
 

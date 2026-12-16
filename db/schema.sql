@@ -408,6 +408,19 @@ create table bid_decisions (
   foreign key (workspace_id, profile_version_id) references profile_versions (workspace_id, id)
 );
 
+create table tender_ai_results (
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  kind text not null check (kind in ('checklist', 'bid_assist')),
+  profile_version_id uuid not null,
+  tender_version_id uuid not null references tender_versions(id) on delete cascade,
+  prompt_version text not null,
+  result jsonb not null,
+  requested_by text references users(id),
+  created_at timestamptz not null default now(),
+  primary key (workspace_id, kind, profile_version_id, tender_version_id, prompt_version),
+  foreign key (workspace_id, profile_version_id) references profile_versions (workspace_id, id) on delete cascade
+);
+
 create table chat_threads (
   id uuid primary key default uuidv7(),
   workspace_id uuid not null references workspaces(id) on delete cascade,
@@ -514,6 +527,7 @@ create index on pipeline_items (profile_id);
 create index on pipeline_events (workspace_id, item_id);
 create index on comments (workspace_id, item_id);
 create index on bid_decisions (workspace_id);
+create index on tender_ai_results (tender_version_id);
 create index on chat_threads (workspace_id);
 create index on chat_threads (tender_version_id);
 create index on chat_messages (workspace_id, thread_id);
@@ -534,7 +548,7 @@ declare t text;
 begin
   foreach t in array array['memberships','invites','subscriptions','usage_counters','files','notifications',
     'company_profiles','profile_versions','matches','match_feedback','pipeline_items','pipeline_events',
-    'comments','bid_decisions','chat_threads','chat_messages','alerts','alert_deliveries']
+    'comments','bid_decisions','tender_ai_results','chat_threads','chat_messages','alerts','alert_deliveries']
   loop
     execute format('alter table %I enable row level security', t);
     execute format('alter table %I force row level security', t);
@@ -703,6 +717,7 @@ grant select on buyers, tenders, tender_versions, tender_chunks, plans, insights
 grant select, insert, update, delete on workspaces, memberships, invites, subscriptions, usage_counters, files,
   notifications, company_profiles, profile_versions, matches, match_feedback, pipeline_items, comments,
   bid_decisions, chat_threads, chat_messages, alerts, alert_deliveries to app_user;
+grant select on tender_ai_results to app_user;
 grant select, insert on pipeline_events, audit_events to app_user;
 grant select on users to app_user;
 grant insert (id, email, name, avatar_url, timezone) on users to app_user;
@@ -717,7 +732,8 @@ grant select, insert, update, delete on buyers, tenders, tender_versions, tender
 grant select on plans, users, workspaces, memberships, subscriptions, company_profiles, profile_versions, alerts,
   files, pipeline_items to app_worker;
 grant update (embedding) on profile_versions to app_worker;
-grant select, insert, update on matches, notifications, alert_deliveries, usage_counters to app_worker;
+grant select, insert, update on matches, notifications, alert_deliveries, usage_counters, bid_decisions to app_worker;
+grant select, insert on tender_ai_results to app_worker;
 grant select, insert on llm_calls, audit_events to app_worker;
 grant select, update on stripe_events to app_worker;
 grant insert, update on subscriptions to app_worker;

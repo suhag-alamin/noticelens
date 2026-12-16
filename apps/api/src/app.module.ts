@@ -13,6 +13,7 @@ import { InfraModule } from './infra/infra.module';
 import { IngestAdminModule } from './ingest-admin/ingest-admin.module';
 import { LoggerModule } from './logger/logger.module';
 import { MetricsModule } from './metrics/metrics.module';
+import { PipelineModule } from './pipeline/pipeline.module';
 import { ProfilesModule } from './profiles/profiles.module';
 import { TendersModule } from './tenders/tenders.module';
 import { StorageModule } from './storage/storage.module';
@@ -37,6 +38,7 @@ export class AppModule {
         FilesModule,
         ProfilesModule,
         TendersModule,
+        PipelineModule,
         EventsModule,
       ],
       providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],

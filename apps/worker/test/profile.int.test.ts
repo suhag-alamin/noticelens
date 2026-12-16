@@ -100,7 +100,7 @@ describe('FR-PRF profile jobs', () => {
     },
     events: {
       publish: (event) => {
-        published.push(event);
+        if (event.type === 'job') published.push(event);
         return Promise.resolve();
       },
     },

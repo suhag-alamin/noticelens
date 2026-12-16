@@ -2,10 +2,11 @@ import { Prisma, toVectorLiteral } from '@noticelens/db';
 import type { FeedQuery } from '@noticelens/shared';
 import { decodeCursor, decodeOffsetCursor } from './cursor';
 import { ApiError } from '../errors/api-error';
+import { TENDER_COLUMNS, type TenderRow } from './tender-row';
 
 const CENTS_PER_EUR = 100;
 
-export interface FeedRow {
+export interface FeedRow extends TenderRow {
   matchId: string;
   status: string;
   finalScore: number;
@@ -13,23 +14,6 @@ export interface FeedRow {
   features: unknown;
   judge: unknown;
   sortKey: string;
-  tenderId: string;
-  tedPublicationNumber: string;
-  titleOriginal: string;
-  titleEn: string | null;
-  originalLanguage: string | null;
-  cpvCodes: string[];
-  valueCents: number | null;
-  currency: string | null;
-  procedureType: string | null;
-  lots: unknown;
-  publishedAt: Date;
-  deadlineAt: Date | null;
-  tedUrl: string;
-  summary: unknown;
-  buyerName: string | null;
-  buyerCountry: string | null;
-  buyerCity: string | null;
 }
 
 export interface FeedPlan {
@@ -42,12 +26,7 @@ export interface FeedPlan {
 const SELECT_COLUMNS = Prisma.sql`
   m.id as "matchId", m.status::text as status, m.final_score::float8 as "finalScore",
   m.feature_score::float8 as "featureScore", m.features, m.judge,
-  t.id as "tenderId", t.ted_publication_number as "tedPublicationNumber",
-  v.title_original as "titleOriginal", v.title_en as "titleEn", v.original_language as "originalLanguage",
-  v.cpv_codes as "cpvCodes", v.estimated_value_cents::float8 as "valueCents", v.currency,
-  v.procedure_type as "procedureType", v.lots, v.published_at as "publishedAt",
-  v.deadline_at as "deadlineAt", v.ted_url as "tedUrl", v.summary,
-  b.name as "buyerName", b.country as "buyerCountry", b.city as "buyerCity"`;
+  ${TENDER_COLUMNS}`;
 
 const FROM_CLAUSE = Prisma.sql`
   from matches m

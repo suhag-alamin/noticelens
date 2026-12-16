@@ -3,10 +3,12 @@ import {
   storedJudgeSchema,
   tenderSummaryOutputSchema,
   type FeedItemDto,
+  type TenderDto,
   type MatchStatus,
   type TenderLanguage,
 } from '@noticelens/shared';
 import type { FeedRow } from './feed-sql';
+import type { TenderRow } from './tender-row';
 
 const LANGUAGES: readonly TenderLanguage[] = ['de', 'nl', 'fr', 'it', 'es', 'pl', 'en'];
 const CENTS_PER_EUR = 100;
@@ -25,7 +27,7 @@ function describeCriteria(
     .join(', ');
 }
 
-function toBreakdown(features: unknown) {
+export function toBreakdown(features: unknown) {
   const parsed = storedFeaturesSchema.safeParse(features);
   const value = parsed.success
     ? parsed.data
@@ -39,35 +41,39 @@ function toBreakdown(features: unknown) {
   };
 }
 
-export function toFeedItem(row: FeedRow, profileId: string): FeedItemDto {
+export function toTenderDto(row: TenderRow): TenderDto {
   const summary = tenderSummaryOutputSchema.safeParse(row.summary);
-  const judge = storedJudgeSchema.safeParse(row.judge);
   const isEuro = row.currency === 'EUR' && row.valueCents !== null;
   return {
-    tender: {
-      id: row.tenderId,
-      tedNumber: row.tedPublicationNumber,
-      title: row.titleEn ?? row.titleOriginal,
-      titleOriginal: row.titleOriginal,
-      language: toLanguage(row.originalLanguage),
-      buyer: {
-        name: row.buyerName ?? 'Unknown buyer',
-        country: row.buyerCountry ?? '',
-        city: row.buyerCity ?? '',
-      },
-      cpv: row.cpvCodes.map((code) => ({ code, label: '' })),
-      valueEur: isEuro && row.valueCents !== null ? row.valueCents / CENTS_PER_EUR : null,
-      procedure: row.procedureType ?? '',
-      lots: Array.isArray(row.lots) ? row.lots.length : 0,
-      publishedAt: row.publishedAt.toISOString(),
-      deadline: row.deadlineAt?.toISOString() ?? '',
-      tedUrl: row.tedUrl,
-      aiStatus: summary.success ? 'ready' : 'pending',
-      summary: summary.success ? summary.data.whatTheyWant : null,
-      scope: summary.success ? summary.data.scope.join('; ') : null,
-      duration: summary.success ? summary.data.duration : null,
-      awardCriteria: summary.success ? describeCriteria(summary.data.awardCriteria) : null,
+    id: row.tenderId,
+    tedNumber: row.tedPublicationNumber,
+    title: row.titleEn ?? row.titleOriginal,
+    titleOriginal: row.titleOriginal,
+    language: toLanguage(row.originalLanguage),
+    buyer: {
+      name: row.buyerName ?? 'Unknown buyer',
+      country: row.buyerCountry ?? '',
+      city: row.buyerCity ?? '',
     },
+    cpv: row.cpvCodes.map((code) => ({ code, label: '' })),
+    valueEur: isEuro && row.valueCents !== null ? row.valueCents / CENTS_PER_EUR : null,
+    procedure: row.procedureType ?? '',
+    lots: Array.isArray(row.lots) ? row.lots.length : 0,
+    publishedAt: row.publishedAt.toISOString(),
+    deadline: row.deadlineAt?.toISOString() ?? '',
+    tedUrl: row.tedUrl,
+    aiStatus: summary.success ? 'ready' : 'pending',
+    summary: summary.success ? summary.data.whatTheyWant : null,
+    scope: summary.success ? summary.data.scope.join('; ') : null,
+    duration: summary.success ? summary.data.duration : null,
+    awardCriteria: summary.success ? describeCriteria(summary.data.awardCriteria) : null,
+  };
+}
+
+export function toFeedItem(row: FeedRow, profileId: string): FeedItemDto {
+  const judge = storedJudgeSchema.safeParse(row.judge);
+  return {
+    tender: toTenderDto(row),
     match: {
       id: row.matchId,
       tenderId: row.tenderId,

@@ -1,7 +1,7 @@
 import type { WorkerClient } from '@noticelens/db';
 import type { Embedder } from '@noticelens/embeddings';
 import type { LlmRuntime } from '@noticelens/llm';
-import type { JobEventDto } from '@noticelens/shared';
+import type { WorkspaceEventDto } from '@noticelens/shared';
 import type { Logger } from 'pino';
 
 export interface ObjectReader {
@@ -9,7 +9,7 @@ export interface ObjectReader {
 }
 
 export interface EventPublisher {
-  publish(event: JobEventDto): Promise<void>;
+  publish(event: WorkspaceEventDto): Promise<void>;
 }
 
 export interface ProfileDeps {

@@ -122,6 +122,7 @@ flowchart LR
 | `embed` | 1 | CPU bound | 3 | Batches of 32 chunks. |
 | `match` | 4 | | 3 | Pure SQL plus scoring. |
 | `llm-judge` | 2 | via buckets, background priority | 5 | |
+| `tender-ai` | 2 | via buckets, background priority | 5 | `tender.checklist` and `tender.bid-assist`, enabled with `DETAIL_ENABLED=true` |
 | `alerts` | 2 | | 5 | Idempotency key per user per day. |
 | `billing` | 1 | | 10 | Stripe events. |
 | `eval` | 1 | | 1 | Long running, admin triggered or nightly. |

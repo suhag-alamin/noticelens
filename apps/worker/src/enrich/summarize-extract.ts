@@ -37,6 +37,19 @@ export async function requestSummary(tx: TenantTx, tenderVersionId: string): Pro
   return queued.has(summarizeJobKey(tenderVersionId));
 }
 
+async function notifyWaiters(deps: EnrichDeps, tenderVersionId: string): Promise<void> {
+  if (!deps.notifier) return;
+  try {
+    const row = await deps.db.db.tenderVersion.findUniqueOrThrow({
+      where: { id: tenderVersionId },
+      select: { tenderId: true },
+    });
+    await deps.notifier.summaryReady(tenderVersionId, row.tenderId);
+  } catch (err) {
+    deps.logger.warn({ err, tenderVersionId }, 'summary waiters could not be notified');
+  }
+}
+
 export async function summarizeExtract(
   deps: EnrichDeps,
   tenderVersionId: string,
@@ -91,5 +104,6 @@ export async function summarizeExtract(
     }
     await resolveStageFailures(tx, version.publicationNumber, 'summarize');
   });
+  await notifyWaiters(deps, tenderVersionId);
   return 'done';
 }

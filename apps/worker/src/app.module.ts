@@ -6,6 +6,7 @@ import type { Redis } from 'ioredis';
 import { createEmailTransport } from '@noticelens/email';
 import type { Logger } from 'pino';
 import { ConfigModule } from './config/config.module';
+import { detailProviders } from './detail/detail.providers';
 import { enrichProviders } from './enrich/enrich.providers.js';
 import { matchProviders } from './match/match.providers';
 import { profileProviders } from './profile/profile.providers';
@@ -135,6 +136,7 @@ export class WorkerModule {
         ...enrichProviders(env),
         ...profileProviders(env),
         ...matchProviders(env),
+        ...detailProviders(env),
         ...relayProviders(env),
         ...extraHandlers,
       ],

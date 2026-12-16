@@ -87,3 +87,67 @@ export interface BidAssistDto {
   risks: string[];
   effort: string;
 }
+
+export type DetailChecklistStatus = 'ready' | 'pending' | 'none';
+export type BidAssistChoice = 'bid' | 'maybe' | 'no_bid';
+
+export interface DetailPassageDto {
+  id: string;
+  section: string;
+  text: string;
+}
+
+export interface DetailRequirementDto {
+  id: string;
+  text: string;
+  category: string;
+  mandatory: boolean;
+  quote: string;
+  passageId: string | null;
+  state: RequirementState | null;
+  note: string | null;
+}
+
+export interface BidAssistPointDto {
+  text: string;
+  quote: string | null;
+  passageId: string | null;
+}
+
+export interface BidAssistResultDto {
+  choice: BidAssistChoice;
+  strengths: BidAssistPointDto[];
+  gaps: BidAssistPointDto[];
+  risks: BidAssistPointDto[];
+  effort: 'low' | 'medium' | 'high';
+  rationale: string;
+}
+
+export interface DetailPipelineDto {
+  itemId: string;
+  stage: string;
+  decision: BidAssistChoice | null;
+  decisionReason: string;
+  decidedAt: string | null;
+  aiRecommendation: BidAssistResultDto | null;
+}
+
+export interface TenderDetailDto {
+  tender: TenderDto;
+  textEn: string | null;
+  textOriginal: string | null;
+  keyDates: Array<{ label: string; date: string }>;
+  eligibility: string[];
+  passages: DetailPassageDto[];
+  requirements: DetailRequirementDto[];
+  checklistStatus: DetailChecklistStatus;
+  match: MatchDto | null;
+  bidAssist: BidAssistResultDto | null;
+  bidAssistPending: boolean;
+  pipeline: DetailPipelineDto | null;
+}
+
+export interface SimilarTenderDto {
+  tender: TenderDto;
+  similarity: number;
+}

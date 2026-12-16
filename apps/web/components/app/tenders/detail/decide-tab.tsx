@@ -1,63 +1,82 @@
 'use client';
 
 import * as React from 'react';
-import type { BidAssistDto, Decision } from '@noticelens/shared';
+import type { BidAssistChoice, BidAssistPointDto, TenderDetailDto } from '@noticelens/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { useToast } from '@/components/ui/toast';
 import { AIBadge } from '@/components/tl';
-import { PartialNotice, useIsPartial } from '@/components/app/state/state-boundary';
-import { useAppStore } from '@/components/app/app-store';
+import { CitationChip } from '@/components/tl/citation-chip';
+import { PartialNotice, PlanLimitBanner } from '@/components/app/state/state-boundary';
+import { isPlanLimitError, validateDecision } from '@/lib/detail-view';
+import { useDetailActions } from './use-tender-detail';
 
-const RECOMMENDATION_LABELS = { bid: 'Bid', maybe: 'Maybe', 'no-bid': 'No-bid' } as const;
-const RECOMMENDATION_VARIANTS = { bid: 'success', maybe: 'warning', 'no-bid': 'danger' } as const;
+const CHOICE_LABELS: Record<BidAssistChoice, string> = {
+  bid: 'Bid',
+  maybe: 'Maybe',
+  no_bid: 'No bid',
+};
+const CHOICE_VARIANTS = { bid: 'success', maybe: 'warning', no_bid: 'danger' } as const;
+const CHOICES: readonly BidAssistChoice[] = ['bid', 'maybe', 'no_bid'];
 
-const DECISIONS: readonly { value: Decision; label: string }[] = [
-  { value: 'bid', label: 'Bid' },
-  { value: 'no-bid', label: 'No-bid' },
-  { value: 'undecided', label: 'Undecided' },
-];
-
-function BulletList({ title, items }: { title: string; items: readonly string[] }) {
+function Points({
+  title,
+  points,
+  onOpenPassage,
+}: {
+  title: string;
+  points: readonly BidAssistPointDto[];
+  onOpenPassage: (passageId: string) => void;
+}) {
+  if (points.length === 0) return null;
   return (
     <div>
       <h3 className="mb-1 text-sm font-semibold">{title}</h3>
       <ul className="list-disc pl-5 text-base text-ink-muted">
-        {items.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
+        {points.map((point, index) => {
+          const passageId = point.passageId;
+          return (
+            <li key={`${point.text}-${index}`}>
+              {point.text}{' '}
+              {passageId ? (
+                <CitationChip
+                  index={index + 1}
+                  href={`#${passageId}`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onOpenPassage(passageId);
+                  }}
+                />
+              ) : null}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
 }
 
 interface DecideTabProps {
-  tenderId: string;
-  assist: BidAssistDto;
-  isPending: boolean;
+  detail: TenderDetailDto;
+  profileId: string | null;
+  canWrite: boolean;
+  onOpenPassage: (passageId: string) => void;
 }
 
-export function DecideTab({ tenderId, assist, isPending }: DecideTabProps) {
-  const { state, saveToPipeline, decide } = useAppStore();
-  const { toast } = useToast();
-  const isPartial = useIsPartial();
-  const item = state.pipeline.find((entry) => entry.tenderId === tenderId);
-  const [decision, setDecision] = React.useState<Decision>(item?.decision ?? 'undecided');
-  const [reason, setReason] = React.useState(item?.decisionReason ?? '');
+export function DecideTab({ detail, profileId, canWrite, onOpenPassage }: DecideTabProps) {
+  const { bidAssist, decide } = useDetailActions(detail.tender.id, profileId);
+  const assist = detail.bidAssist ?? detail.pipeline?.aiRecommendation ?? null;
+  const [decision, setDecision] = React.useState<BidAssistChoice | null>(detail.pipeline?.decision ?? null);
+  const [reason, setReason] = React.useState(detail.pipeline?.decisionReason ?? '');
   const [error, setError] = React.useState<string | null>(null);
+  const isWaiting = detail.bidAssistPending || (bidAssist.isSuccess && assist === null);
 
   const save = (event: React.FormEvent) => {
     event.preventDefault();
-    if (decision !== 'undecided' && reason.trim().length < 5) {
-      setError('Add a short reason so your team can follow the decision.');
-      return;
-    }
-    setError(null);
-    if (!item) saveToPipeline(tenderId);
-    decide(`pi-${tenderId}`, decision, reason.trim());
-    toast({ title: 'Decision recorded', tone: 'success' });
+    const problem = validateDecision(decision, reason);
+    setError(problem);
+    if (problem === null && decision !== null) decide.mutate({ decision, reason: reason.trim() });
   };
 
   return (
@@ -70,22 +89,47 @@ export function DecideTab({ tenderId, assist, isPending }: DecideTabProps) {
           <h2 id="assist-heading" className="text-lg font-semibold">
             Bid or no-bid assistant
           </h2>
-          <AIBadge />
+          <AIBadge label="AI suggestion" />
         </div>
-        {isPending || isPartial ? (
+        {isPlanLimitError(bidAssist.error) ? <PlanLimitBanner /> : null}
+        {assist ? (
+          <>
+            <p className="flex items-center gap-2 text-base">
+              AI suggestion:
+              <Badge variant={CHOICE_VARIANTS[assist.choice]}>{CHOICE_LABELS[assist.choice]}</Badge>
+            </p>
+            <p className="text-base">{assist.rationale}</p>
+            <Points title="Strengths" points={assist.strengths} onOpenPassage={onOpenPassage} />
+            <Points title="Gaps" points={assist.gaps} onOpenPassage={onOpenPassage} />
+            <Points title="Risks" points={assist.risks} onOpenPassage={onOpenPassage} />
+            <p className="text-sm text-ink-muted">Estimated effort: {assist.effort}</p>
+          </>
+        ) : isWaiting ? (
           <PartialNotice>Recommendation pending</PartialNotice>
         ) : (
           <>
-            <p className="flex items-center gap-2 text-base">
-              Suggested:
-              <Badge variant={RECOMMENDATION_VARIANTS[assist.recommendation]}>
-                {RECOMMENDATION_LABELS[assist.recommendation]}
-              </Badge>
+            <p className="text-sm text-ink-muted">
+              Get a bid, maybe or no bid suggestion based on your profile, with sources from the
+              notice. It is advice only and does not change your decision.
             </p>
-            <BulletList title="Strengths" items={assist.strengths} />
-            <BulletList title="Gaps" items={assist.gaps} />
-            <BulletList title="Risks" items={assist.risks} />
-            <p className="text-sm text-ink-muted">Estimated effort: {assist.effort}</p>
+            {canWrite && profileId ? (
+              <Button
+                className="self-start"
+                disabled={bidAssist.isPending}
+                onClick={() => bidAssist.mutate()}
+              >
+                Get AI suggestion
+              </Button>
+            ) : (
+              <p className="text-sm text-ink-muted">
+                {canWrite ? 'Select a profile to get a suggestion.' : 'Members can request a suggestion.'}
+              </p>
+            )}
+            {bidAssist.isError && !isPlanLimitError(bidAssist.error) ? (
+              <p role="alert" className="text-sm text-danger">
+                The suggestion could not be requested. Try again.
+              </p>
+            ) : null}
           </>
         )}
       </section>
@@ -97,19 +141,19 @@ export function DecideTab({ tenderId, assist, isPending }: DecideTabProps) {
         <h2 id="decision-heading" className="text-lg font-semibold">
           Your decision
         </h2>
-        <fieldset className="flex flex-wrap gap-4">
+        <fieldset className="flex flex-wrap gap-4" disabled={!canWrite}>
           <legend className="sr-only">Decision</legend>
-          {DECISIONS.map((option) => (
-            <label key={option.value} className="flex min-h-11 items-center gap-2 text-base">
+          {CHOICES.map((choice) => (
+            <label key={choice} className="flex min-h-11 items-center gap-2 text-base">
               <input
                 type="radio"
                 name="decision"
-                value={option.value}
-                checked={decision === option.value}
-                onChange={() => setDecision(option.value)}
+                value={choice}
+                checked={decision === choice}
+                onChange={() => setDecision(choice)}
                 className="size-5 accent-accent"
               />
-              {option.label}
+              {CHOICE_LABELS[choice]}
             </label>
           ))}
         </fieldset>
@@ -119,6 +163,7 @@ export function DecideTab({ tenderId, assist, isPending }: DecideTabProps) {
             id="decision-reason"
             rows={4}
             value={reason}
+            disabled={!canWrite}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? 'decision-error' : undefined}
             onChange={(event) => setReason(event.target.value)}
@@ -130,10 +175,10 @@ export function DecideTab({ tenderId, assist, isPending }: DecideTabProps) {
             </p>
           ) : null}
         </div>
-        <Button type="submit" className="self-start">
+        <Button type="submit" className="self-start" disabled={!canWrite || decide.isPending}>
           Save decision
         </Button>
-        {item ? null : (
+        {detail.pipeline ? null : (
           <p className="text-sm text-ink-muted">
             Saving a decision also adds this tender to your pipeline.
           </p>

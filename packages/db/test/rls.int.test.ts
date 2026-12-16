@@ -37,6 +37,7 @@ const TABLES: Record<TenantTable, TableCase> = {
   profile_versions: { role: 'app_user' },
   matches: { role: 'app_user' },
   match_feedback: { role: 'app_user' },
+  tender_ai_results: { role: 'app_worker', appendOnly: true },
   pipeline_items: { role: 'app_user' },
   pipeline_events: { role: 'app_user', appendOnly: true },
   comments: { role: 'app_user' },

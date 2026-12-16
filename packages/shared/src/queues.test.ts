@@ -13,6 +13,7 @@ describe('queue config', () => {
         'eval',
         'ingest',
         'llm-judge',
+        'tender-ai',
         'match',
         'profile',
       ].sort(),

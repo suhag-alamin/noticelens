@@ -153,6 +153,15 @@ export const tenantValues = {
     final_score: 50,
     weights_version: 'w1',
   }),
+  tender_ai_results: (r: WorkspaceRefs): Values => ({
+    workspace_id: r.workspaceId,
+    kind: 'checklist',
+    profile_version_id: r.profileVersionId,
+    tender_version_id: r.tenderVersionId,
+    prompt_version: `v${seq()}`,
+    result: { items: [] },
+    requested_by: r.userId,
+  }),
   match_feedback: (r: WorkspaceRefs): Values => ({
     match_id: r.matchId,
     workspace_id: r.workspaceId,
@@ -264,6 +273,7 @@ export async function seedWorkspaceWithData(db: Queryable, shared: SharedRefs): 
   const match = await insertRow(db, 'matches', tenantValues.matches(partial({ profileId, profileVersionId })));
   const matchId = idOf(match);
   await insertRow(db, 'match_feedback', tenantValues.match_feedback(partial({ matchId })));
+  await insertRow(db, 'tender_ai_results', tenantValues.tender_ai_results(partial({ profileVersionId })));
   const item = await insertRow(db, 'pipeline_items', tenantValues.pipeline_items(partial({})));
   const itemId = idOf(item);
   await insertRow(db, 'pipeline_events', tenantValues.pipeline_events(partial({ itemId })));

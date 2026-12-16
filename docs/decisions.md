@@ -261,3 +261,17 @@ The figures are conservative ceilings, not confirmed limits: the lowest values f
 - **Decision:** The tsquery is the distinct words (3 letters or more) of the services, technologies and sectors, ORed, and `ts_rank_cd` still ranks tenders that hold several of them close together. Weights `mw-v2`: semantic 0.35, cpv 0.25, keywords 0.25, value 0.10, country 0.05. Similarity is rescaled between 0.79 and 0.85, the keyword reference is 0.4 and the judge threshold is 35. The high score threshold (80), the persist floor (25) and the judge blend are unchanged.
 - **Alternatives:** Phrase queries with a prefix match; a stoplist of generic words; more weight on the judge.
 - **Consequences:** Generic words such as "data" or "management" produce keyword hits, which the judge then filters. The AUC of the feature score against the judge is 0.73 on 41 labelled matches, which is in sample and small, so it is a sanity check, not a measurement. A feature score of 80 or more needs an exact CPV hit as well as a strong text match, so `match_high` notifications will be rare. Recalibrate in the eval step.
+
+### ADR-043: Checklist and bid assist results live in `tender_ai_results`, queue `tender-ai`
+- **Context:** The checklist and the bid assistant depend on a profile version and a tender version, and the API must show them without calling a model.
+- **Decision:** A tenant table keyed by kind, profile version, tender version and prompt version stores the result. A new queue `tender-ai` runs `tender.checklist` and `tender.bid-assist` with deterministic job keys. The worker has select and insert only, so a result is never rewritten and a new profile version produces a new row. Access is raw SQL, there is no Prisma model.
+- **Alternatives:** Rely on the gateway cache; store on `matches`.
+- **Consequences:** A prompt bump recomputes on the next open. Old rows stay for audit.
+
+### ADR-044: Summary progress reaches the browser through waiter sets
+- **Context:** Opening a tender requests a summary that can take minutes, and the summary job knows no workspace.
+- **Decision:** The API adds the workspace to a Redis set `tender-waiters:{tenderVersionId}` (1 hour TTL) and queues the summary through the outbox. When the summary is stored, the worker reads and deletes the set and publishes a `tender` event to each workspace. The SSE stream names events by their type (`job` or `tender`).
+- **Consequences:** A summary that finishes after the TTL is picked up by the 8 second refetch while the page is open.
+
+### ADR-045: Bid assist quotes are verified and the allowance counts at queue time
+- **Decision:** Strengths, gaps and risks carry an optional quote that must be found in the notice, which gives the recommendation sources. The entitlement is consumed when a new run is queued and is not refunded when the job fails. Cached results and repeats of a queued run never count. The recommendation never sets the decision.
