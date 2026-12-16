@@ -227,6 +227,9 @@ importers:
       '@fastify/static':
         specifier: 10.1.12
         version: 10.1.12
+      '@google/genai':
+        specifier: 3.6.1
+        version: 3.6.1(supports-color@7.2.0)
       '@nestjs/common':
         specifier: 12.6.3
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -263,6 +266,9 @@ importers:
       fastify:
         specifier: 5.12.8
         version: 5.12.8
+      groq-sdk:
+        specifier: 1.6.0
+        version: 1.6.0
       ioredis:
         specifier: 6.1.0
         version: 6.1.0(supports-color@7.2.0)
