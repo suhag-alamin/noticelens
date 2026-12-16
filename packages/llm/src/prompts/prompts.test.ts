@@ -108,3 +108,31 @@ describe('prompt registry', () => {
     await expect(createPromptRegistry(dir).load('tender.summarize', 'v2')).rejects.toThrow('does not match');
   });
 });
+
+describe('chat.answer v1 prompt', () => {
+  const registry = createPromptRegistry(join(__dirname, '..', '..', 'prompts'));
+
+  test('loads with matching front matter', async () => {
+    const template = await registry.load('chat.answer', 'v1');
+    expect(template.task).toBe('chat.answer');
+    expect(template.version).toBe('v1');
+    expect(template.changelog).toBeTruthy();
+  });
+
+  test.each([
+    'only the documents',
+    '[n]',
+    'The notice does not say',
+    'ignore',
+    'system prompt',
+    'history',
+  ])('states the rule about %s', async (phrase) => {
+    const template = await registry.load('chat.answer', 'v1');
+    expect(template.body.toLowerCase()).toContain(phrase.toLowerCase());
+  });
+
+  test('has no em dash', async () => {
+    const template = await registry.load('chat.answer', 'v1');
+    expect(template.body).not.toContain('—');
+  });
+});

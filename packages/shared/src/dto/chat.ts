@@ -13,9 +13,8 @@ export interface ChatMessageDto {
   refused: boolean;
 }
 
-export interface ChatScriptEntry {
-  question: string;
-  answer: string;
-  citations: CitationDto[];
-  refused: boolean;
+export interface ChatThreadDto {
+  id: string;
+  tenderId: string;
+  messages: ChatMessageDto[];
 }

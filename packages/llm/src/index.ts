@@ -44,6 +44,8 @@ export type {
   Priority,
   PromptInput,
   Provider,
+  ProviderRequest,
+  ProviderResponse,
   StreamRequest,
   StreamResult,
 } from './types';

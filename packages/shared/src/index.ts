@@ -1,4 +1,5 @@
 export * from './audit';
+export * from './chat-answer';
 export * from './dto';
 export * from './enums';
 export * from './email';
@@ -9,6 +10,7 @@ export * from './queues';
 export * from './scoring';
 export * from './schemas/auth';
 export * from './schemas/billing';
+export * from './schemas/chat';
 export * from './schemas/detail';
 export * from './schemas/enrich';
 export * from './schemas/ingest';
