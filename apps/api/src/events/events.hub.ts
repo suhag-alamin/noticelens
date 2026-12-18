@@ -11,10 +11,11 @@ type Listener = (payload: string) => void;
 export class EventsHub implements OnApplicationShutdown {
   private readonly subscriber: Redis;
   private readonly listeners = new Map<string, Set<Listener>>();
+  private readonly pending = new Map<string, Promise<void>>();
 
   constructor(
     @Inject(ENV) env: Env,
-    @Inject(LOGGER) logger: Logger,
+    @Inject(LOGGER) private readonly logger: Logger,
   ) {
     this.subscriber = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
     this.subscriber.on('error', (err) => logger.warn({ err }, 'events redis error'));
@@ -25,20 +26,33 @@ export class EventsHub implements OnApplicationShutdown {
 
   async subscribe(workspaceId: string, listener: Listener): Promise<() => Promise<void>> {
     const channel = workspaceEventsChannel(workspaceId);
-    const existing = this.listeners.get(channel);
-    if (existing) {
-      existing.add(listener);
-    } else {
-      this.listeners.set(channel, new Set([listener]));
-      await this.subscriber.subscribe(channel);
-    }
-    return async () => {
-      const set = this.listeners.get(channel);
-      if (!set) return;
-      set.delete(listener);
-      if (set.size === 0) {
+    let set = this.listeners.get(channel);
+    if (!set) {
+      set = new Set();
+      this.listeners.set(channel, set);
+      const pending = this.subscriber.subscribe(channel).then(() => undefined);
+      this.pending.set(channel, pending);
+      try {
+        await pending;
+      } catch (err) {
         this.listeners.delete(channel);
-        await this.subscriber.unsubscribe(channel);
+        throw err;
+      } finally {
+        this.pending.delete(channel);
+      }
+    } else {
+      await this.pending.get(channel);
+    }
+    set.add(listener);
+    return async () => {
+      const current = this.listeners.get(channel);
+      if (!current) return;
+      current.delete(listener);
+      if (current.size === 0) {
+        this.listeners.delete(channel);
+        await this.subscriber.unsubscribe(channel).catch((err: unknown) => {
+          this.logger.warn({ err }, 'events redis unsubscribe failed');
+        });
       }
     };
   }

@@ -16,6 +16,8 @@ import { ApiError } from '../errors/api-error';
 import { loadPlanLimits } from './plan-limits';
 import { ENV, LOGGER, REDIS, TENANT_CLIENT } from '../tokens';
 
+export type PlanFeature = 'pipeline';
+
 export interface EntitlementScope {
   workspaceId: string;
   userId: string;
@@ -46,6 +48,15 @@ export class EntitlementService {
         returning count`),
     );
     if (rows.length === 0 && limit !== null) throw this.limitReached(metric, limit);
+  }
+
+  async requireFeature(scope: EntitlementScope, feature: PlanFeature): Promise<void> {
+    const limits = await this.limitsFor(scope);
+    if (limits[feature]) return;
+    throw new ApiError('PLAN_LIMIT_REACHED', 'Your plan does not include this feature.', {
+      feature,
+      upgradeUrl: `${this.env.APP_URL}/app/settings/billing`,
+    });
   }
 
   private limitReached(metric: EntitlementMetric, limit: number): ApiError {
