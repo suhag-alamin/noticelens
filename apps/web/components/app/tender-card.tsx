@@ -10,7 +10,7 @@ import { CountryFlag } from '@/components/tl/country-flag';
 import { CpvTag } from '@/components/tl/cpv-tag';
 import { DeadlineChip } from '@/components/tl/deadline-chip';
 import { ScoreBadge } from '@/components/tl/score-badge';
-import { useAppStore } from '@/components/app/app-store';
+import { useSaveToPipeline, useSavedTenderIds } from '@/components/app/pipeline/use-pipeline';
 import { useIsPartial } from '@/components/app/state/state-boundary';
 import { useMatchActions } from '@/components/app/tenders/use-feed';
 import { formatEurFull } from '@/lib/format';
@@ -32,12 +32,13 @@ interface TenderCardProps {
 
 export function TenderCard({ item, isCompact = false }: TenderCardProps) {
   const { tender, match } = item;
-  const { state, saveToPipeline } = useAppStore();
+  const savedIds = useSavedTenderIds();
+  const save = useSaveToPipeline();
   const { setStatus } = useMatchActions();
   const isPartial = useIsPartial();
   const status = match.status;
   const remaining = daysLeft(tender.deadline);
-  const isSaved = state.pipeline.some((entry) => entry.tenderId === tender.id);
+  const isSaved = savedIds.has(tender.id);
   const isDismissed = status === 'dismissed';
   const isPending = tender.aiStatus === 'pending' || isPartial;
   const breakdown = (Object.keys(BREAKDOWN_LABELS) as (keyof typeof BREAKDOWN_LABELS)[]).map(
@@ -100,10 +101,17 @@ export function TenderCard({ item, isCompact = false }: TenderCardProps) {
                 </Link>
               </Button>
             ) : (
-              <Button variant="secondary" size="sm" onClick={() => {
-                  saveToPipeline(tender.id);
-                  setStatus(match.id, 'saved');
-                }}>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={save.isPending}
+                onClick={() =>
+                  save.mutate(
+                    { tenderId: tender.id, profileId: match.profileId },
+                    { onSuccess: () => setStatus(match.id, 'saved') },
+                  )
+                }
+              >
                 <Bookmark aria-hidden /> Save
                 <span className="sr-only"> {tender.title} to pipeline</span>
               </Button>

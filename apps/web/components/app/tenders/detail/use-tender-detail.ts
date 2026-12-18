@@ -64,7 +64,10 @@ export function useDetailActions(tenderId: string, profileId: string | null) {
 
   const save = useMutation({
     mutationFn: () => tenderDetailApi.saveToPipeline(workspaceId, tenderId, profileId),
-    onSuccess: refresh,
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['pipeline', workspaceId] });
+      return refresh();
+    },
     onError: fail('Could not save the tender'),
   });
 

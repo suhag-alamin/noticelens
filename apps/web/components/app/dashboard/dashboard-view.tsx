@@ -3,21 +3,19 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { PIPELINE_STAGES } from '@noticelens/shared';
+import { DB_PIPELINE_STAGES } from '@noticelens/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { StatTile } from '@/components/tl';
 import { DeadlineChip } from '@/components/tl/deadline-chip';
 import { TenderCard } from '@/components/app/tender-card';
-import { useAppStore } from '@/components/app/app-store';
 import { BlockSkeleton, PageHeader } from '@/components/app/page-header';
 import { buttonVariants } from '@/components/ui/button';
-import { formatRelative, stageLabel } from '@/lib/format';
+import { usePipelineBoard } from '@/components/app/pipeline/use-pipeline';
+import { daysLeft } from '@/lib/detail-view';
+import { stageLabel } from '@/lib/format';
 import { useActiveProfile } from '@/components/app/profile/use-active-profile';
 import { useTopMatches } from '@/components/app/tenders/use-feed';
-import { getActivity } from '@/lib/mock/pipeline';
-import { getTender } from '@/lib/mock/tenders';
-import { daysUntil } from '@/lib/mock/util';
 import { BILLING } from '@/lib/mock/workspace';
 
 const TOP_MATCH_COUNT = 5;
@@ -39,7 +37,8 @@ export function DashboardSkeleton() {
 }
 
 export function DashboardView() {
-  const { state } = useAppStore();
+  const board = usePipelineBoard();
+  const pipeline = board.data ?? [];
   const { profile } = useActiveProfile();
   const top = useTopMatches(profile?.id ?? null);
   const open = top.data?.items ?? [];
@@ -47,20 +46,14 @@ export function DashboardView() {
     (item) => item.match.status === 'new' && item.match.score >= STRONG_SCORE,
   );
   const topMatches = open.filter((item) => item.match.status !== 'saved').slice(0, TOP_MATCH_COUNT);
-  const pipelineDeadlines = state.pipeline
-    .filter((item) => item.stage !== 'won' && item.stage !== 'lost' && item.stage !== 'no-bid')
-    .map((item) => ({ item, tender: getTender(item.tenderId) }))
-    .flatMap(({ item, tender }) =>
-      tender ? [{ item, tender, days: daysUntil(tender.deadline) }] : [],
-    )
+  const pipelineDeadlines = pipeline
+    .filter((item) => item.stage !== 'won' && item.stage !== 'lost' && item.stage !== 'no_bid')
+    .flatMap((item) => (item.deadline ? [{ item, days: daysLeft(item.deadline) }] : []))
     .filter(({ days }) => days >= 0 && days <= 30)
     .sort((a, b) => a.days - b.days)
     .slice(0, 5);
   const closingSoon = pipelineDeadlines.filter(({ days }) => days <= CLOSING_SOON_DAYS).length;
-  const won = state.pipeline.filter((item) => item.stage === 'won').length;
-  const events = state.pipeline
-    .slice(0, 2)
-    .flatMap((item) => getActivity(item.tenderId).slice(0, 2));
+  const won = pipeline.filter((item) => item.stage === 'won').length;
   const usage = BILLING.usage.find((entry) => entry.label.startsWith('Ask'));
 
   return (
@@ -87,8 +80,8 @@ export function DashboardView() {
         <StatTile label="Closing in 14 days" value={String(closingSoon)} hint="In your pipeline" />
         <StatTile
           label="In pipeline"
-          value={String(state.pipeline.length)}
-          hint={`${PIPELINE_STAGES.length} stages`}
+          value={String(pipeline.length)}
+          hint={`${DB_PIPELINE_STAGES.length} stages`}
         />
         <StatTile label="Won" value={String(won)} hint="All time" />
       </dl>
@@ -123,14 +116,14 @@ export function DashboardView() {
                 <p className="text-sm text-ink-muted">Nothing closes in the next 30 days.</p>
               ) : (
                 <ul className="flex flex-col gap-3">
-                  {pipelineDeadlines.map(({ item, tender, days }) => (
+                  {pipelineDeadlines.map(({ item, days }) => (
                     <li key={item.id} className="flex items-start justify-between gap-3">
                       <span className="min-w-0">
                         <Link
-                          href={`/app/tenders/${tender.id}`}
+                          href={`/app/tenders/${item.tenderId}`}
                           className="block truncate text-sm font-medium hover:underline"
                         >
-                          {tender.title}
+                          {item.title}
                         </Link>
                         <span className="text-xs text-ink-muted">{stageLabel(item.stage)}</span>
                       </span>
@@ -139,22 +132,6 @@ export function DashboardView() {
                   ))}
                 </ul>
               )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Team activity</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="flex flex-col gap-3">
-                {events.map((event) => (
-                  <li key={event.id} className="text-sm">
-                    <span className="font-medium">{event.actor.name}</span>{' '}
-                    <span className="text-ink-muted">{event.text}</span>
-                    <span className="block text-xs text-ink-muted">{formatRelative(event.at)}</span>
-                  </li>
-                ))}
-              </ul>
             </CardContent>
           </Card>
           {usage ? (

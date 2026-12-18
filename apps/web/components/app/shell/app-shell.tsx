@@ -6,6 +6,7 @@ import { Logo } from '@/components/brand/logo';
 import { APP_NAV, APP_SETTINGS_NAV } from '@/lib/nav';
 import { CommandPalette } from './command-palette';
 import { MobileNav } from './mobile-nav';
+import { useLiveWorkspace } from '@/components/app/use-live-workspace';
 import { NotificationsPopover } from './notifications-popover';
 import { ProfileSelector } from './profile-selector';
 import { SideNav } from './side-nav';
@@ -13,6 +14,7 @@ import { UserMenu } from './user-menu';
 import { WorkspaceSwitcher } from './workspace-switcher';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  useLiveWorkspace();
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-dvh flex-col gap-4 border-r border-border bg-surface-raised p-3 lg:flex">

@@ -24,8 +24,10 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import Link from 'next/link';
 import { GripVertical } from 'lucide-react';
-import { PIPELINE_STAGES, type PipelineItemDto, type PipelineStage } from '@noticelens/shared';
+import { DB_PIPELINE_STAGES, type BoardItemDto, type DbPipelineStage } from '@noticelens/shared';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   Select,
   SelectContent,
@@ -35,15 +37,18 @@ import {
 } from '@/components/ui/select';
 import { DeadlineChip } from '@/components/tl/deadline-chip';
 import { ScoreBadge } from '@/components/tl/score-badge';
-import { useAppStore } from '@/components/app/app-store';
 import { BlockSkeleton, PageHeader } from '@/components/app/page-header';
+import { ErrorState } from '@/components/app/state/state-boundary';
+import { daysLeft } from '@/lib/detail-view';
 import { stageLabel } from '@/lib/format';
-import { getFeedItem } from '@/lib/mock/matches';
-import { getUser, USERS } from '@/lib/mock/pipeline';
-import { daysUntil } from '@/lib/mock/util';
+import { columnOf, placeItem } from '@/lib/pipeline-board';
 import { cn } from '@/lib/utils';
+import { useMembers } from './use-members';
+import { isPlanBlocked, useBoardActions, usePipelineBoard } from './use-pipeline';
 
 const ALL = 'all';
+const NONE = 'none';
+const END = Number.MAX_SAFE_INTEGER;
 
 export function PipelineSkeleton() {
   return (
@@ -59,26 +64,21 @@ export function PipelineSkeleton() {
 }
 
 function stageOf(
-  itemId: UniqueIdentifier,
-  items: readonly PipelineItemDto[],
-): PipelineStage | null {
-  const found = items.find((item) => item.id === itemId);
+  id: UniqueIdentifier,
+  items: readonly BoardItemDto[],
+): DbPipelineStage | null {
+  const found = items.find((item) => item.id === id);
   if (found) return found.stage;
-  return PIPELINE_STAGES.find((stage) => stage === itemId) ?? null;
+  return DB_PIPELINE_STAGES.find((stage) => stage === id) ?? null;
 }
 
 interface CardProps {
-  item: PipelineItemDto;
-  onMove: (stage: PipelineStage) => void;
+  item: BoardItemDto;
+  onMove: (stage: DbPipelineStage) => void;
   isOverlay?: boolean;
 }
 
 function CardBody({ item, onMove, isOverlay = false }: CardProps) {
-  const { state } = useAppStore();
-  const feedItem = getFeedItem(item.tenderId, state.profileId);
-  const assignee = getUser(item.assigneeId);
-  if (!feedItem) return null;
-  const { tender, match } = feedItem;
   return (
     <div
       className={cn(
@@ -87,34 +87,34 @@ function CardBody({ item, onMove, isOverlay = false }: CardProps) {
       )}
     >
       <div className="flex items-start gap-2">
-        <ScoreBadge score={match.score} className="size-9 text-sm" />
+        {item.score === null ? null : <ScoreBadge score={item.score} className="size-9 text-sm" />}
         <div className="min-w-0 flex-1">
           <Link
-            href={`/app/tenders/${tender.id}`}
+            href={`/app/tenders/${item.tenderId}`}
             className="block rounded-sm text-sm font-semibold hover:text-accent hover:underline"
           >
-            {tender.title}
+            {item.title}
           </Link>
-          <p className="truncate text-xs text-ink-muted">{tender.buyer.name}</p>
+          <p className="truncate text-xs text-ink-muted">{item.buyerName}</p>
         </div>
       </div>
       <div className="flex items-center justify-between gap-2">
-        <DeadlineChip daysLeft={daysUntil(tender.deadline)} />
-        {assignee ? (
-          <Avatar className="size-7" title={assignee.name}>
-            <AvatarFallback className="text-xs">{assignee.initials}</AvatarFallback>
+        {item.deadline ? <DeadlineChip daysLeft={daysLeft(item.deadline)} /> : <span />}
+        {item.assignee ? (
+          <Avatar className="size-7" title={item.assignee.name}>
+            <AvatarFallback className="text-xs">{item.assignee.initials}</AvatarFallback>
           </Avatar>
         ) : (
           <span className="text-xs text-ink-muted">Unassigned</span>
         )}
       </div>
       {isOverlay ? null : (
-        <Select value={item.stage} onValueChange={(value) => onMove(value as PipelineStage)}>
-          <SelectTrigger aria-label={`Move ${tender.title} to stage`} className="h-9 text-sm">
+        <Select value={item.stage} onValueChange={(value) => onMove(value as DbPipelineStage)}>
+          <SelectTrigger aria-label={`Move ${item.title} to stage`} className="h-9 text-sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {PIPELINE_STAGES.map((stage) => (
+            {DB_PIPELINE_STAGES.map((stage) => (
               <SelectItem key={stage} value={stage}>
                 {stageLabel(stage)}
               </SelectItem>
@@ -126,13 +126,7 @@ function CardBody({ item, onMove, isOverlay = false }: CardProps) {
   );
 }
 
-function SortableCard({
-  item,
-  onMove,
-}: {
-  item: PipelineItemDto;
-  onMove: (stage: PipelineStage) => void;
-}) {
+function SortableCard({ item, onMove }: CardProps) {
   const {
     attributes,
     listeners,
@@ -142,7 +136,6 @@ function SortableCard({
     transition,
     isDragging,
   } = useSortable({ id: item.id });
-  const feedItem = getFeedItem(item.tenderId, 'p1');
   return (
     <li
       ref={setNodeRef}
@@ -152,7 +145,7 @@ function SortableCard({
       <button
         type="button"
         ref={setActivatorNodeRef}
-        aria-label={`Drag ${feedItem?.tender.title ?? 'card'}. Press space to pick up, arrow keys to move, space to drop.`}
+        aria-label={`Drag ${item.title}. Press space to pick up, arrow keys to move, space to drop.`}
         className="mt-2 inline-flex h-11 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded text-ink-muted hover:bg-surface-sunken active:cursor-grabbing"
         {...attributes}
         {...listeners}
@@ -171,9 +164,9 @@ function Column({
   items,
   onMove,
 }: {
-  stage: PipelineStage;
-  items: readonly PipelineItemDto[];
-  onMove: (itemId: string, stage: PipelineStage) => void;
+  stage: DbPipelineStage;
+  items: readonly BoardItemDto[];
+  onMove: (itemId: string, stage: DbPipelineStage) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: stage });
   return (
@@ -211,9 +204,26 @@ function Column({
   );
 }
 
+function UpgradeState() {
+  return (
+    <EmptyState
+      title="Pipeline is part of Pro"
+      description="Track tenders from watching to won, assign them and discuss them with your team."
+      action={
+        <Button asChild>
+          <Link href="/app/settings/billing">View plans</Link>
+        </Button>
+      }
+    />
+  );
+}
+
 export function PipelineView() {
-  const { state, moveItem } = useAppStore();
+  const query = usePipelineBoard();
+  const members = useMembers();
+  const { place } = useBoardActions();
   const [assignee, setAssignee] = React.useState<string>(ALL);
+  const [draft, setDraft] = React.useState<readonly BoardItemDto[] | null>(null);
   const [activeId, setActiveId] = React.useState<UniqueIdentifier | null>(null);
   const [announcement, setAnnouncement] = React.useState('');
   const sensors = useSensors(
@@ -221,58 +231,58 @@ export function PipelineView() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  const visible = state.pipeline.filter(
+  if (query.isPending) return <PipelineSkeleton />;
+  if (isPlanBlocked(query.error)) return <UpgradeState />;
+  if (query.isError) return <ErrorState onRetry={() => void query.refetch()} />;
+
+  const source = draft ?? query.data;
+  const visible = source.filter(
     (item) =>
       assignee === ALL ||
-      (assignee === 'none' ? item.assigneeId === null : item.assigneeId === assignee),
+      (assignee === NONE ? item.assignee === null : item.assignee?.id === assignee),
   );
-  const byStage = (stage: PipelineStage) =>
-    visible.filter((item) => item.stage === stage).sort((a, b) => a.position - b.position);
-  const activeItem = state.pipeline.find((item) => item.id === activeId) ?? null;
+  const activeItem = source.find((item) => item.id === activeId) ?? null;
+  const titleOf = (id: UniqueIdentifier) => source.find((item) => item.id === id)?.title ?? 'Card';
 
-  const handleMove = (itemId: string, stage: PipelineStage) => {
-    const target = state.pipeline.filter((item) => item.stage === stage && item.id !== itemId);
-    moveItem(itemId, stage, target.length);
-    const title =
-      getFeedItem(
-        state.pipeline.find((item) => item.id === itemId)?.tenderId ?? '',
-        state.profileId,
-      )?.tender.title ?? 'Card';
-    setAnnouncement(`${title} moved to ${stageLabel(stage)}.`);
+  const handleMove = (itemId: string, stage: DbPipelineStage) => {
+    place(itemId, { stage, index: END });
+    setAnnouncement(`${titleOf(itemId)} moved to ${stageLabel(stage)}.`);
   };
 
-  const onDragStart = (event: DragStartEvent) => setActiveId(event.active.id);
+  const onDragStart = (event: DragStartEvent) => {
+    setActiveId(event.active.id);
+    setDraft(query.data);
+  };
 
   const onDragOver = (event: DragOverEvent) => {
     const { active, over } = event;
-    if (!over) return;
-    const from = stageOf(active.id, state.pipeline);
-    const to = stageOf(over.id, state.pipeline);
+    if (!over || !draft) return;
+    const from = stageOf(active.id, draft);
+    const to = stageOf(over.id, draft);
     if (!from || !to || from === to) return;
-    const overIndex = state.pipeline
-      .filter((item) => item.stage === to)
-      .findIndex((item) => item.id === over.id);
-    moveItem(String(active.id), to, overIndex < 0 ? Number.MAX_SAFE_INTEGER : overIndex);
+    const overIndex = columnOf(draft, to).findIndex((item) => item.id === over.id);
+    setDraft(placeItem(draft, String(active.id), { stage: to, index: overIndex < 0 ? END : overIndex }));
   };
 
   const onDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
+    const working = draft ?? query.data;
     setActiveId(null);
+    setDraft(null);
     if (!over) return;
-    const to = stageOf(over.id, state.pipeline);
+    const to = stageOf(over.id, working);
     if (!to) return;
-    const column = state.pipeline
-      .filter((item) => item.stage === to)
-      .sort((a, b) => a.position - b.position);
+    const column = columnOf(working, to);
     const overIndex = column.findIndex((item) => item.id === over.id);
     const activeIndex = column.findIndex((item) => item.id === active.id);
-    if (overIndex >= 0 && overIndex !== activeIndex) moveItem(String(active.id), to, overIndex);
-    const title =
-      getFeedItem(
-        state.pipeline.find((item) => item.id === active.id)?.tenderId ?? '',
-        state.profileId,
-      )?.tender.title ?? 'Card';
-    setAnnouncement(`${title} dropped in ${stageLabel(to)}.`);
+    const index = overIndex >= 0 ? overIndex : activeIndex >= 0 ? activeIndex : END;
+    place(String(active.id), { stage: to, index });
+    setAnnouncement(`${titleOf(active.id)} dropped in ${stageLabel(to)}.`);
+  };
+
+  const onDragCancel = () => {
+    setActiveId(null);
+    setDraft(null);
   };
 
   return (
@@ -291,10 +301,10 @@ export function PipelineView() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL}>Everyone</SelectItem>
-                <SelectItem value="none">Unassigned</SelectItem>
-                {USERS.map((user) => (
-                  <SelectItem key={user.id} value={user.id}>
-                    {user.name}
+                <SelectItem value={NONE}>Unassigned</SelectItem>
+                {(members.data ?? []).map((member) => (
+                  <SelectItem key={member.id} value={member.id}>
+                    {member.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -305,28 +315,40 @@ export function PipelineView() {
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
       </p>
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCorners}
-        onDragStart={onDragStart}
-        onDragOver={onDragOver}
-        onDragEnd={onDragEnd}
-        onDragCancel={() => setActiveId(null)}
-      >
-        <div
-          role="region"
-          aria-label="Pipeline board"
-          tabIndex={0}
-          className="relative -mx-4 flex gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0"
+      {query.data.length === 0 ? (
+        <EmptyState
+          title="Nothing in your pipeline yet"
+          description="Save a tender from the feed to start tracking it here."
+          action={
+            <Button asChild>
+              <Link href="/app/tenders">Browse tenders</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          onDragStart={onDragStart}
+          onDragOver={onDragOver}
+          onDragEnd={onDragEnd}
+          onDragCancel={onDragCancel}
         >
-          {PIPELINE_STAGES.map((stage) => (
-            <Column key={stage} stage={stage} items={byStage(stage)} onMove={handleMove} />
-          ))}
-        </div>
-        <DragOverlay>
-          {activeItem ? <CardBody item={activeItem} onMove={() => undefined} isOverlay /> : null}
-        </DragOverlay>
-      </DndContext>
+          <div
+            role="region"
+            aria-label="Pipeline board"
+            tabIndex={0}
+            className="relative -mx-4 flex gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0"
+          >
+            {DB_PIPELINE_STAGES.map((stage) => (
+              <Column key={stage} stage={stage} items={columnOf(visible, stage)} onMove={handleMove} />
+            ))}
+          </div>
+          <DragOverlay>
+            {activeItem ? <CardBody item={activeItem} onMove={() => undefined} isOverlay /> : null}
+          </DragOverlay>
+        </DndContext>
+      )}
     </div>
   );
 }

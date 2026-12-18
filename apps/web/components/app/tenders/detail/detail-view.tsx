@@ -19,6 +19,7 @@ import { useWorkspace } from '@/components/app/workspace-context';
 import { daysLeft } from '@/lib/detail-view';
 import { formatDate, formatEurFull, stageLabel } from '@/lib/format';
 import { countryName, languageName } from '@/lib/mock/tenders';
+import { ActivityTab } from './activity-tab';
 import { AskTab } from './ask-tab';
 import { ChecklistSection } from './checklist-section';
 import { DecideTab } from './decide-tab';
@@ -35,7 +36,7 @@ const BREAKDOWN_LABELS = [
   ['value', 'Value in range'],
   ['keywords', 'Keywords'],
 ] as const;
-const TABS = ['overview', 'ask', 'decide'] as const;
+const TABS = ['overview', 'ask', 'decide', 'activity'] as const;
 type TabKey = (typeof TABS)[number];
 
 export function DetailSkeleton() {
@@ -163,9 +164,7 @@ function DetailBody({ detail, profileId, profileName, initialTab }: DetailBodyPr
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="ask">Ask</TabsTrigger>
           <TabsTrigger value="decide">Decide</TabsTrigger>
-          <TabsTrigger value="activity" disabled title="Available in a later release">
-            Activity
-          </TabsTrigger>
+          <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
         <div className="mt-4 grid items-start gap-4 xl:grid-cols-[1fr_20rem]">
           <div className="min-w-0">
@@ -284,6 +283,9 @@ function DetailBody({ detail, profileId, profileName, initialTab }: DetailBodyPr
                 canWrite={canWrite}
                 onOpenPassage={openPassage}
               />
+            </TabsContent>
+            <TabsContent value="activity" className="pt-0">
+              <ActivityTab itemId={pipeline?.itemId ?? null} canWrite={canWrite} />
             </TabsContent>
           </div>
 
