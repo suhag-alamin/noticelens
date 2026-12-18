@@ -6,6 +6,7 @@ import type {
   WorkspaceEventDto,
 } from '@noticelens/shared';
 import { apiClient } from './client';
+import { subscribeToWorkspaceEvents } from '@/lib/workspace-events';
 import { required } from './required';
 
 const workspacePath = (workspaceId: string) => `/api/v1/w/${encodeURIComponent(workspaceId)}`;
@@ -58,19 +59,7 @@ export function subscribeToTenderEvents(
   workspaceId: string,
   onEvent: (event: Extract<WorkspaceEventDto, { type: 'tender' }>) => void,
 ): () => void {
-  if (typeof EventSource === 'undefined') return () => undefined;
-  const source = new EventSource(`${workspacePath(workspaceId)}/events`);
-  source.addEventListener('tender', (message) => {
-    try {
-      onEvent(
-        JSON.parse((message as MessageEvent<string>).data) as Extract<
-          WorkspaceEventDto,
-          { type: 'tender' }
-        >,
-      );
-    } catch {
-      return;
-    }
+  return subscribeToWorkspaceEvents(workspaceId, (event) => {
+    if (event.type === 'tender') onEvent(event);
   });
-  return () => source.close();
 }

@@ -10,6 +10,7 @@ export class ApiClientError extends Error {
     message: string,
     readonly requestId?: string,
     readonly retryAfterSeconds?: number,
+    readonly details?: Record<string, unknown>,
   ) {
     super(message);
     this.name = 'ApiClientError';
@@ -25,6 +26,7 @@ interface ErrorFields {
   code?: unknown;
   message?: unknown;
   requestId?: unknown;
+  details?: unknown;
 }
 
 function browserCookie(name: string): string | undefined {
@@ -35,6 +37,12 @@ function browserCookie(name: string): string | undefined {
 
 function asText(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
+function asRecord(value: unknown): Record<string, unknown> | undefined {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined;
 }
 
 async function readErrorFields(response: Response): Promise<ErrorFields> {
@@ -55,6 +63,7 @@ async function toError(response: Response): Promise<ApiClientError> {
     asText(fields.message) ?? 'Something went wrong. Try again in a moment.',
     asText(fields.requestId),
     Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined,
+    asRecord(fields.details),
   );
 }
 

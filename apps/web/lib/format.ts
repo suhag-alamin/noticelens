@@ -44,8 +44,8 @@ export function formatNumber(value: number): string {
   return value.toLocaleString('en-GB');
 }
 
-export function formatRelative(iso: string): string {
-  const diff = MOCK_NOW.getTime() - new Date(iso).getTime();
+export function formatRelative(iso: string, now: Date = MOCK_NOW): string {
+  const diff = now.getTime() - new Date(iso).getTime();
   if (diff < MINUTE_MS) return 'just now';
   if (diff < HOUR_MS) return `${Math.round(diff / MINUTE_MS)} min ago`;
   if (diff < DAY_MS) return `${Math.round(diff / HOUR_MS)} h ago`;
@@ -53,8 +53,11 @@ export function formatRelative(iso: string): string {
   return days === 1 ? 'yesterday' : `${days} days ago`;
 }
 
-export function dayBucket(iso: string): 'Today' | 'Yesterday' | 'Earlier this week' | 'Older' {
-  const days = (MOCK_NOW.getTime() - new Date(iso).getTime()) / DAY_MS;
+export function dayBucket(
+  iso: string,
+  now: Date = MOCK_NOW,
+): 'Today' | 'Yesterday' | 'Earlier this week' | 'Older' {
+  const days = (now.getTime() - new Date(iso).getTime()) / DAY_MS;
   if (days < 1) return 'Today';
   if (days < 2) return 'Yesterday';
   if (days < 7) return 'Earlier this week';
@@ -62,6 +65,6 @@ export function dayBucket(iso: string): 'Today' | 'Yesterday' | 'Earlier this we
 }
 
 export function stageLabel(stage: string): string {
-  if (stage === 'no-bid') return 'No-bid';
+  if (stage === 'no-bid' || stage === 'no_bid') return 'No-bid';
   return stage.charAt(0).toUpperCase() + stage.slice(1);
 }
