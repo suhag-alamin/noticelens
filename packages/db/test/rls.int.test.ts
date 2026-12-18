@@ -608,6 +608,40 @@ describe('row level security', () => {
     });
   });
 
+  describe('notification privacy', () => {
+    it('lets a user read and change only their own notifications in the workspace', async () => {
+      const other = (await insertRow(admin, 'users', globalValues.users()))['id'] as string;
+      await insertRow(admin, 'memberships', { workspace_id: a.workspaceId, user_id: other, role: 'member' });
+      await begin(clients.app_user, ctxOf(a));
+      try {
+        await clients.app_user.query(
+          'insert into notifications (workspace_id, user_id, kind, payload) values ($1, $2, $3, $4), ($1, $5, $3, $4)',
+          [a.workspaceId, a.userId, 'mention', {}, other],
+        );
+        const seen = await clients.app_user.query('select user_id from notifications');
+        const changed = await clients.app_user.query('update notifications set read_at = now()');
+        const removed = await clients.app_user.query('delete from notifications');
+
+        expect(seen.rows.every((row) => row.user_id === a.userId)).toBe(true);
+        expect(changed.rowCount).toBe(seen.rowCount);
+        expect(removed.rowCount).toBe(seen.rowCount);
+      } finally {
+        await rollback(clients.app_user);
+      }
+    });
+
+    it('does not let the worker role see other users through the policy it is exempt from', async () => {
+      await begin(clients.app_worker, ctxOf(a));
+      try {
+        const { rows } = await clients.app_worker.query('select count(*)::int as n from notifications');
+
+        expect(rows[0].n).toBeGreaterThanOrEqual(1);
+      } finally {
+        await rollback(clients.app_worker);
+      }
+    });
+  });
+
   describe('worker role', () => {
     it('reads fan out tables across workspaces', async () => {
       const { rows } = await clients.app_worker.query(

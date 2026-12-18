@@ -518,14 +518,20 @@ create index on memberships (user_id);
 create index on invites (workspace_id);
 create index on files (workspace_id);
 create index on notifications (workspace_id);
+create index notifications_user_id_idx on notifications (workspace_id, user_id, id desc);
+create index notifications_unread_idx on notifications (workspace_id, user_id) where read_at is null;
 create index on company_profiles (workspace_id);
 create index on profile_versions (workspace_id);
 create index on matches (workspace_id);
 create index on matches (tender_version_id);
 create index on match_feedback (workspace_id);
 create index on pipeline_items (profile_id);
+create index pipeline_items_column_idx on pipeline_items (workspace_id, stage, position, id);
+create index pipeline_items_assignee_idx on pipeline_items (workspace_id, assignee_id) where assignee_id is not null;
 create index on pipeline_events (workspace_id, item_id);
+create index pipeline_events_item_idx on pipeline_events (workspace_id, item_id, id desc);
 create index on comments (workspace_id, item_id);
+create index comments_item_idx on comments (workspace_id, item_id, id desc);
 create index on bid_decisions (workspace_id);
 create index on tender_ai_results (tender_version_id);
 create index on chat_threads (workspace_id);
@@ -639,6 +645,15 @@ begin
       using (app.has_role('owner', 'admin', 'member'))$p$, t);
   end loop;
 end $$;
+
+-- a person reads and changes only their own notifications. Inserts stay open because teammates
+-- notify each other, so an insert for someone else must not use RETURNING (it would fail the select policy).
+create policy notifications_own_select on notifications as restrictive for select to app_user
+  using (user_id = app.current_user_id());
+create policy notifications_own_update on notifications as restrictive for update to app_user
+  using (user_id = app.current_user_id());
+create policy notifications_own_delete on notifications as restrictive for delete to app_user
+  using (user_id = app.current_user_id());
 
 -- membership changes: owner and admin only, owners are made by owners.
 -- A workspace without members can take its first owner, and an invited user can accept a valid invite.
