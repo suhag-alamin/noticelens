@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { toVectorLiteral } from '@noticelens/db';
-import { checklistJobKey, bidAssistJobKey } from '@noticelens/shared';
+import { getTestInfra } from '@noticelens/db/test';
+import { bidAssistJobKey, checklistJobKey, entitlementCacheKey } from '@noticelens/shared';
+import { Redis } from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TENDER_AI_QUEUE } from '../src/tokens';
 import {
@@ -233,6 +235,13 @@ describe('tender detail API', () => {
   });
 
   describe('pipeline', () => {
+    beforeAll(async () => {
+      await harness.admin.query("update subscriptions set plan_code = 'pro' where workspace_id = $1", [workspaceId]);
+      const redis = new Redis(getTestInfra().redisUrl);
+      await redis.del(entitlementCacheKey(harness.env.QUEUE_PREFIX, workspaceId));
+      redis.disconnect();
+    });
+
     it('creates an item once and upserts the decision', async () => {
       const payload = { body: { tenderId: main.tenderId, profileId } };
       const first = await owner.client.send('POST', `${base()}/pipeline`, payload);
