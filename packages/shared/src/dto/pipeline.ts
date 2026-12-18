@@ -1,3 +1,5 @@
+import type { BidChoice, DbPipelineStage } from '../enums';
+import type { NotificationKind } from '../schemas/pipeline';
 import type { UserSummary } from './common';
 
 export const PIPELINE_STAGES = [
@@ -39,4 +41,53 @@ export interface CommentDto {
   author: UserSummary;
   body: string;
   at: string;
+}
+
+export interface BoardItemDto {
+  id: string;
+  tenderId: string;
+  profileId: string | null;
+  stage: DbPipelineStage;
+  position: number;
+  version: number;
+  assignee: UserSummary | null;
+  title: string;
+  buyerName: string;
+  deadline: string;
+  score: number | null;
+  decision: BidChoice | null;
+  commentCount: number;
+}
+
+export interface PipelineActivityDto {
+  id: string;
+  kind: 'created' | 'stage_changed' | 'moved' | 'assigned' | 'comment';
+  actor: UserSummary;
+  at: string;
+  from: DbPipelineStage | null;
+  to: DbPipelineStage | null;
+  assignee: UserSummary | null;
+  body: string | null;
+  mentions: string[];
+}
+
+export interface NotificationItemDto {
+  id: string;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  href: string;
+  at: string;
+  isRead: boolean;
+}
+
+export interface NotificationListDto {
+  items: NotificationItemDto[];
+  nextCursor: string | null;
+  unreadCount: number;
+}
+
+export interface PipelineConflictDetails {
+  currentVersion: number;
+  updatedBy: string | null;
 }

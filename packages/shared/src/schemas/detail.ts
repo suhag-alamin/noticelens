@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { BID_CHOICES } from '../enums';
+import { BID_CHOICES, pipelineStageSchema } from '../enums';
 import { jobPayloadSchema } from '../queues';
+import type { NotificationEventDto, PipelineChangeEventDto } from './pipeline';
 import type { JobEventDto } from './profile';
 
 export const TENDER_JOB_CHECKLIST = 'tender.checklist';
@@ -89,7 +90,11 @@ export const tenderEventSchema = z.object({
   kind: z.enum(TENDER_EVENT_KINDS),
 });
 export type TenderEventDto = z.infer<typeof tenderEventSchema>;
-export type WorkspaceEventDto = JobEventDto | TenderEventDto;
+export type WorkspaceEventDto =
+  | JobEventDto
+  | TenderEventDto
+  | PipelineChangeEventDto
+  | NotificationEventDto;
 
 export const BID_ASSIST_NOTICE_MAX_CHARS = 8_000;
 
@@ -105,6 +110,7 @@ export const decisionBodySchema = z.object({
 export const pipelineCreateSchema = z.object({
   tenderId: z.uuid(),
   profileId: z.uuid().optional(),
+  stage: pipelineStageSchema.optional(),
 });
 
 export type DetailQuery = z.infer<typeof detailQuerySchema>;
