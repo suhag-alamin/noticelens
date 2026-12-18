@@ -62,7 +62,7 @@ erDiagram
 | `chat_threads`, `chat_messages` | Ask this tender | messages store citations jsonb |
 | `alerts` | saved alert config | profile_id, min_score, channel, local_time, timezone |
 | `alert_deliveries` | exactly-once delivery | unique (user_id, kind, period_key) |
-| `notifications` | in-app | read_at |
+| `notifications` | in-app | read_at. `app_user` sees only its own rows (ADR-048) |
 | `outbox` | reliable job enqueue | status (`pending`, `sent`, `dead`), available_at, attempts. Relay uses SKIP LOCKED and gives up after 10 attempts. |
 | `llm_calls`, `llm_cache` | AI usage and cache | cache key unique. `llm_cache.workspace_id` is null for shared (tenant independent) entries and set, with `on delete cascade`, for entries built from tenant text. Tenant entries always carry an expiry (check constraint). RLS forces a workspace context for tenant entries; expired rows are purged by `app.purge_llm_cache(batch)`. |
 | `files` | uploads | storage_key, mime, size, sha256 |

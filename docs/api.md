@@ -81,19 +81,21 @@ SSE events, in order: `meta {threadId, messageId}`, `token {text}` (many), `cita
 | GET | `/w/:id/chat/threads/:threadId` | viewer. The caller's own thread: `{ id, tenderId, messages: [{ id, role, text, citations: [{ n, passageId, quote, section }], refused }] }`. 404 for anyone else's thread. |
 
 ## Pipeline
-| GET | `/w/:id/pipeline` | items grouped by stage |
-| POST | `/w/:id/pipeline` | member. `{ tenderId, profileId?, stage? }` (idempotent on tenderId, returns the existing item). The board in step 15 adds stages. |
-| PATCH | `/w/:id/pipeline/:itemId` | `{ stage?, position?, assigneeId?, version }`. 409 `CONFLICT_STALE` if version is old. |
-| GET, POST | `/w/:id/pipeline/:itemId/comments` | |
+Writes (create, move, comments, decision) need a plan with the `pipeline` feature and answer 402 `PLAN_LIMIT_REACHED` on Free. Reads stay open. Stages are `watching`, `qualifying`, `preparing`, `submitted`, `won`, `lost`, `no_bid`.
+| GET | `/w/:id/pipeline` | viewer. Flat list ordered by stage and position: `{ id, tenderId, profileId, stage, position, version, assignee, title, buyerName, deadline, score, decision, commentCount }`. Query `assigneeId` filters. `score` is the profile's final score when a match exists. |
+| POST | `/w/:id/pipeline` | member. `{ tenderId, profileId?, stage? }` (idempotent on tenderId, returns the existing item). A new item goes to the end of its stage and writes one `created` event, also when two saves race. |
+| PATCH | `/w/:id/pipeline/:itemId` | member. `{ version, stage?, afterId?, beforeId?, assigneeId? }` with at least one change. `afterId` is the card that ends up above, `beforeId` the card that ends up below, both in the target stage; with neither, a stage change goes to the end of the column. Positions are fractional (midpoint) and the column is renumbered when the gap falls below 1e-6. The assignee must be a workspace member (422 otherwise). The update is `where id and version = $v`, so of two concurrent calls with the same version one answers 200 with the board item and the other 409 `CONFLICT_STALE` with `details { currentVersion, updatedBy }` (the name of the last actor). Writes `stage_changed`, `moved` or `assigned` events and notifies a new assignee other than the actor. |
+| GET | `/w/:id/pipeline/:itemId/events` | viewer. History for the Activity tab: events and comments merged, oldest first, at most the latest 200 of each. Items: `{ id, kind (created, stage_changed, moved, assigned, comment), actor, at, from, to, assignee, body, mentions }`. |
+| GET, POST | `/w/:id/pipeline/:itemId/comments` | GET viewer, POST member. `{ body }` (1 to 5000 characters, plain text). `@handle` is the lowercased part of a member's email before the `@`; unknown handles, the author and non members are ignored, repeats count once. Each mentioned member gets a `mention` notification. |
 | PUT | `/w/:id/pipeline/:itemId/decision` | member. `{ decision: bid|maybe|no_bid, reason }`, upserts `bid_decisions` and keeps `ai_recommendation`. |
-| GET | `/w/:id/pipeline/:itemId/events` | |
 
 ## Alerts, notifications, insights
 | GET, POST, PATCH, DELETE | `/w/:id/alerts[/:alertId]` | plan limit on count |
 | GET | `/w/:id/alerts/preview` | what tomorrow's digest would contain |
 | GET | `/unsubscribe/:token` | public, signed token |
-| GET | `/w/:id/notifications`, POST `/w/:id/notifications/read` | |
-| GET | `/w/:id/events` | SSE stream for notifications and job progress. Event `job` with `{ type: 'job', workspaceId, job: JobStatusDto }`. A `: ping` comment every 15 s. Published through Redis channel `ws.{workspaceId}.events`. |
+| GET | `/w/:id/notifications` | viewer. The caller's own notifications, newest first. Query `cursor`, `limit` (default 30, max 100). Returns `{ items: [{ id, kind (match_high, deadline, assigned, mention), title, body, href, at, isRead }], nextCursor, unreadCount }`. |
+| POST | `/w/:id/notifications/read` | viewer. `{ ids? }`, empty means all of the caller's. Other users' ids are ignored. Returns `{ unreadCount }`. |
+| GET | `/w/:id/events` | SSE stream for notifications and job progress. Event `job` with `{ type: 'job', workspaceId, job: JobStatusDto }`. Event `tender` for summary and checklist progress. Event `pipeline` with `{ type: 'pipeline', workspaceId, itemId, version, actorId, kind }` after every card change or comment. Event `notification` with `{ type: 'notification', workspaceId, userId, notificationId, kind }`, delivered only to the stream of `userId`. A `: ping` comment every 15 s. Published through Redis channel `ws.{workspaceId}.events` after the database commit, by whichever API instance handled the request, and received by every instance. |
 | GET | `/w/:id/insights?metric=...&from=&to=` | from materialized views |
 
 ## Admin (`is_platform_admin` + 2FA)
